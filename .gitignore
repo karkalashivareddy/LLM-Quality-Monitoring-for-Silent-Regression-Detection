@@ -56,3 +56,4 @@ tmp/
 
 # Local tools
 .tools/
+/.opencode-app.log

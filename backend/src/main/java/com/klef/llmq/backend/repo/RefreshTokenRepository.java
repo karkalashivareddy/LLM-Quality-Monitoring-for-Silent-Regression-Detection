@@ -2,9 +2,8 @@ package com.klef.llmq.backend.repo;
 
 import com.klef.llmq.backend.domain.RefreshToken;
 import java.util.Optional;
-import java.util.UUID;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface RefreshTokenRepository extends JpaRepository<RefreshToken, UUID> {
+public interface RefreshTokenRepository extends MongoRepository<RefreshToken, String> {
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 }

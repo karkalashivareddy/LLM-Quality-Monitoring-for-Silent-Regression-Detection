@@ -3,6 +3,7 @@ package com.klef.llmq.backend.api;
 import com.klef.llmq.backend.api.dto.AuthDtos.UserResponse;
 import com.klef.llmq.backend.repo.UserRepository;
 import com.klef.llmq.backend.security.AuthPrincipal;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,3 +23,4 @@ public class MeController {
         return new UserResponse(user.getId(), user.getEmail(), user.getRole().name());
     }
 }
+

@@ -22,10 +22,10 @@ public class JwtService {
         this.accessTokenMinutes = accessTokenMinutes;
     }
 
-    public String createAccessToken(UUID userId, String email, String role) {
+    public String createAccessToken(String userId, String email, String role) {
         Instant now = Instant.now();
         return Jwts.builder()
-            .subject(userId.toString())
+            .subject(userId)
             .claim("email", email)
             .claim("role", role)
             .issuedAt(Date.from(now))
@@ -38,3 +38,4 @@ public class JwtService {
         return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 }
+

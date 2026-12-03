@@ -2,9 +2,8 @@ package com.klef.llmq.backend.repo;
 
 import com.klef.llmq.backend.domain.ProjectMember;
 import java.util.Optional;
-import java.util.UUID;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface ProjectMemberRepository extends JpaRepository<ProjectMember, UUID> {
-    Optional<ProjectMember> findByProjectIdAndUserId(UUID projectId, UUID userId);
+public interface ProjectMemberRepository extends MongoRepository<ProjectMember, String> {
+    Optional<ProjectMember> findByProjectIdAndUserId(String projectId, String userId);
 }

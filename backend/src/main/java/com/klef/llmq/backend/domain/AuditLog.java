@@ -1,48 +1,27 @@
 package com.klef.llmq.backend.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "audit_log")
+@Document("audit_log")
 public class AuditLog {
     @Id
-    private UUID id;
-
-    @Column(name = "actor_id")
-    private UUID actorId;
-
-    @Column(nullable = false, length = 120)
+    private String id;
+    private String actorId;
     private String action;
-
-    @Column(nullable = false, length = 120)
     private String entity;
-
-    @Column(name = "entity_id")
-    private UUID entityId;
-
-    @Column(length = 64)
+    private String entityId;
     private String ip;
-
-    @Column(name = "user_agent", length = 512)
     private String userAgent;
-
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "jsonb", nullable = false)
-    private String details;
-
-    @Column(nullable = false)
+    private Map<String, Object> details;
     private Instant at;
 
     protected AuditLog() {}
 
-    public AuditLog(UUID id, UUID actorId, String action, String entity, UUID entityId, String ip, String userAgent, String details, Instant at) {
+    public AuditLog(String id, String actorId, String action, String entity, String entityId, String ip, String userAgent, Map<String, Object> details, Instant at) {
         this.id = id;
         this.actorId = actorId;
         this.action = action;
@@ -53,4 +32,6 @@ public class AuditLog {
         this.details = details;
         this.at = at;
     }
+
+    public static String newId() { return UUID.randomUUID().toString(); }
 }

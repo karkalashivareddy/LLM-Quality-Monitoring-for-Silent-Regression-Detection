@@ -13,7 +13,7 @@ The project needs a production-quality full-stack platform for LLM quality monit
 Use:
 
 - **Backend:** Java 21, Spring Boot 3.x (Web, Validation, Security, Data JPA, Actuator), Maven
-- **Database:** PostgreSQL 16, Flyway migrations
+- **Database:** ~~PostgreSQL 16, Flyway migrations~~ **Superseded by ADR-0005:** MongoDB 7.x, Spring Data MongoDB, versioned startup migrations, Testcontainers replica set. (Owner-approved deviation 2026-12-03.)
 - **Frontend:** Vite, React 18, TypeScript strict, Tailwind CSS v4, shadcn/ui (Radix), Motion
 - **State/data:** TanStack Query, Zustand (UI-only), TanStack Table
 - **Charts:** Recharts + custom SVG for forest/control/heat-strip visuals

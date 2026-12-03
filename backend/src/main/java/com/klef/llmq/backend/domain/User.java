@@ -1,46 +1,29 @@
 package com.klef.llmq.backend.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "users")
+@Document("users")
 public class User {
     @Id
-    private UUID id;
+    private String id;
 
-    @Column(nullable = false, unique = true, length = 320)
+    @Indexed(unique = true)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
     private String passwordHash;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
     private Role role;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
     private UserStatus status;
-
-    @Column(name = "last_login_at")
     private Instant lastLoginAt;
-
-    @Column(name = "created_at", nullable = false)
     private Instant createdAt;
-
-    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
     protected User() {}
 
-    public User(UUID id, String email, String passwordHash, Role role, UserStatus status, Instant now) {
+    public User(String id, String email, String passwordHash, Role role, UserStatus status, Instant now) {
         this.id = id;
         this.email = email;
         this.passwordHash = passwordHash;
@@ -50,7 +33,8 @@ public class User {
         this.updatedAt = now;
     }
 
-    public UUID getId() { return id; }
+    public static String newId() { return UUID.randomUUID().toString(); }
+    public String getId() { return id; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public Role getRole() { return role; }

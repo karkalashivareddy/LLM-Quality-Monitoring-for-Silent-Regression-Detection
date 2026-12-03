@@ -1,8 +1,7 @@
 package com.klef.llmq.backend.repo;
 
 import com.klef.llmq.backend.domain.Project;
-import java.util.UUID;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface ProjectRepository extends JpaRepository<Project, UUID> {
+public interface ProjectRepository extends MongoRepository<Project, String> {
 }

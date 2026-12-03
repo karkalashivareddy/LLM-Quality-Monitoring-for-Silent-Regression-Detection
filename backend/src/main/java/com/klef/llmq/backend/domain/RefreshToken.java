@@ -1,53 +1,37 @@
 package com.klef.llmq.backend.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "refresh_tokens")
+@Document("refresh_tokens")
 public class RefreshToken {
     @Id
-    private UUID id;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-
-    @Column(name = "token_hash", nullable = false, unique = true, length = 64)
+    private String id;
+    private String userId;
+    @Indexed(unique = true)
     private String tokenHash;
-
-    @Column(name = "expires_at", nullable = false)
     private Instant expiresAt;
-
-    @Column(name = "revoked_at")
     private Instant revokedAt;
-
-    @Column(name = "rotated_from")
-    private UUID rotatedFrom;
-
-    @Column(name = "created_at", nullable = false)
+    private String rotatedFrom;
     private Instant createdAt;
 
     protected RefreshToken() {}
 
-    public RefreshToken(UUID id, User user, String tokenHash, Instant expiresAt, UUID rotatedFrom, Instant now) {
+    public RefreshToken(String id, String userId, String tokenHash, Instant expiresAt, String rotatedFrom, Instant now) {
         this.id = id;
-        this.user = user;
+        this.userId = userId;
         this.tokenHash = tokenHash;
         this.expiresAt = expiresAt;
         this.rotatedFrom = rotatedFrom;
         this.createdAt = now;
     }
 
-    public UUID getId() { return id; }
-    public User getUser() { return user; }
+    public static String newId() { return UUID.randomUUID().toString(); }
+    public String getId() { return id; }
+    public String getUserId() { return userId; }
     public String getTokenHash() { return tokenHash; }
     public Instant getExpiresAt() { return expiresAt; }
     public Instant getRevokedAt() { return revokedAt; }

@@ -6,6 +6,7 @@ import com.klef.llmq.backend.api.dto.AuthDtos.MessageResponse;
 import com.klef.llmq.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.UUID;
 import java.time.Duration;
 import java.time.Instant;
 import org.springframework.beans.factory.annotation.Value;
@@ -60,3 +61,4 @@ public class AuthController {
         return ua == null ? null : ua.substring(0, Math.min(512, ua.length()));
     }
 }
+

@@ -36,23 +36,24 @@ public class ProjectController {
     }
 
     public record CreateProjectRequest(@NotBlank @Size(max = 200) String name, @NotBlank @Size(max = 120) String slug, @Size(max = 2000) String description) {}
-    public record ProjectResponse(UUID id, String name, String slug, String description) {}
+    public record ProjectResponse(String id, String name, String slug, String description) {}
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectResponse create(@Valid @RequestBody CreateProjectRequest req) {
         Instant now = Instant.now();
         var user = users.findById(AuthPrincipal.userId()).orElseThrow();
-        Project project = projects.save(new Project(UUID.randomUUID(), req.name().trim(), req.slug().trim(), req.description(), now));
-        members.save(new ProjectMember(UUID.randomUUID(), project, user, Role.ADMIN, now));
+        Project project = projects.save(new Project(Project.newId(), req.name().trim(), req.slug().trim(), req.description(), now));
+        members.save(new ProjectMember(ProjectMember.newId(), project.getId(), user.getId(), Role.ADMIN, now));
         return new ProjectResponse(project.getId(), project.getName(), project.getSlug(), req.description());
     }
 
     @GetMapping("/{id}")
-    public ProjectResponse get(@PathVariable UUID id) {
-        UUID userId = AuthPrincipal.userId();
+    public ProjectResponse get(@PathVariable String id) {
+        String userId = AuthPrincipal.userId();
         members.findByProjectIdAndUserId(id, userId).orElseThrow(() -> new AccessDeniedException("No project access"));
         Project project = projects.findById(id).orElseThrow(() -> new IllegalArgumentException("Project not found"));
         return new ProjectResponse(project.getId(), project.getName(), project.getSlug(), null);
     }
 }
+

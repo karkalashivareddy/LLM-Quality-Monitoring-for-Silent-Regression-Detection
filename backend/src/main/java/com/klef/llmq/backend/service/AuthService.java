@@ -16,12 +16,12 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -43,26 +43,26 @@ public class AuthService {
         this.refreshDays = refreshDays;
     }
 
-    @Transactional
+    
     public AuthResult login(LoginRequest req, String ip, String ua) {
         Instant now = Instant.now();
         User user = users.findByEmailIgnoreCase(req.email().trim())
             .filter(u -> u.getStatus() == UserStatus.ACTIVE)
             .orElseThrow(() -> new BadCredentialsException("Invalid credentials"));
         if (!passwordEncoder.matches(req.password(), user.getPasswordHash())) {
-            audit(user.getId(), "AUTH_LOGIN_FAILED", "user", user.getId(), ip, ua, "{\"reason\":\"bad_password\"}", now);
+            audit(user.getId(), "AUTH_LOGIN_FAILED", "user", user.getId(), ip, ua, Map.of("reason","bad_password"), now);
             throw new BadCredentialsException("Invalid credentials");
         }
         user.setLastLoginAt(now);
         String access = jwtService.createAccessToken(user.getId(), user.getEmail(), user.getRole().name());
         String rawRefresh = UUID.randomUUID() + "." + UUID.randomUUID();
-        RefreshToken rt = new RefreshToken(UUID.randomUUID(), user, hash(rawRefresh), now.plus(refreshDays, ChronoUnit.DAYS), null, now);
+        RefreshToken rt = new RefreshToken(RefreshToken.newId(), user.getId(), hash(rawRefresh), now.plus(refreshDays, ChronoUnit.DAYS), null, now);
         refreshTokens.save(rt);
-        audit(user.getId(), "AUTH_LOGIN_SUCCESS", "user", user.getId(), ip, ua, "{}", now);
+        audit(user.getId(), "AUTH_LOGIN_SUCCESS", "user", user.getId(), ip, ua, Map.of(), now);
         return new AuthResult(new AuthResponse(access, new UserResponse(user.getId(), user.getEmail(), user.getRole().name())), rawRefresh, rt.getExpiresAt());
     }
 
-    @Transactional
+    
     public AuthResult refresh(String rawRefresh, String ip, String ua) {
         Instant now = Instant.now();
         if (rawRefresh == null || rawRefresh.isBlank()) throw new BadCredentialsException("Invalid refresh token");
@@ -70,29 +70,29 @@ public class AuthService {
             .filter(t -> t.isActive(now))
             .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
         existing.revoke(now);
-        User user = existing.getUser();
+        User user = users.findById(existing.getUserId()).orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
         String access = jwtService.createAccessToken(user.getId(), user.getEmail(), user.getRole().name());
         String nextRaw = UUID.randomUUID() + "." + UUID.randomUUID();
-        RefreshToken next = new RefreshToken(UUID.randomUUID(), user, hash(nextRaw), now.plus(refreshDays, ChronoUnit.DAYS), existing.getId(), now);
+        RefreshToken next = new RefreshToken(RefreshToken.newId(), user.getId(), hash(nextRaw), now.plus(refreshDays, ChronoUnit.DAYS), existing.getId(), now);
         refreshTokens.save(next);
-        audit(user.getId(), "AUTH_REFRESH_ROTATED", "refresh_token", existing.getId(), ip, ua, "{}", now);
+        audit(user.getId(), "AUTH_REFRESH_ROTATED", "refresh_token", existing.getId(), ip, ua, Map.of(), now);
         return new AuthResult(new AuthResponse(access, new UserResponse(user.getId(), user.getEmail(), user.getRole().name())), nextRaw, next.getExpiresAt());
     }
 
-    @Transactional
+    
     public void logout(String rawRefresh, String ip, String ua) {
         if (rawRefresh == null || rawRefresh.isBlank()) return;
         Instant now = Instant.now();
         refreshTokens.findByTokenHash(hash(rawRefresh)).ifPresent(t -> {
             if (t.getRevokedAt() == null) {
                 t.revoke(now);
-                audit(t.getUser().getId(), "AUTH_LOGOUT", "refresh_token", t.getId(), ip, ua, "{}", now);
+                audit(t.getUserId(), "AUTH_LOGOUT", "refresh_token", t.getId(), ip, ua, Map.of(), now);
             }
         });
     }
 
-    private void audit(UUID actorId, String action, String entity, UUID entityId, String ip, String ua, String details, Instant at) {
-        auditLogs.save(new AuditLog(UUID.randomUUID(), actorId, action, entity, entityId, ip, ua, details, at));
+    private void audit(String actorId, String action, String entity, String entityId, String ip, String ua, Map<String,Object> details, Instant at) {
+        auditLogs.save(new AuditLog(AuditLog.newId(), actorId, action, entity, entityId, ip, ua, details, at));
     }
 
     private static String hash(String raw) {
@@ -106,3 +106,5 @@ public class AuthService {
 
     public record AuthResult(AuthResponse response, String refreshToken, Instant refreshExpiresAt) {}
 }
+
+

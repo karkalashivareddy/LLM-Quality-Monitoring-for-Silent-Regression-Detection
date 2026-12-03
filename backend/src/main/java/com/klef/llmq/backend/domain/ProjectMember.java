@@ -1,53 +1,35 @@
 package com.klef.llmq.backend.domain;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "project_members")
+@Document("project_members")
+@CompoundIndex(name = "project_user_unique", def = "{'projectId': 1, 'userId': 1}", unique = true)
 public class ProjectMember {
     @Id
-    private UUID id;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_id", nullable = false)
-    private Project project;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    private String id;
+    private String projectId;
+    private String userId;
     private Role role;
-
-    @Column(name = "created_at", nullable = false)
     private Instant createdAt;
-
-    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
     protected ProjectMember() {}
 
-    public ProjectMember(UUID id, Project project, User user, Role role, Instant now) {
+    public ProjectMember(String id, String projectId, String userId, Role role, Instant now) {
         this.id = id;
-        this.project = project;
-        this.user = user;
+        this.projectId = projectId;
+        this.userId = userId;
         this.role = role;
         this.createdAt = now;
         this.updatedAt = now;
     }
 
-    public Project getProject() { return project; }
-    public User getUser() { return user; }
+    public static String newId() { return UUID.randomUUID().toString(); }
+    public String getProjectId() { return projectId; }
+    public String getUserId() { return userId; }
     public Role getRole() { return role; }
 }

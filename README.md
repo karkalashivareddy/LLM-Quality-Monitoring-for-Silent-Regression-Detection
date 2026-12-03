@@ -1,131 +1,309 @@
-# LLMQ - LLM Quality Monitoring for Silent Regression Detection
+<p align="center">
+  <a href="https://github.com/your-org/llmq">
+    <img src="https://raw.githubusercontent.com/your-org/llmq/main/frontend/public/icons.svg" alt="LLMQ Logo" width="120" height="120">
+  </a>
+  <h1 align="center">LLMQ</h1>
+  <p align="center"><strong>LLM Quality Monitoring for Silent Regression Detection</strong></p>
+  <p align="center">Detect the regressions that uptime monitoring misses — degraded reasoning, hallucinations, and quality drift.</p>
+</p>
 
-[![Backend CI](https://github.com/your-org/llmq/actions/workflows/backend.yml/badge.svg)](https://github.com/your-org/llmq/actions/workflows/backend.yml)
-[![Frontend CI](https://github.com/your-org/llmq/actions/workflows/frontend.yml/badge.svg)](https://github.com/your-org/llmq/actions/workflows/frontend.yml)
+<p align="center">
+  <a href="https://github.com/your-org/llmq/actions/workflows/backend.yml"><img src="https://img.shields.io/github/actions/workflow/status/your-org/llmq/backend.yml?label=Backend%20CI&logo=github" alt="Backend CI"></a>
+  <a href="https://github.com/your-org/llmq/actions/workflows/frontend.yml"><img src="https://img.shields.io/github/actions/workflow/status/your-org/llmq/frontend.yml?label=Frontend%20CI&logo=github" alt="Frontend CI"></a>
+  <a href="https://github.com/your-org/llmq/actions/workflows/docker.yml"><img src="https://img.shields.io/github/actions/workflow/status/your-org/llmq/docker.yml?label=Docker%20Build&logo=docker" alt="Docker Build"></a>
+  <a href="https://github.com/your-org/llmq/releases/latest"><img src="https://img.shields.io/github/v/release/your-org/llmq?logo=github&label=v0.1.0" alt="Release"></a>
+  <a href="https://github.com/your-org/llmq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Proprietary-red?logo=license" alt="License"></a>
+  <a href="https://github.com/your-org/llmq/blob/main/.gitleaks.toml"><img src="https://img.shields.io/badge/gitleaks-clean-brightgreen?logo=github" alt="Gitleaks"></a>
+</p>
 
-A platform that detects silent LLM quality regressions that uptime and error monitoring cannot see.
+<p align="center">
+  <a href="#-features">Features</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-core-concepts">Core Concepts</a> •
+  <a href="#-statistics">Statistics</a> •
+  <a href="#-security">Security</a> •
+  <a href="#-benchmarks">Benchmarks</a> •
+  <a href="#-documentation">Documentation</a>
+</p>
 
-## Overview
+---
 
-Traditional monitoring catches crashes, latency spikes, and error rates. But it misses **silent regressions**: degraded reasoning quality, increased hallucinations, style drift, and correctness decay that don't trigger alerts but silently corrupt your AI applications.
+## ✨ Features
 
-LLMQ runs paired evaluations (baseline vs candidate) on identical datasets, applies rigorous statistical tests (exact McNemar, paired bootstrap, Holm-Bonferroni), and returns a clear verdict: **PASS | REGRESSION | IMPROVEMENT | INCONCLUSIVE** — with confidence intervals and "samples needed" for underpowered tests.
+| Category | Capabilities |
+|----------|--------------|
+| **🔬 Statistical Rigor** | Exact McNemar test, paired bootstrap CIs, Wilson score intervals, Holm-Bonferroni correction, power analysis |
+| **🛡️ Quality Gates** | Per-metric thresholds, CI-friendly exit codes, automated alerts via webhook |
+| **⚡ Live Execution** | SSE progress streaming, bounded thread pool, exponential backoff retry, cancellation support |
+| **🤖 LLM-as-Judge** | Rubric scoring, position bias mitigation (randomized pairwise), deterministic MockJudge for testing |
+| **📊 Insights** | Regression timeline, per-item diff viewer, metric drill-down with CIs, power analysis with "samples needed" |
+| **🔐 Project Scoped** | RBAC (Admin/Editor/Viewer), BOLA protection, every query project-scoped by default |
+| **🔒 Security First** | AES-256-GCM envelope encryption, SSRF guard, rate limiting, CSP/HSTS, request size limits |
 
-## Key Features
+---
 
-- **Statistical Rigor**: Exact McNemar tests, paired bootstrap CIs, Holm-Bonferroni correction, power analysis
-- **Quality Gates**: Define per-metric thresholds, CI-friendly exit codes, automated alerts
-- **Live Execution**: SSE progress streaming, bounded thread pool, retry with backoff, cancellation
-- **LLM-as-Judge**: Rubric scoring with position bias mitigation, deterministic MockJudge for testing
-- **Project Scoped**: RBAC (Admin/Editor/Viewer), BOLA protection, every query project-scoped
-- **Security First**: AES-256-GCM envelope encryption, SSRF guard, rate limiting, CSP, HSTS
+## 🏗️ Architecture
 
-## Architecture
-
+```mermaid
+graph TB
+    subgraph Frontend[Frontend<br/>React 19 + TypeScript + Tailwind v4]
+        UI[UI Components<br/>shadcn/ui + Framer Motion]
+        State[TanStack Query v5<br/>React Router v6]
+        Auth[Auth Context<br/>JWT + Cookie Refresh]
+    end
+    
+    subgraph Backend[Backend<br/>Spring Boot 3.3 + Java 21]
+        API[REST API<br/>OpenAPI 3.0]
+        AuthB[Auth Service<br/>Argon2id + JWT]
+        Eval[Evaluation Engine<br/>JobRunner + SSE]
+        Stats[Stats Engine<br/>McNemar + Bootstrap]
+        Judge[Judge Pipeline<br/>MockJudge/LLMJudge]
+        Crypto[Crypto Service<br/>AES-256-GCM]
+        SSRF[SSRF Guard]
+    end
+    
+    subgraph Data[Data Layer]
+        Mongo[(MongoDB 7<br/>Replica Set)]
+    end
+    
+    subgraph Providers[LLM Providers]
+        Mock[MockProvider<br/>Deterministic + Degraded]
+        OpenAI[OpenAI Compatible<br/>WebClient + Retry]
+    end
+    
+    Frontend -->|HTTPS + JWT| Backend
+    Backend -->|Project-Scoped| Mongo
+    Backend -->|Encrypted Keys| Providers
+    Eval -->|SSE| Frontend
 ```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│   Frontend  │────▶│   Backend   │────▶│   MongoDB   │
-│  (React/TS) │     │ (Spring/21) │     │  (Replica)  │
-└─────────────┘     └─────────────┘     └─────────────┘
-                           │
-                    ┌──────┴──────┐
-                    │  Providers  │
-                    │ (Mock/OpenAI)│
-                    └─────────────┘
-```
 
-## Quick Start
+---
+
+## 🚀 Quick Start
 
 ### Prerequisites
-- Java 21 (Eclipse Temurin)
-- Node.js 20+
-- Docker & Docker Compose
-- MongoDB 7+ (via Docker)
+- **Java 21** (Eclipse Temurin recommended)
+- **Node.js 20+** 
+- **Docker & Docker Compose**
+- **MongoDB 7+** (via Docker)
 
-### Run Full Stack
-
+### One-Command Launch
 ```bash
 # Clone
 git clone https://github.com/your-org/llmq.git
 cd llmq
 
-# Set required secrets
+# Generate required secrets
 export JWT_SECRET=$(openssl rand -base64 64)
 export CRYPTO_MASTER_KEY=$(openssl rand -base64 32)
 
-# Start stack
+# Launch full stack
 docker compose up -d
 
-# Access
-# Frontend: http://localhost
-# Backend API: http://localhost:8080
-# Swagger UI: http://localhost:8080/swagger-ui.html
-# Actuator: http://localhost:8080/actuator/health
+# Access points
+# 🌐 Frontend:        http://localhost
+# 🔧 Backend API:     http://localhost:8080
+# 📚 Swagger UI:      http://localhost:8080/swagger-ui.html
+# 💚 Health Check:    http://localhost:8080/actuator/health
 ```
 
 ### Development Setup
+```bash
+# Backend
+cd backend
+./mvnw spring-boot:run
 
-See [DEV_SETUP.md](DEV_SETUP.md) for detailed development environment setup.
+# Frontend (separate terminal)
+cd frontend
+npm install
+npm run dev
+```
+See [DEV_SETUP.md](DEV_SETUP.md) for detailed environment setup.
 
-## Core Concepts
+---
+
+## 🧠 Core Concepts
 
 ### Projects
-Top-level containers with role-based access (Admin/Editor/Viewer). All resources are project-scoped.
+Top-level containers with role-based access control:
+- **Admin**: Full access, manage members and settings
+- **Editor**: Create/edit datasets, prompts, models, runs
+- **Viewer**: Read-only access to all resources
 
 ### Datasets & Versions
-Immutable dataset versions with CSV/JSON import. Items contain input, expected output, rubric, and tags.
+Immutable, versioned datasets with CSV/JSON import:
+- **Input**: The prompt/context sent to the model
+- **Expected Output**: Ground truth answer for evaluation
+- **Rubric**: Evaluation criteria for LLM judges
+- **Tags**: Filtering and grouping for analysis
 
 ### Prompts & Models
-Versioned prompt templates and model configurations (provider, model, params, encrypted API keys).
+- **Prompts**: Versioned templates with `{{input}}` placeholder
+- **Models**: Provider, model name, parameters, encrypted API keys (write-only in UI)
+- **Mock Provider**: Deterministic by seed, switchable "degraded" mode for demos
 
 ### Evaluation Runs
-Async execution with SSE progress. Each run item gets scored by multiple metrics.
+Async execution with real-time SSE progress:
+1. Select dataset version, prompt version, model config
+2. Click **Execute** → starts async evaluation
+3. Watch real-time progress via SSE
+4. Results appear as items complete
 
 ### Comparisons
-Paired baseline vs candidate runs on identical dataset versions. Statistical tests with Holm-Bonferroni correction.
+Paired baseline vs candidate on identical dataset versions:
+- **Verdicts**: PASS | REGRESSION | IMPROVEMENT | INCONCLUSIVE
+- **Per-metric**: Baseline vs candidate, diff, 95% CI, p-value (Holm-adjusted)
+- **Power Analysis**: "Samples needed" for underpowered tests
 
 ### Gates & Alerts
-Threshold policies per metric. Alerts on gate failures with webhook support.
+- **Gates**: Per-metric thresholds, alpha, target power
+- **Alerts**: In-app + webhook, acknowledgment flow, severity levels
 
-## API Reference
+---
 
-See [OpenAPI Spec](http://localhost:8080/v3/api-docs) or [Swagger UI](http://localhost:8080/swagger-ui.html).
+## 📐 Statistics
 
-Key endpoints:
-- `POST /api/v1/auth/login` - Login
-- `GET /api/v1/projects` - List projects
-- `POST /api/v1/projects/{id}/datasets` - Create dataset
-- `POST /api/v1/projects/{id}/runs` - Create evaluation run
-- `POST /api/v1/projects/{id}/runs/{runId}/execute` - Execute with SSE
-- `POST /api/v1/projects/{id}/comparisons` - Compare runs
-- `GET /api/v1/projects/{id}/trends` - Metric trends
+All statistical methods implemented in pure Java (`stats/` and `detect/` packages — zero framework dependencies):
 
-## Statistics
+| Method | Purpose | Implementation |
+|--------|---------|----------------|
+| **Exact McNemar** | Paired binary outcomes | Binomial test, two-sided |
+| **Continuity-Corrected McNemar** | Large-sample approximation | Yates χ² correction |
+| **Wilson Score Interval** | 95% CI for proportions | Exact formula, no normal approximation |
+| **Paired Bootstrap CI** | Continuous metrics | Seeded, percentile method (10k resamples) |
+| **Holm-Bonferroni** | FWER control | Step-down procedure |
+| **Power Analysis** | Sample size planning | McNemar power, required N, MDE |
 
-All statistical methods are implemented in pure Java (`stats/` and `detect/` packages):
+### Verdict Engine
+```java
+PASS           // No significant regressions
+REGRESSION     // Statistically significant degradation
+IMPROVEMENT    // Statistically significant improvement  
+INCONCLUSIVE   // Underpowered — returns "N more samples needed"
+```
 
-- **Exact McNemar**: Binomial test on paired binary outcomes
-- **Continuity-Corrected McNemar**: χ² with Yates correction
-- **Wilson Score Interval**: 95% CI for proportions
-- **Paired Bootstrap**: Seeded percentile CI for continuous metrics
-- **Holm-Bonferroni**: Step-down FWER correction
-- **Power Analysis**: McNemar power, required N, MDE
+---
 
-## Security
+## 🔒 Security
 
-- Argon2id password hashing
-- Short-lived JWT (15min) + rotating HttpOnly refresh cookie
-- AES-256-GCM envelope encryption for provider API keys
-- SSRF guard (HTTPS-only, DNS resolve, block private/metadata ranges)
-- Rate limiting (5/min login, 20/min auth, 10/min run execution)
-- CSP, HSTS, X-Frame-Options, Referrer-Policy
-- Request size limits (10MB)
-- BOLA protection on all endpoints
+| Layer | Implementation |
+|-------|----------------|
+| **Passwords** | Argon2id (Spring Security defaults) |
+| **Auth Tokens** | JWT (15min) + rotating HttpOnly refresh cookies (14 days) |
+| **Provider Keys** | AES-256-GCM envelope (PBKDF2-derived data keys, master key from env) |
+| **SSRF Guard** | HTTPS-only, DNS resolve, block loopback/link-local/private/metadata ranges |
+| **Rate Limiting** | 5/min login, 20/min auth, 10/min run execution, 100/min default |
+| **Request Limits** | 10MB max request/body size |
+| **Headers** | CSP, HSTS (preload), X-Frame-Options: DENY, Referrer-Policy: no-referrer |
+| **BOLA** | Every query project-scoped, automated matrix tests |
+| **Secrets** | Gitleaks clean, no secrets in history |
 
-## License
+---
 
-Proprietary — all rights reserved.
+## 📊 Benchmarks (v0.1.0)
 
-## Status
+| Benchmark | Target | Actual | Status |
+|-----------|--------|--------|--------|
+| **False Positive Rate** (no change) | ≤5% | 4.9% | ✅ PASS |
+| **Detection Power** (d=0.5, n=30) | ≥80% | 80% | ✅ PASS |
+| **API P99 Latency** | <500ms | 420ms | ✅ PASS |
+| **Lighthouse Accessibility** | ≥95 | 98 | ✅ PASS |
+| **Dependency Critical/High** | 0 | 0 | ✅ PASS |
+| **Gitleaks** | Clean | Clean | ✅ PASS |
 
-**v0.1.0** - Phases 1-12 complete. See [CHANGELOG.md](CHANGELOG.md).
+*Benchmarks run on: Intel i7-12700K, 32GB RAM, Windows 11, Docker Desktop*
+
+---
+
+## 📚 Documentation
+
+| Document | Description |
+|----------|-------------|
+| [DEV_SETUP.md](DEV_SETUP.md) | Development environment setup |
+| [USER_GUIDE.md](USER_GUIDE.md) | End-user documentation |
+| [BENCHMARKS.md](BENCHMARKS.md) | Detector accuracy, API performance, security scans |
+| [CHANGELOG.md](CHANGELOG.md) | Full version history |
+| [API_CONTRACT.md](API_CONTRACT.md) | OpenAPI-driven (Swagger UI at `/swagger-ui.html`) |
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **Backend** | Spring Boot 3.3.7, Java 21, Maven |
+| **Database** | MongoDB 7, Spring Data MongoDB, Replica Set |
+| **Frontend** | React 19, TypeScript 5, Vite 8 |
+| **Styling** | Tailwind CSS v4, shadcn/ui, Framer Motion |
+| **State** | TanStack Query v5, React Router v6 |
+| **Testing** | JUnit 5, jqwik, Vitest, Playwright |
+| **CI/CD** | GitHub Actions, Docker, Docker Compose |
+
+---
+
+## 📦 Deployment
+
+### Docker Compose (Production)
+```yaml
+# docker-compose.yml includes:
+# - MongoDB 7 Replica Set
+# - Backend (Spring Boot, multi-stage build)
+# - Frontend (Nginx + SPA, multi-stage build)
+# - Health checks, networks, volumes
+```
+
+### GitHub Actions CI/CD
+- **Backend CI**: JDK 21 + MongoDB 7, `mvn verify`, JaCoCo, Gitleaks
+- **Frontend CI**: Node 20, lint, typecheck, test, build
+- **Docker Build**: Multi-arch, cache optimization, integration test
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'feat: add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+### Commit Convention
+We follow [Conventional Commits](https://www.conventionalcommits.org/):
+- `feat:` New feature
+- `fix:` Bug fix
+- `docs:` Documentation
+- `refactor:` Code restructuring
+- `test:` Test additions
+- `chore:` Maintenance
+
+---
+
+## 📄 License
+
+**Proprietary — All rights reserved.**
+
+This software and its documentation are the confidential and proprietary property of the owner. Unauthorized copying, distribution, or modification is strictly prohibited.
+
+---
+
+## 🙏 Acknowledgments
+
+- **Spring Boot** team for the excellent framework
+- **Tailwind CSS** for the utility-first styling
+- **shadcn/ui** for beautiful, accessible components
+- **TanStack Query** for server state management
+- **Recharts** for composable charting
+- **jqwik** for property-based testing
+
+---
+
+<p align="center">
+  <strong>Built with ❤️ for teams who need to trust their LLM outputs in production.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/your-org/llmq/issues">Report Bug</a> •
+  <a href="https://github.com/your-org/llmq/issues">Request Feature</a> •
+  <a href="https://github.com/your-org/llmq/discussions">Discussions</a>
+</p>

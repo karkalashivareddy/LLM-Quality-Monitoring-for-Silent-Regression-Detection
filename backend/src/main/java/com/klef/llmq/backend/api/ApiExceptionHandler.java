@@ -10,10 +10,12 @@ import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -25,9 +27,21 @@ public class ApiExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "Validation failed", "Request validation failed", request, errors);
     }
 
+    @ExceptionHandler(BadCredentialsException.class)
+    ResponseEntity<ProblemResponse> badCredentials(BadCredentialsException ex, HttpServletRequest request) {
+        return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", "Invalid credentials", request, Map.of());
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     ResponseEntity<ProblemResponse> denied(AccessDeniedException ex, HttpServletRequest request) {
         return problem(HttpStatus.FORBIDDEN, "Forbidden", "Access denied", request, Map.of());
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<ProblemResponse> status(ResponseStatusException ex, HttpServletRequest request) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        String detail = ex.getReason() == null ? status.getReasonPhrase() : ex.getReason();
+        return problem(status, status.getReasonPhrase(), detail, request, Map.of());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

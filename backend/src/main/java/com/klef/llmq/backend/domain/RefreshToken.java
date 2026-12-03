@@ -13,6 +13,7 @@ public class RefreshToken {
     private String userId;
     @Indexed(unique = true)
     private String tokenHash;
+    private String familyId;
     private Instant expiresAt;
     private Instant revokedAt;
     private String rotatedFrom;
@@ -20,10 +21,11 @@ public class RefreshToken {
 
     protected RefreshToken() {}
 
-    public RefreshToken(String id, String userId, String tokenHash, Instant expiresAt, String rotatedFrom, Instant now) {
+    public RefreshToken(String id, String userId, String tokenHash, String familyId, Instant expiresAt, String rotatedFrom, Instant now) {
         this.id = id;
         this.userId = userId;
         this.tokenHash = tokenHash;
+        this.familyId = familyId;
         this.expiresAt = expiresAt;
         this.rotatedFrom = rotatedFrom;
         this.createdAt = now;
@@ -33,8 +35,10 @@ public class RefreshToken {
     public String getId() { return id; }
     public String getUserId() { return userId; }
     public String getTokenHash() { return tokenHash; }
+    public String getFamilyId() { return familyId; }
     public Instant getExpiresAt() { return expiresAt; }
     public Instant getRevokedAt() { return revokedAt; }
+    public String getRotatedFrom() { return rotatedFrom; }
     public boolean isActive(Instant now) { return revokedAt == null && expiresAt.isAfter(now); }
     public void revoke(Instant now) { this.revokedAt = now; }
 }

@@ -1,0 +1,114 @@
+import { QueryClient } from "@tanstack/react-query";
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
+
+const API_BASE = import.meta.env.VITE_API_BASE || "/api/v1";
+
+class ApiError extends Error {
+  status: number;
+  data: any;
+
+  constructor(status: number, data: any, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.data = data;
+  }
+}
+
+async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const url = `${API_BASE}${endpoint}`;
+  
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+
+  // Access token is stored in memory, sent via Authorization header
+  const accessToken = getAccessToken();
+  if (accessToken) {
+    (headers as Record<string, string>)["Authorization"] = `Bearer ${accessToken}`;
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers,
+    credentials: "include", // For refresh cookie
+  });
+
+  if (!response.ok) {
+    let data: any;
+    try {
+      data = await response.json();
+    } catch {
+      data = { detail: response.statusText };
+    }
+    throw new ApiError(response.status, data, data?.detail || `HTTP ${response.status}`);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json();
+}
+
+let accessToken: string | null = null;
+let refreshPromise: Promise<string> | null = null;
+
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+}
+
+export function getAccessToken(): string | null {
+  return accessToken;
+}
+
+export async function refreshAccessToken(): Promise<string> {
+  if (refreshPromise) return refreshPromise;
+  
+  const promise: Promise<string> = (async (): Promise<string> => {
+    const response = await fetch(`${API_BASE}/auth/refresh`, {
+      method: "POST",
+      credentials: "include",
+    });
+    
+    if (!response.ok) {
+      accessToken = null;
+      throw new ApiError(response.status, await response.json().catch(() => ({})), "Session expired");
+    }
+    
+    const data = await response.json();
+    accessToken = data.access_token;
+    if (!accessToken) throw new Error("No access token in response");
+    return accessToken;
+  })();
+  
+  refreshPromise = promise;
+  
+  try {
+    const token = await refreshPromise;
+    if (!token) throw new Error("No token received");
+    return token;
+  } finally {
+    refreshPromise = null;
+  }
+}
+
+export const api = {
+  get: <T>(endpoint: string) => request<T>(endpoint, { method: "GET" }),
+  post: <T>(endpoint: string, body: any) => request<T>(endpoint, { method: "POST", body: JSON.stringify(body) }),
+  put: <T>(endpoint: string, body: any) => request<T>(endpoint, { method: "PUT", body: JSON.stringify(body) }),
+  patch: <T>(endpoint: string, body: any) => request<T>(endpoint, { method: "PATCH", body: JSON.stringify(body) }),
+  delete: <T>(endpoint: string) => request<T>(endpoint, { method: "DELETE" }),
+};
+
+export { ApiError };

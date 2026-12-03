@@ -1,0 +1,80 @@
+package com.klef.llmq.backend.api;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.klef.llmq.backend.domain.Role;
+import com.klef.llmq.backend.domain.User;
+import com.klef.llmq.backend.domain.UserStatus;
+import com.klef.llmq.backend.repo.ProjectMemberRepository;
+import com.klef.llmq.backend.repo.ProjectRepository;
+import com.klef.llmq.backend.repo.RefreshTokenRepository;
+import com.klef.llmq.backend.repo.UserRepository;
+import com.klef.llmq.backend.support.AbstractIntegrationTest;
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+@AutoConfigureMockMvc
+class BolaMatrixIntegrationTest extends AbstractIntegrationTest {
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper om;
+    @Autowired UserRepository users;
+    @Autowired PasswordEncoder passwordEncoder;
+    @Autowired RefreshTokenRepository refreshTokens;
+    @Autowired ProjectRepository projects;
+    @Autowired ProjectMemberRepository members;
+
+    String projectId;
+
+    @BeforeEach
+    void setup() throws Exception {
+        refreshTokens.deleteAll(); members.deleteAll(); projects.deleteAll(); users.deleteAll();
+        Instant now = Instant.now();
+        users.save(new User(User.newId(), "a@example.com", passwordEncoder.encode("password123"), Role.ADMIN, UserStatus.ACTIVE, now));
+        users.save(new User(User.newId(), "b@example.com", passwordEncoder.encode("password123"), Role.ADMIN, UserStatus.ACTIVE, now));
+        String tokenA = login("a@example.com");
+        MvcResult created = mvc.perform(post("/api/v1/projects")
+                .header("Authorization", "Bearer " + tokenA)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"P1\",\"slug\":\"p1\",\"description\":\"d\"}"))
+            .andExpect(status().isCreated()).andReturn();
+        projectId = om.readTree(created.getResponse().getContentAsString()).get("id").asText();
+    }
+
+    @Test
+    void unauthenticatedGets401() throws Exception {
+        mvc.perform(get("/api/v1/projects/" + projectId)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void otherUserGets403() throws Exception {
+        String tokenB = login("b@example.com");
+        mvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer " + tokenB))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void invalidJwtGets401() throws Exception {
+        mvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer bad.token.here"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    private String login(String email) throws Exception {
+        MvcResult res = mvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\":\"" + email + "\",\"password\":\"password123\"}"))
+            .andExpect(status().isOk()).andReturn();
+        JsonNode body = om.readTree(res.getResponse().getContentAsString());
+        return body.get("accessToken").asText();
+    }
+}

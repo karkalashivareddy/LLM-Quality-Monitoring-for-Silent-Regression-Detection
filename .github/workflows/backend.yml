@@ -13,6 +13,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     services:
       mongodb:
@@ -38,7 +39,6 @@ jobs:
       - name: Initialize MongoDB Replica Set
         run: |
           set -e
-          # Wait for MongoDB to be fully ready
           echo "Waiting for MongoDB to be ready..."
           for i in {1..60}; do
             if mongosh --host localhost:27017 --quiet --eval "db.runCommand({ ping: 1 }).ok" 2>/dev/null | grep -q 1; then
@@ -49,10 +49,8 @@ jobs:
             sleep 2
           done
           
-          # Additional wait for server to be fully ready for replica set commands
           sleep 5
           
-          # Initialize replica set
           echo "Initializing replica set..."
           mongosh --host localhost:27017 --quiet --eval "
             try {
@@ -67,7 +65,6 @@ jobs:
             }
           "
           
-          # Wait for replica set to be ready
           for i in {1..30}; do
             if mongosh --host localhost:27017 --quiet --eval "rs.status().ok" 2>/dev/null | grep -q 1; then
               echo "Replica set is ready"
@@ -81,7 +78,9 @@ jobs:
         working-directory: ./backend
         env:
           MONGODB_URI: mongodb://localhost:27017/llmq?replicaSet=rs0
-        run: ./mvnw verify -B
+          JWT_SECRET: test-secret-key-for-ci-testing-purposes-only-32chars
+          CRYPTO_MASTER_KEY: dGVzdC1tYXN0ZXJrZXktdGhhdC1pcy0zMi1ieXRlcy1sb25nLQ==
+        run: ./mvnw verify -B --no-transfer-progress
 
       - name: Upload JaCoCo Report
         uses: actions/upload-artifact@v4

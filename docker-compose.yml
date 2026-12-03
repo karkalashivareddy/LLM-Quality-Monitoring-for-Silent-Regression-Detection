@@ -4,14 +4,65 @@
     command: ["--replSet", "rs0", "--bind_ip_all"]
     ports:
       - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
       interval: 5s
       timeout: 5s
       retries: 20
+    networks:
+      - llmq-network
+
   mongo-init:
     image: mongo:7.0
     depends_on:
       mongo:
         condition: service_healthy
-    entrypoint: ["mongosh", "--host", "mongo:27017", "--eval", "try{rs.status()}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]})}"]
+    entrypoint: ["mongosh", "--host", "mongo:27017", "--eval", "try{rs.status()}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]})}"]
+    networks:
+      - llmq-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/llmq?replicaSet=rs0
+      - JWT_SECRET=${JWT_SECRET}
+      - CRYPTO_MASTER_KEY=${CRYPTO_MASTER_KEY}
+      - CORS_ALLOWED_ORIGINS=http://localhost:80,http://localhost:5173
+      - COOKIE_SECURE=false
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mongo-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - llmq-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - llmq-network
+
+volumes:
+  mongo_data:
+
+networks:
+  llmq-network:
+    driver: bridge

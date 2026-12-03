@@ -1,0 +1,51 @@
+[allowlist]
+description = "Allowlisted patterns for gitleaks"
+paths = [
+    "*.md",
+    "*.txt",
+    "*.example",
+    "*.template",
+    "frontend/public/**",
+    "frontend/node_modules/**",
+    "backend/target/**",
+    ".github/**",
+    "docker-compose.yml",
+    "Dockerfile*",
+    "nginx.conf",
+    "*.toml",
+]
+
+[[rules]]
+description = "Generic API Key"
+regex = '''(?i)(api[_-]?key|apikey|secret[_-]?key|access[_-]?token|auth[_-]?token)['"]?\s*[:=]\s*['"][a-zA-Z0-9_\-]{20,}['"]'''
+tags = ["key", "api"]
+
+[[rules]]
+description = "AWS Access Key"
+regex = '''(?i)(aws[_-]?access[_-]?key|aws[_-]?secret[_-]?key)['"]?\s*[:=]\s*['"][A-Z0-9]{20}['"]'''
+tags = ["key", "aws"]
+
+[[rules]]
+description = "Generic Password"
+regex = '''(?i)(password|passwd|pwd)['"]?\s*[:=]\s*['"][^'"]{8,}['"]'''
+tags = ["password"]
+
+[[rules]]
+description = "Private Key"
+regex = '-----BEGIN (RSA|EC|DSA|OPENSSH) PRIVATE KEY-----'
+tags = ["key", "private"]
+
+[[rules]]
+description = "JWT Token"
+regex = 'eyJ[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}'
+tags = ["token", "jwt"]
+
+[[rules]]
+description = "MongoDB Connection String"
+regex = 'mongodb(\+srv)?://[^\\s]+'
+tags = ["database", "mongodb"]
+
+[[rules]]
+description = "Generic Secret"
+regex = '''(?i)(secret|token|credential)['"]?\s*[:=]\s*['"][a-zA-Z0-9_\-]{16,}['"]'''
+tags = ["secret"]

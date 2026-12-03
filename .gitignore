@@ -1,0 +1,55 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+credentials/
+
+# Java / Maven
+backend/target/
+*.class
+*.log
+hs_err_pid*
+.mvn/wrapper/maven-wrapper.jar
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+frontend/.env
+frontend/.env.*
+
+# Python / misc
+__pycache__/
+*.pyc
+.venv/
+
+# Docker / local data
+deploy/.data/
+*.local.yml
+
+# Generated
+docs/api-generated/
+sbom/
+coverage/
+*.sarif
+
+# Temp
+tmp/
+.temp/

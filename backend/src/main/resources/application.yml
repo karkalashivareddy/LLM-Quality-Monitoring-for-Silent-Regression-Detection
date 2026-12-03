@@ -1,4 +1,13 @@
-﻿spring:
+﻿server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    context-path: /
+  max-http-header-size: 8192
+
+spring:
   application:
     name: llmq-backend
   data:
@@ -8,12 +17,10 @@
   jackson:
     serialization:
       write-dates-as-timestamps: false
-
-server:
-  port: ${SERVER_PORT:8080}
-  error:
-    include-message: never
-    include-stacktrace: never
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 
 management:
   endpoints:

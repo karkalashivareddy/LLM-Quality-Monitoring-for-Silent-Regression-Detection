@@ -6,11 +6,13 @@ import com.klef.llmq.backend.observability.CorrelationIdFilter;
 import com.klef.llmq.backend.security.JwtAuthFilter;
 import com.klef.llmq.backend.security.CookieOriginFilter;
 import com.klef.llmq.backend.security.RequestOriginPolicy;
+import com.klef.llmq.backend.security.RateLimitFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.MDC;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -35,7 +37,7 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter,
-                                            CookieOriginFilter cookieOriginFilter, ObjectMapper om) throws Exception {
+                                            CookieOriginFilter cookieOriginFilter, RateLimitFilter rateLimitFilter, ObjectMapper om) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
@@ -55,11 +57,35 @@ public class SecurityConfig {
                 headers.referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER));
                 headers.permissionsPolicy(p -> p.policy("camera=(), microphone=(), geolocation=()"));
                 headers.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).preload(true));
-                headers.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'; base-uri 'none'"));
+                headers.contentSecurityPolicy(csp -> csp.policyDirectives(
+                    "default-src 'self'; " +
+                    "script-src 'self' 'unsafe-inline'; " +
+                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+                    "font-src 'self' https://fonts.gstatic.com; " +
+                    "img-src 'self' data:; " +
+                    "connect-src 'self'; " +
+                    "frame-ancestors 'none'; " +
+                    "base-uri 'self'; " +
+                    "form-action 'self'"
+                ));
             });
+        http.addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         http.addFilterBefore(cookieOriginFilter, CorsFilter.class);
         return http.build();
+    }
+
+    @Bean
+    RateLimitFilter rateLimitFilter() {
+        return new RateLimitFilter();
+    }
+
+    @Bean
+    FilterRegistrationBean<RateLimitFilter> rateLimitFilterRegistration(RateLimitFilter filter) {
+        FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.addUrlPatterns("/api/*");
+        registration.setOrder(1);
+        return registration;
     }
 
     @Bean

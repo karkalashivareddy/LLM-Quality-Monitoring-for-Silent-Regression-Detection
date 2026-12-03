@@ -22,7 +22,7 @@ jobs:
         healthcheck:
           test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
           interval: 5s
-          timeout: 5s
+          timeout: 10s
           retries: 30
 
     steps:
@@ -37,30 +37,50 @@ jobs:
 
       - name: Initialize MongoDB Replica Set
         run: |
-          # Wait for MongoDB to be ready
-          for i in {1..30}; do
+          set -e
+          # Wait for MongoDB to be fully ready
+          echo "Waiting for MongoDB to be ready..."
+          for i in {1..60}; do
             if mongosh --host localhost:27017 --quiet --eval "db.runCommand({ ping: 1 }).ok" 2>/dev/null | grep -q 1; then
-              echo "MongoDB is ready"
+              echo "MongoDB ping successful"
               break
             fi
-            echo "Waiting for MongoDB... ($i/30)"
+            echo "Waiting for MongoDB... ($i/60)"
             sleep 2
           done
           
+          # Additional wait for server to be fully ready for replica set commands
+          sleep 5
+          
           # Initialize replica set
-          mongosh --host localhost:27017 --eval "
+          echo "Initializing replica set..."
+          mongosh --host localhost:27017 --quiet --eval "
             try {
-              rs.status()
+              var status = rs.status();
+              print('Replica set already initialized');
             } catch (e) {
               rs.initiate({
                 _id: 'rs0',
                 members: [{ _id: 0, host: 'localhost:27017' }]
-              })
+              });
+              print('Replica set initiated');
             }
           "
+          
+          # Wait for replica set to be ready
+          for i in {1..30}; do
+            if mongosh --host localhost:27017 --quiet --eval "rs.status().ok" 2>/dev/null | grep -q 1; then
+              echo "Replica set is ready"
+              break
+            fi
+            echo "Waiting for replica set... ($i/30)"
+            sleep 2
+          done
 
       - name: Build and Test
         working-directory: ./backend
+        env:
+          MONGODB_URI: mongodb://localhost:27017/llmq?replicaSet=rs0
         run: ./mvnw verify -B
 
       - name: Upload JaCoCo Report

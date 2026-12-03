@@ -7,4 +7,5 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 
 public interface ScoreRepository extends MongoRepository<Score, String> {
     Page<Score> findByRunItemId(String runItemId, Pageable pageable);
+    Score findByRunItemIdAndMetricName(String runItemId, String metricName);
 }

@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/your-org/llmq">
-    <img src="https://raw.githubusercontent.com/your-org/llmq/main/frontend/public/icons.svg" alt="LLMQ Logo" width="120" height="120">
+    <img src="frontend/public/icons.svg" alt="LLMQ Logo" width="120" height="120">
   </a>
   <h1 align="center">LLMQ</h1>
   <p align="center"><strong>LLM Quality Monitoring for Silent Regression Detection</strong></p>

@@ -1,0 +1,10 @@
+package com.klef.llmq.backend.repo;
+
+import com.klef.llmq.backend.domain.ProjectMember;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface ProjectMemberRepository extends JpaRepository<ProjectMember, UUID> {
+    Optional<ProjectMember> findByProjectIdAndUserId(UUID projectId, UUID userId);
+}

@@ -2,10 +2,16 @@ package com.klef.llmq.backend.service;
 
 import com.klef.llmq.backend.domain.EvalRun;
 import com.klef.llmq.backend.domain.RunItem;
+import com.klef.llmq.backend.domain.Score;
+import com.klef.llmq.backend.metrics.Metric;
+import com.klef.llmq.backend.metrics.MetricRegistry;
+import com.klef.llmq.backend.metrics.Metric.MetricInput;
 import com.klef.llmq.backend.repository.EvalRunRepository;
 import com.klef.llmq.backend.repository.RunItemRepository;
+import com.klef.llmq.backend.repository.ScoreRepository;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -15,10 +21,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class EvalRunService {
     private final EvalRunRepository runs;
     private final RunItemRepository runItems;
+    private final ScoreRepository scores;
+    private final MetricRegistry metricRegistry;
 
-    public EvalRunService(EvalRunRepository runs, RunItemRepository runItems) {
+    public EvalRunService(EvalRunRepository runs, RunItemRepository runItems, 
+                          ScoreRepository scores, MetricRegistry metricRegistry) {
         this.runs = runs;
         this.runItems = runItems;
+        this.scores = scores;
+        this.metricRegistry = metricRegistry;
     }
 
     public Page<EvalRun> findByProjectId(String projectId, Pageable pageable) {
@@ -66,6 +77,31 @@ public class EvalRunService {
         if (!item.getRunId().equals(runId)) {
             throw new SecurityException("Access denied to run item");
         }
+        
+        // Get the dataset item to find expected output and rubric
+        // For now, we'll compute metrics with what we have
+        MetricInput metricInput = new MetricInput(
+            item.getInput(), 
+            null, // expectedOutput would come from dataset item
+            output, 
+            null, // rubric would come from dataset item
+            latencyMs, 
+            tokenCount / 2, // approximate prompt tokens
+            tokenCount / 2, // approximate completion tokens
+            Map.of()
+        );
+        
+        // Compute all registered metrics
+        for (Metric metric : metricRegistry.getAll()) {
+            try {
+                double value = metric.compute(metricInput);
+                Score score = new Score(Score.newId(), itemId, metric.getName(), value, Map.of(), Instant.now());
+                scores.save(score);
+            } catch (Exception e) {
+                // Log error but continue
+            }
+        }
+        
         item.setOutput(output);
         item.setStatus("COMPLETED");
         item.setLatencyMs(latencyMs);

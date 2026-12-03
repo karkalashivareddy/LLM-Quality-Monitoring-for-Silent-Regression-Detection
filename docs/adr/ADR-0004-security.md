@@ -1,6 +1,6 @@
 # ADR-0004: Security Baseline and LLM-Specific Controls
 
-- **Status:** Accepted (Phase 0)
+- **Status:** Proposed (Phase 0 approval pending owner review)
 - **Date:** 2026-12-03
 
 ## Context
@@ -14,7 +14,7 @@ Implement security as a baseline feature, tiered:
 ### Tier 1 (mandatory)
 - Argon2id passwords; short-lived access tokens + rotating refresh cookies.
 - RBAC + project membership checks on every data access; automated BOLA tests.
-- Bean Validation, size limits, parameterized JPA queries, safe upload parsing.
+- Bean Validation, size limits, project-scoped MongoDB queries, safe upload parsing.
 - Secrets in env; provider credentials encrypted at rest (AES-256-GCM, key version); CI keys hashed and shown once.
 - Strict security headers, CSP (no inline script), CORS allow-list, HTTPS assumption.
 - Structured logs with redaction; no stack traces in problem+json; append-only audit log.
@@ -29,7 +29,7 @@ Implement security as a baseline feature, tiered:
 - SSRF guard for provider base URLs (https, block private/link-local unless explicit local admin config, resolve-then-pin, no private redirects).
 
 ### Tier 3 (time permitting)
-- TOTP 2FA for ADMIN, KMS envelope encryption, RLS, signed audit hash chain, SAST/DAST/image signing, webhook HMAC replay protection, rotation drills.
+- TOTP 2FA for ADMIN, KMS envelope encryption, defense-in-depth project-scoped query checks (MongoDB has no row-level security), signed audit hash chain, SAST/DAST/image signing, webhook HMAC replay protection, rotation drills.
 
 ## Alternatives Considered
 

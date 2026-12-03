@@ -1,0 +1,6 @@
+app:
+  security:
+    jwt-secret: test-profile-signing-key-with-at-least-thirty-two-bytes
+    cookie-secure: false
+    login:
+      hmac-secret: test-profile-throttle-hmac-key-with-at-least-thirty-two-bytes

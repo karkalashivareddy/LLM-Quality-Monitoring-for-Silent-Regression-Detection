@@ -9,14 +9,17 @@ import com.klef.llmq.backend.repo.ProjectMemberRepository;
 import com.klef.llmq.backend.repo.ProjectRepository;
 import com.klef.llmq.backend.repo.UserRepository;
 import com.klef.llmq.backend.security.AuthPrincipal;
+import com.klef.llmq.backend.service.ProjectService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.EnumSet;
 import java.time.Instant;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,12 +34,15 @@ public class ProjectController {
     private final ProjectRepository projects;
     private final ProjectMemberRepository members;
     private final UserRepository users;
+    private final ProjectService projectService;
     private final AuditLogRepository auditLogs;
 
-    public ProjectController(ProjectRepository projects, ProjectMemberRepository members, UserRepository users, AuditLogRepository auditLogs) {
+    public ProjectController(ProjectRepository projects, ProjectMemberRepository members, UserRepository users,
+                             ProjectService projectService, AuditLogRepository auditLogs) {
         this.projects = projects;
         this.members = members;
         this.users = users;
+        this.projectService = projectService;
         this.auditLogs = auditLogs;
     }
 
@@ -46,22 +52,29 @@ public class ProjectController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProjectResponse create(@Valid @RequestBody CreateProjectRequest req, HttpServletRequest http) {
-        Instant now = Instant.now();
         var user = users.findById(AuthPrincipal.userId()).orElseThrow();
-        Project project = projects.save(new Project(Project.newId(), req.name().trim(), req.slug().trim(), req.description(), now));
-        members.save(new ProjectMember(ProjectMember.newId(), project.getId(), user.getId(), Role.ADMIN, now));
-        auditLogs.save(new AuditLog(AuditLog.newId(), user.getId(), "PROJECT_CREATED", "project", project.getId(), http.getRemoteAddr(), ua(http), Map.of("slug", project.getSlug()), now));
+        if (user.getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("Only account administrators can create projects");
+        }
+        Project project = projectService.create(user.getId(), req.name(), req.slug(), req.description(),
+            http.getRemoteAddr(), ua(http));
         return new ProjectResponse(project.getId(), project.getName(), project.getSlug(), req.description());
     }
 
     @GetMapping("/{id}")
     public ProjectResponse get(@PathVariable String id, HttpServletRequest http) {
         String userId = AuthPrincipal.userId();
-        members.findByProjectIdAndUserId(id, userId).orElseThrow(() -> {
-            auditLogs.save(new AuditLog(AuditLog.newId(), userId, "AUTHZ_ACCESS_DENIED", "project", id, http.getRemoteAddr(), ua(http), Map.of("reason", "not_member"), Instant.now()));
-            return new AccessDeniedException("No project access");
-        });
-        Project project = projects.findById(id).orElseThrow(() -> new IllegalArgumentException("Project not found"));
+        ProjectMember member = members.findByProjectIdAndUserId(id, userId).orElse(null);
+        if (member == null) {
+            auditLogs.save(new AuditLog(AuditLog.newId(), userId, "AUTHZ_ACCESS_DENIED", "project", id,
+                http.getRemoteAddr(), ua(http), Map.of("reason", "not_member"), Instant.now()));
+            throw new AccessDeniedException("No project access");
+        }
+        if (!EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER).contains(member.getRole())) {
+            throw new AccessDeniedException("Project role cannot read projects");
+        }
+        Project project = projects.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
         return new ProjectResponse(project.getId(), project.getName(), project.getSlug(), project.getDescription());
     }
 

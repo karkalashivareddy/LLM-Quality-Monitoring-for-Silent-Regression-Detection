@@ -17,12 +17,14 @@ class SecurityHeadersIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void publicEndpointHasSecurityHeaders() throws Exception {
-        mvc.perform(get("/actuator/health"))
+        mvc.perform(get("/actuator/health").secure(true))
             .andExpect(status().isOk())
             .andExpect(header().string("X-Content-Type-Options", "nosniff"))
             .andExpect(header().string("X-Frame-Options", "DENY"))
             .andExpect(header().string("Referrer-Policy", "no-referrer"))
             .andExpect(header().exists("Content-Security-Policy"))
-            .andExpect(header().exists("Permissions-Policy"));
+            .andExpect(header().exists("Permissions-Policy"))
+            .andExpect(header().string("Strict-Transport-Security",
+                org.hamcrest.Matchers.containsString("max-age=")));
     }
 }

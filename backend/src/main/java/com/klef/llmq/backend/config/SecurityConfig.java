@@ -4,12 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.klef.llmq.backend.api.dto.ErrorDtos.ProblemResponse;
 import com.klef.llmq.backend.observability.CorrelationIdFilter;
 import com.klef.llmq.backend.security.JwtAuthFilter;
+import com.klef.llmq.backend.security.CookieOriginFilter;
+import com.klef.llmq.backend.security.RequestOriginPolicy;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.MDC;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,6 +23,7 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.filter.CorsFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -32,7 +34,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter, ObjectMapper om) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter,
+                                            CookieOriginFilter cookieOriginFilter, ObjectMapper om) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults())
@@ -41,10 +44,11 @@ public class SecurityConfig {
                 .authenticationEntryPoint((req, res, e) -> writeProblem(res, om, 401, "Unauthorized", "Authentication required", req.getRequestURI()))
                 .accessDeniedHandler((req, res, e) -> writeProblem(res, om, 403, "Forbidden", "Access denied", req.getRequestURI())))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/auth/**").permitAll()
-                .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout").permitAll()
+                .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .anyRequest().authenticated())
+                .requestMatchers("/api/**").authenticated()
+                .anyRequest().denyAll())
             .headers(headers -> {
                 headers.contentTypeOptions(Customizer.withDefaults());
                 headers.frameOptions(frame -> frame.deny());
@@ -54,7 +58,13 @@ public class SecurityConfig {
                 headers.contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'; base-uri 'none'"));
             });
         http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+        http.addFilterBefore(cookieOriginFilter, CorsFilter.class);
         return http.build();
+    }
+
+    @Bean
+    CookieOriginFilter cookieOriginFilter(RequestOriginPolicy originPolicy, ObjectMapper objectMapper) {
+        return new CookieOriginFilter(originPolicy, objectMapper);
     }
 
     private void writeProblem(HttpServletResponse res, ObjectMapper om, int status, String title, String detail, String instance) throws java.io.IOException {
@@ -70,9 +80,9 @@ public class SecurityConfig {
     }
 
     @Bean
-    CorsConfigurationSource corsConfigurationSource(@Value("${app.security.cors-allowed-origins}") String origins) {
+    CorsConfigurationSource corsConfigurationSource(RequestOriginPolicy originPolicy) {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of(origins.split(",")));
+        config.setAllowedOrigins(List.copyOf(originPolicy.allowedOrigins()));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Correlation-Id", "Idempotency-Key"));
         config.setAllowCredentials(true);

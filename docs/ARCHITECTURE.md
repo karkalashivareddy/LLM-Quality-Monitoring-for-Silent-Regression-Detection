@@ -9,7 +9,7 @@
 - Monitor quality, latency, token use, estimated cost, and error rate together.
 - Run end-to-end with zero paid keys via deterministic MockProvider; real providers optional.
 - Treat all case inputs/model outputs/evidence as untrusted; enforce project-scoped authZ.
-- Prefer boring, proven technology: Java 21/Spring Boot 3, PostgreSQL/Flyway, React/TS/Tailwind/shadcn/Motion.
+- Prefer boring, proven technology: Java 21/Spring Boot 3, MongoDB 7/Spring Data MongoDB (see ADR-0005), React/TS/Tailwind/shadcn/Motion.
 
 ## 2. System Context
 
@@ -27,7 +27,7 @@ flowchart LR
     Prov --> Anthropic[Anthropic]
     Eval --> Judge[Judge Pipeline - no tools]
     Judge --> Prov
-    Eval --> DB[(PostgreSQL)]
+    Eval --> DB[(MongoDB 7)]
     API --> DB
     API --> SSE[SSE Run Events]
     SSE --> UI
@@ -55,12 +55,12 @@ flowchart TB
         JudgePipe[Judge Pipeline - JSON schema, claim decomposition]
         Detect[Detector / Attribution]
         Stats[Stats Library - pure Java]
-        Repo[JPA Repositories / Flyway]
+        Repo[Spring Data MongoDB Repositories + MongoMigrations runner]
         Obs[Actuator + Structured Logs + OTel Mapper]
     end
 
     subgraph Data [Data]
-        PG[(PostgreSQL 16)]
+        MONGO[(MongoDB 7 replica set rs0)]
     end
 
     Pages --> Query --> Ctl
@@ -72,8 +72,8 @@ flowchart TB
     Svc --> Detect
     Detect --> Stats
     Metric --> Stats
-    Repo --> PG
-    Obs --> PG
+    Repo --> MONGO
+    Obs --> MONGO
 ```
 
 ### Package boundaries
@@ -85,8 +85,8 @@ flowchart TB
 | `service` | Use cases, transactions, orchestration | May depend on domain/repo/provider interfaces |
 | `eval` | Run executor, job lifecycle, SSE events, budget/cancel/resume | Uses provider/metric interfaces |
 | `provider` | `LlmProvider` adapters, retries, circuit breaker, MockProvider profiles | No UI/DB schema knowledge beyond config DTOs |
-| `stats` | Wilson, McNemar, bootstrap, Holm/BH, power/MDE, EWMA/CUSUM | **Pure**: no Spring, no JPA, no I/O |
-| `detect` | Verdict engine, pairing, config diff, attribution, freshness | **Pure** where possible; no Spring/JPA |
+| `stats` | Wilson, McNemar, bootstrap, Holm/BH, power/MDE, EWMA/CUSUM | **Pure**: no Spring, persistence framework, or I/O |
+| `detect` | Verdict engine, pairing, config diff, attribution, freshness | **Pure** where possible; no Spring or persistence framework |
 | `domain` | Entities/value objects/enums | Minimal framework annotations only where necessary |
 
 ## 4. Core Data Model (ER Summary)
@@ -132,7 +132,7 @@ Key invariants: dataset/prompt/model/judge/pricing artifacts used by runs are im
 sequenceDiagram
     participant U as User/CI
     participant API as API
-    participant DB as PostgreSQL
+    participant DB as MongoDB 7
     participant EX as Executor
     participant P as Provider
     participant J as Judge
@@ -213,7 +213,7 @@ Attribution computes a structured config diff (model, params, prompt text diff, 
 
 - Actuator health/metrics, structured logs, correlation/request IDs.
 - OTel GenAI attribute mapping isolated behind mapper; prompt/response content capture opt-in.
-- Docker Compose for Postgres/backend/frontend; healthchecks; non-root containers.
+- Docker Compose for MongoDB/backend/frontend; healthchecks; non-root containers.
 - CI: build/test/lint, security scans, OpenAPI diff, Playwright, dogfood quality gate.
 
 ## 10. Key Tradeoffs
@@ -222,7 +222,7 @@ Attribution computes a structured config diff (model, params, prompt text diff, 
 |----------|---------|-------------------|
 | Java/Spring monolith | Strong typing, security, team fit | Heavier than Node/Python for quick scripts; keep stats/detect pure for portability |
 | In-process executor + DB jobs | Simple, no broker | Scale limited; `JobRunner` interface allows future queue replacement |
-| PostgreSQL JSONB for snapshots | Flexible config capture | Need schema discipline and indexes; validate critical fields |
+| MongoDB documents for snapshots | Flexible config capture | Need schema discipline and indexes; validate critical fields |
 | MockProvider-first | Deterministic, offline, zero cost | Not representative of real LLM noise; label synthetic and document limitation |
 | Custom SVG for key charts | Premium control | More implementation effort; use Recharts where adequate |
 | SSE over WebSockets | Simple one-way progress | No bidirectional control; cancel via REST endpoint |

@@ -23,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 @AutoConfigureMockMvc
 class BolaMatrixIntegrationTest extends AbstractIntegrationTest {
@@ -67,6 +68,13 @@ class BolaMatrixIntegrationTest extends AbstractIntegrationTest {
     void invalidJwtGets401() throws Exception {
         mvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer bad.token.here"))
             .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void unknownRouteIsNotPubliclyServed() throws Exception {
+        mvc.perform(get("/internal/unknown"))
+            .andExpect(status().isUnauthorized())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
     private String login(String email) throws Exception {

@@ -3,10 +3,10 @@ package com.klef.llmq.backend.api;
 import com.klef.llmq.backend.api.dto.AuthDtos.AuthResponse;
 import com.klef.llmq.backend.api.dto.AuthDtos.LoginRequest;
 import com.klef.llmq.backend.api.dto.AuthDtos.MessageResponse;
+import com.klef.llmq.backend.security.RequestOriginPolicy;
 import com.klef.llmq.backend.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import java.util.UUID;
 import java.time.Duration;
 import java.time.Instant;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,10 +24,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
     private static final String COOKIE = "llmq_refresh";
     private final AuthService authService;
+    private final RequestOriginPolicy originPolicy;
     private final boolean cookieSecure;
 
-    public AuthController(AuthService authService, @Value("${app.security.cookie-secure}") boolean cookieSecure) {
+    public AuthController(AuthService authService, RequestOriginPolicy originPolicy,
+                          @Value("${app.security.cookie-secure}") boolean cookieSecure) {
         this.authService = authService;
+        this.originPolicy = originPolicy;
         this.cookieSecure = cookieSecure;
     }
 
@@ -39,12 +42,14 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(@CookieValue(name = COOKIE, required = false) String refreshToken, HttpServletRequest http) {
+        originPolicy.validate(http);
         AuthService.AuthResult result = authService.refresh(refreshToken, ip(http), ua(http));
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie(result.refreshToken(), result.refreshExpiresAt()).toString()).body(result.response());
     }
 
     @PostMapping("/logout")
     public ResponseEntity<MessageResponse> logout(@CookieValue(name = COOKIE, required = false) String refreshToken, HttpServletRequest http) {
+        originPolicy.validate(http);
         authService.logout(refreshToken, ip(http), ua(http));
         ResponseCookie clear = ResponseCookie.from(COOKIE, "").httpOnly(true).secure(cookieSecure).sameSite("Strict").path("/api/v1/auth").maxAge(0).build();
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, clear.toString()).body(new MessageResponse("Logged out"));

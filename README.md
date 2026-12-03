@@ -2,7 +2,7 @@
 
 **Project P33 | Domain: LLMOps | Course: Generative AI (25CS2207E)**
 
-> **Repository status (important):** This repository currently contains documentation only. It has no commits, no application source code, no dependency manifests, no tests, and no deployment configuration. All application components described in this README are **proposed and not yet implemented**. No runtime behaviour, metric value, benchmark, or test result is presented as verified.
+> **Repository status:** Phase 1 implements a Spring Boot authentication and project-authorization API backed by MongoDB. Remaining product phases are planned, not implemented. See `docs/PROGRESS.md` for checks actually run and any outstanding gate items.
 
 A proposed platform for detecting quality degradation in LLM-powered applications that remains invisible to conventional uptime and error monitoring.
 
@@ -58,7 +58,7 @@ The proposed platform is an LLMOps quality-monitoring system for LLM application
 5. Compare a new run against a baseline to flag potentially problematic changes.
 6. Present historical results and investigation context to developers through a dashboard or report.
 
-**Current implementation status:** none of the steps above is implemented. The repository contains no code to execute evaluation runs, no data models to store results, no API, no user interface, and no detection logic. This document therefore describes the intended design and objectives, not a working system.
+**Current implementation status:** the evaluation, comparison, monitoring, and reporting steps above are not implemented. Phase 1 provides only the authentication and project-membership API; it does not execute LLM evaluations or detect regressions. This document describes the intended product beyond that limited API.
 
 ## 3. Objectives
 
@@ -78,7 +78,7 @@ Measurable success criteria have not yet been defined or validated because no im
 
 ### 4.1 Current state
 
-No architecture is implemented. There is no backend, frontend, database, LLM client, evaluation engine, or monitoring service in the repository.
+Phase 1 has a Java/Spring Boot backend, MongoDB persistence, authentication, and project membership checks. The frontend, LLM client, evaluation engine, and monitoring service are not implemented.
 
 ### 4.2 Proposed architecture
 
@@ -166,39 +166,44 @@ The project does not claim perfect accuracy for any metric, and no evaluation sc
 
 ## 7. Technology Stack
 
-There is no declared technology stack. No language runtime, framework, database, LLM provider, evaluation library, observability tool, container configuration, or test framework is specified in the repository.
+Phase 1 backend source is present; frontend and later backend phases are planned/not implemented. See `docs/PROGRESS.md` for executed verification.
 
 | Group | Verified technology | Notes |
 | --- | --- | --- |
-| Frontend | None | No UI source or package manifest exists |
-| Backend | None | No API source or dependency manifest exists |
-| Database | None | No schema, migration, or data model exists |
-| LLM and evaluation | None | No provider client, prompt store, or scoring code exists |
-| Monitoring and observability | None | No tracing, logging, or metrics instrumentation exists |
-| Infrastructure and deployment | None | No Dockerfile, Compose file, or CI workflow exists |
-| Testing | None | No test files, fixtures, or test configuration exists |
-| Tooling (verified) | Git, Markdown | Git repository with an `origin` remote; this document is Markdown |
+| Frontend | None planned yet | No UI source or package manifest exists (Phase 7+) |
+| Backend | Java 21, Spring Boot 3.3.7, Spring Security, Spring Data MongoDB | `backend/pom.xml`, `backend/src/main/java/com/klef/llmq/backend/...` |
+| Database | MongoDB 7 replica set (rs0) | Dev via `docker-compose.yml` (`mongo:7.0 --replSet rs0`); Testcontainers replica set for tests |
+| Auth/security | Argon2id passwords, JWT access tokens, SHA-256 hashed rotating refresh tokens (HttpOnly; SameSite=Strict cookie), login throttling/lockout, refresh reuse detection, audit logging, problem+json 401/403 | `SecurityConfig`, `AuthService`, `JwtService`, `LoginThrottleService`, `ApiExceptionHandler` |
+| Infrastructure and deployment | Docker Compose (MongoDB 7), Maven wrapper | `docker-compose.yml`, `backend/mvnw.cmd` |
+| Testing | JUnit 5, Testcontainers, Spring Boot Test, ArchUnit | See `docs/PROGRESS.md` for the latest run result |
+| Tooling | Maven wrapper, JDK 21, Docker Desktop | Use the JDK 21 path and commands in `docs/DEV_SETUP.md` |
 
-Technology selections must be made and verified against committed source files before this table is updated.
+> JDK 21 at `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`; build via `backend\mvnw.cmd`. See `docs/PROGRESS.md` for the Phase 1 gate evidence and `docs/adr/ADR-0005-mongodb.md` for the MongoDB deviation (ADR-0001 annotated).
 
 ## 8. Project Structure
 
-Actual repository structure at the time of writing:
+Repository structure (build output and Git metadata omitted):
 
 ```text
 LLM-Quality-Monitoring-for-Silent-Regression-Detection/
-├── .git/            # Git metadata; the repository has no commits
-├── ABSTRACT.md      # Formal academic abstract (this deliverable)
-└── README.md        # Project documentation (this document)
+├── backend/         # Spring Boot API, MongoDB persistence, tests
+├── docs/            # Architecture, ADRs, threat model, plan, progress
+├── docker-compose.yml
+├── frontend/        # Placeholder; no application source yet
+├── datasets/        # Placeholder
+├── deploy/          # Placeholder
+├── scripts/         # Placeholder
+├── ABSTRACT.md
+└── README.md
 ```
 
-No source directories, configuration files, assets, or tests are present.
+The backend is the only implemented application component. The frontend and product evaluation pipeline remain planned.
 
 ## 9. Installation and Setup
 
-### 9.1 Verified information
+### 9.1 Development setup
 
-The repository has an `origin` remote configured. A clone can therefore be performed with:
+Follow [`docs/DEV_SETUP.md`](docs/DEV_SETUP.md) for JDK 21, MongoDB replica-set, environment, test, and run commands. The backend build is driven by the Maven wrapper:
 
 ```bash
 git clone https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection.git
@@ -207,23 +212,17 @@ cd LLM-Quality-Monitoring-for-Silent-Regression-Detection
 
 ### 9.2 Not yet available
 
-The following setup steps cannot be documented accurately because the required files do not exist:
+The following product components do not exist yet:
 
-- **Prerequisites:** no required runtime or package manager is declared.
-- **Dependency installation:** no `requirements.txt`, `pyproject.toml`, `package.json`, or equivalent manifest exists.
-- **Environment configuration:** no `.env.example` or configuration schema exists. No environment variable name or secret reference should be assumed.
-- **Backend startup:** no application entry point exists.
 - **Frontend startup:** no frontend project exists.
-- **Supporting services:** no database, queue, or container definition exists.
-- **Test execution:** no test suite or test runner configuration exists.
-
-These instructions must be added when the corresponding implementation is committed. No commands are invented here.
+- **Evaluation execution and regression detection:** no provider, run executor, metrics, or detector exists.
+- **Demo dataset and reports:** no product demo workflow exists.
 
 ## 10. Usage Guide
 
-There is no runnable application, so no verified usage workflow exists.
+The Phase 1 API is runnable. It exposes login, refresh, logout, current-user, and project endpoints; users must be provisioned in MongoDB because registration is not implemented. Use the API docs at `/v3/api-docs` and Swagger UI at `/swagger-ui/index.html` when the service is running. Evaluation and regression workflows are not implemented.
 
-The intended developer workflow, once implemented, is:
+The intended evaluation workflow, once later phases are implemented, is:
 
 1. Register or select evaluation cases with inputs and reference answers.
 2. Pin a model version and prompt version for the run.
@@ -232,19 +231,13 @@ The intended developer workflow, once implemented, is:
 5. Inspect flagged cases with their trace context.
 6. Decide whether to accept or revert the change.
 
-No API endpoints, request payloads, response schemas, CLI commands, or screenshots can be provided because none are implemented.
+The evaluation workflow has no API endpoints yet. The Phase 1 auth and project endpoints are described by the runtime OpenAPI document.
 
 ## 11. Testing and Validation
 
-**Application testing:** no test files, test framework, or recorded test results exist. No application tests were run, and no claim of passing tests is made.
+**Application testing:** Phase 1 has JUnit, Spring Boot, Testcontainers, and ArchUnit tests. Current test and runtime results are recorded in `docs/PROGRESS.md`; no LLM evaluation, benchmark, or frontend tests exist.
 
-**Documentation validation performed for this deliverable:**
-
-- Confirmed that `README.md` and `ABSTRACT.md` exist at the repository root.
-- Confirmed that the working tree contains no other tracked files and no unrelated modifications.
-- Reviewed the Mermaid diagram for GitHub-compatible syntax.
-- Verified team names, student IDs, course code, project code, and academic year against the provided specification.
-- Checked the documents for credential-like strings; none are present.
+The exact commands and observed results are recorded in `docs/PROGRESS.md`.
 
 ## 12. Screenshots
 
@@ -260,10 +253,10 @@ Screenshots are not available because no user interface exists. No images are em
 
 ### 13.1 Current limitations
 
-- The repository has no implementation and no commits.
-- No technologies, APIs, schemas, or metrics have been selected or verified.
+- The evaluation platform beyond the Phase 1 auth/security API is not implemented.
+- No evaluation scores, baselines, or detector benchmarks have been run.
 - No evaluation data, baseline, threshold, or experimental result exists.
-- No installation, execution, or test procedure can be provided yet.
+- No frontend or LLM evaluation execution procedure exists yet.
 - All architecture and feature descriptions are proposals only.
 
 ### 13.2 Future enhancements (proposed, not implemented)

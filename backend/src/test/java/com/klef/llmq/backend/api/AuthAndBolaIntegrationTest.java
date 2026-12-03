@@ -1,6 +1,7 @@
 package com.klef.llmq.backend.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -59,7 +60,8 @@ class AuthAndBolaIntegrationTest extends AbstractIntegrationTest {
             .andExpect(jsonPath("$.slug").value("p1"));
 
         mvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer " + tokenB))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isForbidden())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
 
         mvc.perform(get("/api/v1/me").header("Authorization", "Bearer " + tokenA))
             .andExpect(status().isOk())
@@ -80,7 +82,8 @@ class AuthAndBolaIntegrationTest extends AbstractIntegrationTest {
         assertThat(cookie).contains("HttpOnly");
         assertThat(cookie).contains("SameSite=Strict");
 
-        mvc.perform(post("/api/v1/auth/refresh").cookie(login.getResponse().getCookie("llmq_refresh")))
+        mvc.perform(post("/api/v1/auth/refresh").cookie(login.getResponse().getCookie("llmq_refresh"))
+                .header("Origin", "http://localhost:5173"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.accessToken").exists());
     }

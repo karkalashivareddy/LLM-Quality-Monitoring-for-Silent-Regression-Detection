@@ -1,6 +1,6 @@
 # PLAN — P33 LLM Quality Monitoring for Silent Regression Detection
 
-> **Status:** Phase 0 draft — awaiting approval. No application code implemented.
+> **Status:** Phase 0 approval pending owner review; Phase 1 implementation and gate evidence are recorded in `docs/PROGRESS.md`. No application code for Phases 2+.
 > **Date:** 2026-12-03
 > **Team:** Team 6 — DAKUR MANOJ KUMAR (2520030040), KARKALA SHIVA REDDY (2520030105)
 
@@ -34,7 +34,7 @@ Build a production-quality, end-to-end LLM quality-monitoring platform that dete
 - Truthful docs only; no invented results/screenshots/benchmarks.
 - Zero paid keys required; MockProvider enables full offline demo.
 - No secrets in git; `.env.example` only.
-- `stats/` and `detect/` pure (no Spring/JPA), heavily tested.
+- `stats/` and `detect/` pure (no Spring or persistence framework), heavily tested.
 - Never flag regression from raw deltas; use paired stats + CIs + Holm + INCONCLUSIVE.
 - Model outputs/evidence are untrusted; never rendered as HTML; judge has no tools.
 - All data access project-scoped and BOLA-tested.
@@ -47,7 +47,7 @@ Estimates assume ~15-20 focused hours/week per person (30-40 team-hours/week), p
 | Phase | Focus | Primary owner | Support | Team-hours | Elapsed |
 |---|---|---:|---:|---:|---:|
 | 0 | Plan/foundations/docs | Both | - | 12-16 | 2-3 days |
-| 1 | Backend skeleton + security core | Backend lead | Frontend/devops review | 28-36 | 1 week |
+| 1 | Backend skeleton + security core (MongoDB 7) | Backend lead | Frontend/devops review | 28-36 | 1 week |
 | 2 | Stats & detector core (pure) | Backend lead | Both review | 24-32 | 1 week |
 | 3 | Domain/persistence/eval schema | Backend lead | Frontend API review | 28-36 | 1 week |
 | 4 | Providers & executor | Backend lead | Devops | 28-36 | 1 week |

@@ -1,9 +1,9 @@
 package com.klef.llmq.backend.domain;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document("users")
@@ -11,8 +11,8 @@ public class User {
     @Id
     private String id;
 
-    @Indexed(unique = true)
     private String email;
+    private String normalizedEmail;
 
     private String passwordHash;
     private Role role;
@@ -25,7 +25,8 @@ public class User {
 
     public User(String id, String email, String passwordHash, Role role, UserStatus status, Instant now) {
         this.id = id;
-        this.email = email;
+        this.email = email.trim().toLowerCase(Locale.ROOT);
+        this.normalizedEmail = this.email;
         this.passwordHash = passwordHash;
         this.role = role;
         this.status = status;
@@ -36,6 +37,7 @@ public class User {
     public static String newId() { return UUID.randomUUID().toString(); }
     public String getId() { return id; }
     public String getEmail() { return email; }
+    public String getNormalizedEmail() { return normalizedEmail; }
     public String getPasswordHash() { return passwordHash; }
     public Role getRole() { return role; }
     public UserStatus getStatus() { return status; }

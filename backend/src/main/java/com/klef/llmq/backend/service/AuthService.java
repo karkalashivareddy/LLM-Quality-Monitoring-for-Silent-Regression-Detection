@@ -11,11 +11,13 @@ import com.klef.llmq.backend.repo.AuditLogRepository;
 import com.klef.llmq.backend.repo.RefreshTokenRepository;
 import com.klef.llmq.backend.repo.UserRepository;
 import com.klef.llmq.backend.security.JwtService;
+import com.mongodb.MongoException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,10 +33,13 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final LoginThrottleService throttle;
+    private final RefreshTokenRotationService refreshRotation;
     private final long refreshDays;
+    private final String dummyPasswordHash;
 
     public AuthService(UserRepository users, RefreshTokenRepository refreshTokens, AuditLogRepository auditLogs,
                        PasswordEncoder passwordEncoder, JwtService jwtService, LoginThrottleService throttle,
+                       RefreshTokenRotationService refreshRotation,
                        @Value("${app.security.refresh-token-days}") long refreshDays) {
         this.users = users;
         this.refreshTokens = refreshTokens;
@@ -42,15 +47,20 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.throttle = throttle;
+        this.refreshRotation = refreshRotation;
         this.refreshDays = refreshDays;
+        this.dummyPasswordHash = passwordEncoder.encode("not-a-real-user-password");
     }
 
     public AuthResult login(LoginRequest req, String ip, String ua) {
         Instant now = Instant.now();
-        String email = req.email().trim().toLowerCase();
+        String email = req.email().trim().toLowerCase(Locale.ROOT);
         throttle.check(email, ip, now);
-        User user = users.findByEmailIgnoreCase(email).orElse(null);
-        if (user == null || user.getStatus() != UserStatus.ACTIVE || !passwordEncoder.matches(req.password(), user.getPasswordHash())) {
+        User user = users.findByNormalizedEmail(email).orElse(null);
+        boolean active = user != null && user.getStatus() == UserStatus.ACTIVE;
+        String passwordHash = active ? user.getPasswordHash() : dummyPasswordHash;
+        boolean passwordMatches = passwordEncoder.matches(req.password(), passwordHash);
+        if (!active || !passwordMatches) {
             throttle.onFailure(email, ip, now);
             String actor = user == null ? null : user.getId();
             audit(actor, "AUTH_LOGIN_FAILED", "user", actor, ip, ua, Map.of("reason", "invalid_credentials"), now);
@@ -69,29 +79,19 @@ public class AuthService {
     }
 
     public AuthResult refresh(String rawRefresh, String ip, String ua) {
-        Instant now = Instant.now();
-        if (rawRefresh == null || rawRefresh.isBlank()) throw new BadCredentialsException("Invalid refresh token");
-        RefreshToken existing = refreshTokens.findByTokenHash(hash(rawRefresh))
-            .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
-        if (existing.getRevokedAt() != null) {
-            revokeFamily(existing.getFamilyId(), now);
-            audit(existing.getUserId(), "AUTH_REFRESH_REUSE_DETECTED", "refresh_token_family", existing.getFamilyId(), ip, ua, Map.of(), now);
-            throw new BadCredentialsException("Invalid refresh token");
+        for (int attempt = 0; ; attempt++) {
+            try {
+                return refreshRotation.rotate(rawRefresh, ip, ua);
+            } catch (RuntimeException e) {
+                if (!hasTransientTransactionError(e) || attempt >= 4) throw e;
+                try {
+                    Thread.sleep(10L << attempt);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
         }
-        if (!existing.getExpiresAt().isAfter(now)) {
-            throw new BadCredentialsException("Invalid refresh token");
-        }
-        User user = users.findById(existing.getUserId())
-            .filter(u -> u.getStatus() == UserStatus.ACTIVE)
-            .orElseThrow(() -> new BadCredentialsException("Invalid refresh token"));
-        existing.revoke(now);
-        refreshTokens.save(existing);
-        String access = jwtService.createAccessToken(user.getId(), user.getEmail(), user.getRole().name());
-        String nextRaw = newRefreshRaw();
-        RefreshToken next = new RefreshToken(RefreshToken.newId(), user.getId(), hash(nextRaw), existing.getFamilyId(), now.plus(refreshDays, ChronoUnit.DAYS), existing.getId(), now);
-        refreshTokens.save(next);
-        audit(user.getId(), "AUTH_REFRESH_ROTATED", "refresh_token", existing.getId(), ip, ua, Map.of(), now);
-        return new AuthResult(new AuthResponse(access, new UserResponse(user.getId(), user.getEmail(), user.getRole().name())), nextRaw, next.getExpiresAt());
     }
 
     public void logout(String rawRefresh, String ip, String ua) {
@@ -104,16 +104,6 @@ public class AuthService {
                 audit(t.getUserId(), "AUTH_LOGOUT", "refresh_token", t.getId(), ip, ua, Map.of(), now);
             }
         });
-    }
-
-    private void revokeFamily(String familyId, Instant now) {
-        if (familyId == null) return;
-        for (RefreshToken t : refreshTokens.findByFamilyId(familyId)) {
-            if (t.getRevokedAt() == null) {
-                t.revoke(now);
-                refreshTokens.save(t);
-            }
-        }
     }
 
     private void audit(String actorId, String action, String entity, String entityId, String ip, String ua, Map<String, Object> details, Instant at) {
@@ -129,6 +119,16 @@ public class AuthService {
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private static boolean hasTransientTransactionError(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof MongoException mongoException
+                    && mongoException.hasErrorLabel("TransientTransactionError")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public record AuthResult(AuthResponse response, String refreshToken, Instant refreshExpiresAt) {}

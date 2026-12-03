@@ -1,6 +1,6 @@
 # ADR-0002: Async Run Execution Model
 
-- **Status:** Accepted (Phase 0)
+- **Status:** Proposed (Phase 0 approval pending owner review)
 - **Date:** 2026-12-03
 
 ## Context
@@ -9,7 +9,7 @@ Evaluation runs can take minutes, involve many case/provider calls, need live pr
 
 ## Decision
 
-Use an **in-process executor** backed by PostgreSQL job/run state:
+Use an **in-process executor** backed by MongoDB job/run state when evaluation-run persistence is implemented. Phase 1 does not yet include run storage or execution:
 
 - API creates a `QUEUED` run with immutable config snapshot.
 - Executor uses Java 21 virtual threads and bounded semaphores for parallel case execution.

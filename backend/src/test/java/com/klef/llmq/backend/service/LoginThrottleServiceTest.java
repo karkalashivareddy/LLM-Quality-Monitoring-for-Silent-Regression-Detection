@@ -16,7 +16,8 @@ class LoginThrottleServiceTest {
     void locksAfterMaxFailures() {
         AuditLogRepository auditLogs = mock(AuditLogRepository.class);
         when(auditLogs.save(org.mockito.ArgumentMatchers.any(AuditLog.class))).thenAnswer(i -> i.getArgument(0));
-        LoginThrottleService svc = new LoginThrottleService(auditLogs, 3, 300, 900);
+        LoginThrottleService svc = new LoginThrottleService(auditLogs, 3, 300, 900, 2, 3600,
+            "unit-test-throttle-secret-with-at-least-thirty-two-bytes");
         Instant now = Instant.parse("2026-01-01T00:00:00Z");
         svc.onFailure("a@x.com", "127.0.0.1", now);
         svc.onFailure("a@x.com", "127.0.0.1", now.plusSeconds(1));
@@ -30,12 +31,27 @@ class LoginThrottleServiceTest {
     void successClearsFailures() {
         AuditLogRepository auditLogs = mock(AuditLogRepository.class);
         when(auditLogs.save(org.mockito.ArgumentMatchers.any(AuditLog.class))).thenAnswer(i -> i.getArgument(0));
-        LoginThrottleService svc = new LoginThrottleService(auditLogs, 3, 300, 900);
+        LoginThrottleService svc = new LoginThrottleService(auditLogs, 3, 300, 900, 2, 3600,
+            "unit-test-throttle-secret-with-at-least-thirty-two-bytes");
         Instant now = Instant.parse("2026-01-01T00:00:00Z");
         svc.onFailure("a@x.com", "127.0.0.1", now);
         svc.onFailure("a@x.com", "127.0.0.1", now.plusSeconds(1));
         svc.onSuccess("a@x.com", "127.0.0.1");
         svc.onFailure("a@x.com", "127.0.0.1", now.plusSeconds(2));
         svc.check("a@x.com", "127.0.0.1", now.plusSeconds(3));
+    }
+
+    @Test
+    void boundsEntryCountAndExpiresOldAttempts() {
+        AuditLogRepository auditLogs = mock(AuditLogRepository.class);
+        when(auditLogs.save(org.mockito.ArgumentMatchers.any(AuditLog.class))).thenAnswer(i -> i.getArgument(0));
+        LoginThrottleService svc = new LoginThrottleService(auditLogs, 3, 300, 900, 2, 60,
+            "unit-test-throttle-secret-with-at-least-thirty-two-bytes");
+        Instant now = Instant.parse("2026-01-01T00:00:00Z");
+        svc.onFailure("a@x.com", "127.0.0.1", now);
+        svc.onFailure("b@x.com", "127.0.0.1", now);
+        assertThatThrownBy(() -> svc.check("c@x.com", "127.0.0.1", now))
+            .isInstanceOf(ResponseStatusException.class);
+        svc.check("c@x.com", "127.0.0.1", now.plusSeconds(61));
     }
 }

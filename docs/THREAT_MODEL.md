@@ -6,7 +6,11 @@
 
 **In scope:** web UI, REST API, auth, project/dataset/prompt/run storage, provider adapters, judge pipeline, CI gate endpoint, alert webhooks, Docker deployment.
 
-**Assumptions:** deployed behind HTTPS reverse proxy; PostgreSQL not publicly exposed; secrets provided via env/secret manager; real LLM providers are optional and configured per project; MockProvider is default offline mode.
+**Assumptions:** deployed behind HTTPS reverse proxy; MongoDB 7 replica set not publicly exposed; secrets provided via env/secret manager; real LLM providers are optional and configured per project; MockProvider is default offline mode.
+
+Phase 1 audit records include raw client IP and a user-agent string (capped at 512 characters). These fields are sensitive operational metadata. No automatic audit-retention/deletion job is implemented yet; production deployments must define and enforce a retention period before storing real user traffic. Passwords, access tokens, and refresh tokens must never be logged.
+
+Phase 1 project policy: only an account with the `ADMIN` role may create projects; all project members (`ADMIN`, `EDITOR`, and `VIEWER`) may read their projects. Membership is required regardless of role.
 
 **Out of scope (Phase 0):** mobile apps, multi-region HA, customer-managed KMS integration, full SOC2 compliance program.
 
@@ -26,7 +30,7 @@
 ## 3. Trust Boundaries
 
 1. **Browser ↔ API**: untrusted client input; enforce auth, CORS, CSRF strategy, validation.
-2. **API ↔ Database**: trusted internal network; enforce least privilege, parameterized queries.
+2. **API ↔ Database**: trusted internal network; enforce least privilege, project-scoped MongoDB queries, and membership checks.
 3. **API/Executor ↔ LLM Provider**: external network; SSRF controls, TLS, timeouts, no secrets in logs.
 4. **Judge ↔ Evaluated Content**: evaluated content is **untrusted data**, not instructions.
 5. **CI/Webhook ↔ API**: machine credentials; scoped API keys, HMAC signatures, rate limits.
@@ -69,6 +73,8 @@
 ## 7. Residual Risks (initial)
 
 - Local-model endpoints may require explicit allow-listing; SSRF controls must be carefully configurable.
+- Phase 1 login throttling is in-memory and single-instance only; a multi-instance deployment needs a shared rate-limit store. Entry count and TTL are bounded.
+- MongoDB has no row-level security. Every data operation must apply project-scoped authorization in application code and tests.
 - Judge calibration set quality affects trust; synthetic calibration is a starting point, not human ground truth.
 - Encryption-at-rest key management in MVP uses env key versioning; KMS/envelope hardening is Tier 3/backlog.
 - Dependency and LLM-provider vulnerabilities evolve; continuous scanning required.

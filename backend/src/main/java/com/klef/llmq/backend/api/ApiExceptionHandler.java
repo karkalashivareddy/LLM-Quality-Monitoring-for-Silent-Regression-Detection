@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -44,13 +45,22 @@ public class ApiExceptionHandler {
         return problem(status, status.getReasonPhrase(), detail, request, Map.of());
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    ResponseEntity<ProblemResponse> badRequest(IllegalArgumentException ex, HttpServletRequest request) {
-        return problem(HttpStatus.BAD_REQUEST, "Bad request", ex.getMessage(), request, Map.of());
+    @ExceptionHandler({org.springframework.web.servlet.resource.NoResourceFoundException.class, org.springframework.web.servlet.NoHandlerFoundException.class})
+    ResponseEntity<ProblemResponse> notFound(Exception ex, HttpServletRequest request) {
+        return problem(HttpStatus.NOT_FOUND, "Not Found", "Resource not found", request, Map.of());
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, org.springframework.http.converter.HttpMessageNotReadableException.class})
+    ResponseEntity<ProblemResponse> badRequest(Exception ex, HttpServletRequest request) {
+        String detail = ex instanceof IllegalArgumentException ? ex.getMessage() : "Malformed request";
+        return problem(HttpStatus.BAD_REQUEST, "Bad request", detail, request, Map.of());
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemResponse> generic(Exception ex, HttpServletRequest request) {
+        org.slf4j.LoggerFactory.getLogger(ApiExceptionHandler.class)
+            .error("Unhandled request failure correlationId={} exceptionType={}",
+                MDC.get(CorrelationIdFilter.MDC_KEY), ex.getClass().getName());
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error", "Unexpected error", request, Map.of());
     }
 
@@ -58,6 +68,6 @@ public class ApiExceptionHandler {
                                                      Map<String, Object> errors) {
         ProblemResponse body = new ProblemResponse("about:blank", title, status.value(), detail, request.getRequestURI(),
             Instant.now(), MDC.get(CorrelationIdFilter.MDC_KEY), errors);
-        return ResponseEntity.status(status).body(body);
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(body);
     }
 }

@@ -34,4 +34,12 @@ public class AuditLog {
     }
 
     public static String newId() { return UUID.randomUUID().toString(); }
+    public String getActorId() { return actorId; }
+    public String getAction() { return action; }
+    public String getEntity() { return entity; }
+    public String getEntityId() { return entityId; }
+    public String getIp() { return ip; }
+    public String getUserAgent() { return userAgent; }
+    public Map<String, Object> getDetails() { return details; }
+    public Instant getAt() { return at; }
 }

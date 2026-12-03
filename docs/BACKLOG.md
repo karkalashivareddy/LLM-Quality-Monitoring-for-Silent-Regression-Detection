@@ -11,7 +11,7 @@
 | B3 | OIDC/SSO enterprise auth | MVP uses local auth | Post-v0.1 |
 | B4 | KMS/HSM envelope encryption for provider credentials | MVP uses env key-version AES-GCM | Tier 3 / Post-v0.1 |
 | B5 | TOTP 2FA for ADMIN | Tier 3 | Phase 11/Backlog |
-| B6 | Postgres RLS + signed audit hash chain | Tier 3 hardening | Post-v0.1 |
+| B6 | MongoDB project-scope defense in depth + signed audit hash chain | MongoDB has no row-level security; query scoping and membership checks remain mandatory | Post-v0.1 |
 | B7 | SAST/DAST/image signing in CI (CodeQL/Semgrep/ZAP/Trivy/signing) | Tier 3/time permitting | Phase 11/12 |
 | B8 | Embedding-based semantic metrics with project-namespaced vectors | Optional; requires embedding provider | Post-v0.1 |
 | B9 | Multi-model/provider benchmarking matrix UI | Scope control | Post-v0.1 |

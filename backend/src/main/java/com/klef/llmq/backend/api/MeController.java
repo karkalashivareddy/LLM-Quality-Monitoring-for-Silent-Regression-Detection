@@ -1,7 +1,7 @@
 package com.klef.llmq.backend.api;
 
 import com.klef.llmq.backend.api.dto.AuthDtos.UserResponse;
-import com.klef.llmq.backend.repo.UserRepository;
+import com.klef.llmq.backend.repository.UserRepository;
 import com.klef.llmq.backend.security.AuthPrincipal;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;

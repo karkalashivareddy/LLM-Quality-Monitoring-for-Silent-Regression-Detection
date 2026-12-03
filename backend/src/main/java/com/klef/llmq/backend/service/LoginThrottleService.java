@@ -1,7 +1,7 @@
 package com.klef.llmq.backend.service;
 
 import com.klef.llmq.backend.domain.AuditLog;
-import com.klef.llmq.backend.repo.AuditLogRepository;
+import com.klef.llmq.backend.repository.AuditLogRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashMap;

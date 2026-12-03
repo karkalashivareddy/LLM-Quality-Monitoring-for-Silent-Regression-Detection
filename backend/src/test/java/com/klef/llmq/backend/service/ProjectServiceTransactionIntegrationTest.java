@@ -6,9 +6,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 
 import com.klef.llmq.backend.domain.AuditLog;
-import com.klef.llmq.backend.repo.AuditLogRepository;
-import com.klef.llmq.backend.repo.ProjectMemberRepository;
-import com.klef.llmq.backend.repo.ProjectRepository;
+import com.klef.llmq.backend.repository.AuditLogRepository;
+import com.klef.llmq.backend.repository.ProjectMemberRepository;
+import com.klef.llmq.backend.repository.ProjectRepository;
 import com.klef.llmq.backend.support.AbstractIntegrationTest;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;

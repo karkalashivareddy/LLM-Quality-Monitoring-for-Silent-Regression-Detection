@@ -24,7 +24,10 @@ public class MongoMigrationRunner implements ApplicationRunner {
 
     public MongoMigrationRunner(MongoTemplate mongo) {
         this.mongo = mongo;
-        this.migrations = List.of(new Migration(1, this::migrateLegacyFieldsAndCreateIndexes));
+        this.migrations = List.of(
+            new Migration(1, this::migrateLegacyFieldsAndCreateIndexes),
+            new Migration(2, this::createEvalCollectionsAndIndexes)
+        );
     }
 
     @Override
@@ -75,6 +78,58 @@ public class MongoMigrationRunner implements ApplicationRunner {
         mongo.indexOps("audit_log").ensureIndex(
             new Index().on("entity", Sort.Direction.ASC).on("entityId", Sort.Direction.ASC)
                 .named("idx_audit_log_entity"));
+        createEvalCollectionsAndIndexes();
+    }
+
+    private void createEvalCollectionsAndIndexes() {
+        mongo.indexOps("datasets").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).named("idx_datasets_project"));
+        mongo.indexOps("dataset_versions").ensureIndex(
+            new Index().on("datasetId", Sort.Direction.ASC).on("version", Sort.Direction.ASC)
+                .unique().named("uk_dataset_version"));
+        mongo.indexOps("dataset_versions").ensureIndex(
+            new Index().on("datasetId", Sort.Direction.ASC).named("idx_dataset_versions_dataset"));
+        mongo.indexOps("dataset_items").ensureIndex(
+            new Index().on("datasetVersionId", Sort.Direction.ASC).named("idx_dataset_items_version"));
+        mongo.indexOps("prompt_versions").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).named("idx_prompt_versions_project"));
+        mongo.indexOps("prompt_versions").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).on("name", Sort.Direction.ASC)
+                .unique().named("uk_prompt_version_name"));
+        mongo.indexOps("model_configs").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).named("idx_model_configs_project"));
+        mongo.indexOps("model_configs").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).on("name", Sort.Direction.ASC)
+                .unique().named("uk_model_config_name"));
+        mongo.indexOps("eval_runs").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).named("idx_eval_runs_project"));
+        mongo.indexOps("eval_runs").ensureIndex(
+            new Index().on("datasetVersionId", Sort.Direction.ASC).named("idx_eval_runs_dataset"));
+        mongo.indexOps("eval_runs").ensureIndex(
+            new Index().on("promptVersionId", Sort.Direction.ASC).named("idx_eval_runs_prompt"));
+        mongo.indexOps("eval_runs").ensureIndex(
+            new Index().on("modelConfigId", Sort.Direction.ASC).named("idx_eval_runs_model"));
+        mongo.indexOps("run_items").ensureIndex(
+            new Index().on("runId", Sort.Direction.ASC).named("idx_run_items_run"));
+        mongo.indexOps("run_items").ensureIndex(
+            new Index().on("datasetItemId", Sort.Direction.ASC).named("idx_run_items_dataset_item"));
+        mongo.indexOps("scores").ensureIndex(
+            new Index().on("runItemId", Sort.Direction.ASC).named("idx_scores_run_item"));
+        mongo.indexOps("comparison_reports").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).named("idx_comparison_reports_project"));
+        mongo.indexOps("gate_policies").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).named("idx_gate_policies_project"));
+        mongo.indexOps("gate_policies").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).on("name", Sort.Direction.ASC)
+                .unique().named("uk_gate_policy_name"));
+        mongo.indexOps("alerts").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).named("idx_alerts_project"));
+        mongo.indexOps("alerts").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).on("acknowledged", Sort.Direction.ASC)
+                .named("idx_alerts_project_ack"));
+        mongo.indexOps("trend_points").ensureIndex(
+            new Index().on("projectId", Sort.Direction.ASC).on("metricName", Sort.Direction.ASC)
+                .named("idx_trend_points_project_metric"));
     }
 
     private record Migration(int version, Runnable action) implements Comparable<Migration> {

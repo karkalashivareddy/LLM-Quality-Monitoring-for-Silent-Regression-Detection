@@ -1,7 +1,7 @@
 package com.klef.llmq.backend.security;
 
 import com.klef.llmq.backend.domain.UserStatus;
-import com.klef.llmq.backend.repo.UserRepository;
+import com.klef.llmq.backend.repository.UserRepository;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

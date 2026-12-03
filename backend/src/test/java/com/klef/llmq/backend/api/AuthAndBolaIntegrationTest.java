@@ -13,7 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.klef.llmq.backend.domain.Role;
 import com.klef.llmq.backend.domain.User;
 import com.klef.llmq.backend.domain.UserStatus;
-import com.klef.llmq.backend.repo.UserRepository;
+import com.klef.llmq.backend.repository.UserRepository;
 import com.klef.llmq.backend.support.AbstractIntegrationTest;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;

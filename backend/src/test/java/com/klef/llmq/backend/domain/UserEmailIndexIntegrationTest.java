@@ -3,7 +3,7 @@ package com.klef.llmq.backend.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.klef.llmq.backend.repo.UserRepository;
+import com.klef.llmq.backend.repository.UserRepository;
 import com.klef.llmq.backend.support.AbstractIntegrationTest;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;

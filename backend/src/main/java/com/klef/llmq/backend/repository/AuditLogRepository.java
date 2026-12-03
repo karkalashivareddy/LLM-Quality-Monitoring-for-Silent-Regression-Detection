@@ -1,4 +1,4 @@
-package com.klef.llmq.backend.repo;
+package com.klef.llmq.backend.repository;
 
 import com.klef.llmq.backend.domain.AuditLog;
 import org.springframework.data.mongodb.repository.MongoRepository;

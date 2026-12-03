@@ -6,7 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.klef.llmq.backend.domain.AuditLog;
-import com.klef.llmq.backend.repo.AuditLogRepository;
+import com.klef.llmq.backend.repository.AuditLogRepository;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;

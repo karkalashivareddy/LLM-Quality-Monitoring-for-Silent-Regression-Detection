@@ -1,6 +1,6 @@
 <p align="center">
-  <a href="https://github.com/your-org/llmq">
-    <img src="frontend/public/icons.svg" alt="LLMQ Logo" width="120" height="120">
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection">
+    <img src="https://raw.githubusercontent.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/main/frontend/public/icons.svg" alt="LLMQ Logo" width="120" height="120">
   </a>
   <h1 align="center">LLMQ</h1>
   <p align="center"><strong>LLM Quality Monitoring for Silent Regression Detection</strong></p>
@@ -8,12 +8,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/your-org/llmq/actions/workflows/backend.yml"><img src="https://img.shields.io/github/actions/workflow/status/your-org/llmq/backend.yml?label=Backend%20CI&logo=github" alt="Backend CI"></a>
-  <a href="https://github.com/your-org/llmq/actions/workflows/frontend.yml"><img src="https://img.shields.io/github/actions/workflow/status/your-org/llmq/frontend.yml?label=Frontend%20CI&logo=github" alt="Frontend CI"></a>
-  <a href="https://github.com/your-org/llmq/actions/workflows/docker.yml"><img src="https://img.shields.io/github/actions/workflow/status/your-org/llmq/docker.yml?label=Docker%20Build&logo=docker" alt="Docker Build"></a>
-  <a href="https://github.com/your-org/llmq/releases/latest"><img src="https://img.shields.io/github/v/release/your-org/llmq?logo=github&label=v0.1.0" alt="Release"></a>
-  <a href="https://github.com/your-org/llmq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Proprietary-red?logo=license" alt="License"></a>
-  <a href="https://github.com/your-org/llmq/blob/main/.gitleaks.toml"><img src="https://img.shields.io/badge/gitleaks-clean-brightgreen?logo=github" alt="Gitleaks"></a>
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/backend.yml"><img src="https://img.shields.io/github/actions/workflow/status/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/backend.yml?label=Backend%20CI&logo=github" alt="Backend CI"></a>
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/frontend.yml"><img src="https://img.shields.io/github/actions/workflow/status/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/frontend.yml?label=Frontend%20CI&logo=github" alt="Frontend CI"></a>
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/docker.yml"><img src="https://img.shields.io/github/actions/workflow/status/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/docker.yml?label=Docker%20Build&logo=docker" alt="Docker Build"></a>
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/releases/latest"><img src="https://img.shields.io/github/v/release/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection?logo=github&label=v0.1.0" alt="Release"></a>
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Proprietary-red?logo=license" alt="License"></a>
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/blob/main/.gitleaks.toml"><img src="https://img.shields.io/badge/gitleaks-clean-brightgreen?logo=github" alt="Gitleaks"></a>
 </p>
 
 <p align="center">
@@ -91,8 +91,8 @@ graph TB
 ### One-Command Launch
 ```bash
 # Clone
-git clone https://github.com/your-org/llmq.git
-cd llmq
+git clone https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection.git
+cd LLM-Quality-Monitoring-for-Silent-Regression-Detection
 
 # Generate required secrets
 export JWT_SECRET=$(openssl rand -base64 64)
@@ -303,7 +303,9 @@ This software and its documentation are the confidential and proprietary propert
 </p>
 
 <p align="center">
-  <a href="https://github.com/your-org/llmq/issues">Report Bug</a> •
-  <a href="https://github.com/your-org/llmq/issues">Request Feature</a> •
-  <a href="https://github.com/your-org/llmq/discussions">Discussions</a>
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/issues">Report Bug</a> •
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/issues">Request Feature</a> •
+  <a href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/discussions">Discussions</a>
 </p>
+
+

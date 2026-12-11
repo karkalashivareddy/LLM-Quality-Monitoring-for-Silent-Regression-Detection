@@ -10,11 +10,18 @@ export interface Project {
   role: string;
 }
 
+export interface ProjectMember {
+  user_id: string;
+  email: string;
+  role: string;
+}
+
 export interface Dataset {
   id: string;
   name: string;
   description: string;
   created_at: string;
+  version_count?: number;
 }
 
 export interface DatasetVersion {
@@ -23,6 +30,10 @@ export interface DatasetVersion {
   description: string;
   item_count: number;
   created_at: string;
+  dataset_name?: string;
+  dataset_id?: string;
+  locked?: boolean;
+  hash?: string;
 }
 
 export interface DatasetItem {
@@ -68,15 +79,19 @@ export interface RunItem {
   id: string;
   dataset_item_id: string;
   input: string;
+  expected_output: string;
+  rubric: string;
   output: string;
   status: string;
   latency_ms: number;
   token_count: number;
+  scores: { name: string; value: number }[];
   created_at: string;
 }
 
 export interface ComparisonReport {
   id: string;
+  gate_policy_id?: string;
   baseline_run_id: string;
   candidate_run_id: string;
   dataset_version_id: string;
@@ -149,22 +164,94 @@ export interface PaginatedResponse<T> {
   pages: number;
 }
 
+function toPage<T>(data: any, fallbackPage = 1, fallbackSize = 20): PaginatedResponse<T> {
+  if (Array.isArray(data)) {
+    return { items: data as T[], total: data.length, page: fallbackPage, size: fallbackSize, pages: 1 };
+  }
+  if (data && Array.isArray(data.items)) {
+    return {
+      items: data.items as T[],
+      total: Number(data.total ?? data.items.length ?? 0),
+      page: Number(data.page ?? fallbackPage),
+      size: Number(data.size ?? fallbackSize),
+      pages: Number(data.pages ?? 1),
+    };
+  }
+  // Spring Data Page
+  if (data && Array.isArray(data.content)) {
+    const size = Number(data.size ?? fallbackSize);
+    const total = Number(data.totalElements ?? data.content.length ?? 0);
+    const pages = Number(data.totalPages ?? (size > 0 ? Math.max(1, Math.ceil(total / size)) : 1));
+    return {
+      items: data.content as T[],
+      total,
+      page: Number((data.number ?? (fallbackPage - 1)) + 1),
+      size,
+      pages,
+    };
+  }
+  return { items: [], total: 0, page: fallbackPage, size: fallbackSize, pages: 1 };
+}
+
 // Auth
+function mapProject(p: any): Project {
+  return { id: p.id, name: p.name, description: p.description ?? '', created_at: p.created_at ?? p.createdAt ?? '', role: p.role ?? 'VIEWER' };
+}
+function mapDataset(d: any): Dataset {
+  return { id: d.id, name: d.name, description: d.description ?? '', created_at: d.created_at ?? d.createdAt ?? '' };
+}
+function mapDatasetVersion(v: any): DatasetVersion {
+  return { id: v.id, version: v.version, description: v.description ?? '', item_count: v.item_count ?? v.itemCount ?? 0, created_at: v.created_at ?? v.createdAt ?? '', locked: v.locked, hash: v.hash, dataset_name: v.dataset_name, dataset_id: v.dataset_id };
+}
+function mapDatasetItem(i: any): DatasetItem {
+  return { id: i.id, input: i.input ?? '', expected_output: i.expected_output ?? i.expectedOutput ?? '', rubric: i.rubric ?? '', tags: i.tags ?? [], created_at: i.created_at ?? i.createdAt ?? '' };
+}
+function mapPrompt(p: any): PromptVersion {
+  return { id: p.id, name: p.name, template: p.template ?? '', description: p.description ?? '', version: p.version ?? 1, created_at: p.created_at ?? p.createdAt ?? '' };
+}
+function mapModel(m: any): ModelConfig {
+  return { id: m.id, name: m.name, provider: m.provider, model: m.model, parameters: m.parameters ?? {}, created_at: m.created_at ?? m.createdAt ?? '' };
+}
+function mapRun(r: any): EvalRun {
+  return { id: r.id, dataset_version_id: r.dataset_version_id ?? r.datasetVersionId, prompt_version_id: r.prompt_version_id ?? r.promptVersionId, model_config_id: r.model_config_id ?? r.modelConfigId, status: r.status, total_items: r.total_items ?? r.totalItems ?? 0, completed_items: r.completed_items ?? r.completedItems ?? 0, failed_items: r.failed_items ?? r.failedItems ?? 0, created_at: r.created_at ?? r.createdAt ?? '' };
+}
+function mapRunItem(i: any): RunItem {
+  return { id: i.id, dataset_item_id: i.dataset_item_id ?? i.datasetItemId ?? '', input: i.input ?? '', expected_output: i.expected_output ?? i.expectedOutput ?? '', rubric: i.rubric ?? '', output: i.output ?? '', status: i.status ?? '', latency_ms: i.latency_ms ?? i.latencyMs ?? 0, token_count: i.token_count ?? i.tokenCount ?? 0, scores: (i.scores ?? []).map((score: any) => ({ name: score.name ?? score.metricName ?? '', value: Number(score.value ?? 0) })), created_at: i.created_at ?? i.createdAt ?? '' };
+}
+function mapMetric(m: any): MetricComparison {
+  return { name: m.name, is_binary: m.is_binary ?? m.isBinary ?? false, baseline_value: m.baseline_value ?? m.baselineValue ?? 0, candidate_value: m.candidate_value ?? m.candidateValue ?? 0, diff: m.diff ?? 0, p_value: m.p_value ?? m.pValue ?? 1, ci_lower: m.ci_lower ?? m.ciLower ?? 0, ci_upper: m.ci_upper ?? m.ciUpper ?? 0, adjusted_p_value: m.adjusted_p_value ?? m.adjustedPValue ?? 1, significant: !!(m.significant), practically_significant: !!(m.practically_significant ?? m.practicallySignificant), details: m.details ?? '' };
+}
+function mapComparison(c: any): ComparisonReport {
+  return { id: c.id, gate_policy_id: c.gate_policy_id ?? c.gatePolicyId, baseline_run_id: c.baseline_run_id ?? c.baselineRunId, candidate_run_id: c.candidate_run_id ?? c.candidateRunId, dataset_version_id: c.dataset_version_id ?? c.datasetVersionId, verdict: c.verdict, metrics: (c.metrics ?? []).map(mapMetric), summary: c.summary ?? '', samples_needed: c.samples_needed ?? c.samplesNeeded ?? 0, created_at: c.created_at ?? c.createdAt ?? '' };
+}
+function mapGate(g: any): GatePolicy {
+  return { id: g.id, name: g.name, description: g.description ?? '', alpha: g.alpha ?? 0.05, target_power: g.target_power ?? g.targetPower ?? 0.8, metrics: (g.metrics ?? []).map((m:any)=>({ name:m.name, binary:!!m.binary, tolerance:m.tolerance ?? 0, higher_is_better: !!(m.higher_is_better ?? m.higherIsBetter) })), enabled: g.enabled ?? true, created_at: g.created_at ?? g.createdAt ?? '' };
+}
+function mapAlert(a: any): Alert {
+  return { id: a.id, gate_policy_id: a.gate_policy_id ?? a.gatePolicyId ?? '', comparison_report_id: a.comparison_report_id ?? a.comparisonReportId ?? '', type: a.type, severity: a.severity, message: a.message ?? '', acknowledged: !!a.acknowledged, acknowledged_at: a.acknowledged_at ?? a.acknowledgedAt ?? null, acknowledged_by: a.acknowledged_by ?? a.acknowledgedBy ?? null, created_at: a.created_at ?? a.createdAt ?? '' };
+}
+function mapTrend(t: any): TrendPoint {
+  return { id: t.id, metric_name: t.metric_name ?? t.metricName, value: t.value ?? 0, run_id: t.run_id ?? t.runId ?? '', recorded_at: t.recorded_at ?? t.recordedAt ?? '' };
+}
+
 export const authApi = {
   login: (email: string, password: string) =>
-    api.post<{ access_token: string; user: { id: string; email: string; name: string } }>("/auth/login", { email, password }),
+    api.post<{ accessToken?: string; access_token?: string; user: { id: string; email: string; role?: string; name?: string } }>("/auth/login", { email, password }),
   logout: () => api.post("/auth/logout", {}),
-  me: () => api.get<{ id: string; email: string; name: string }>("/auth/me"),
+  me: () => api.get<{ id: string; email: string; role?: string; name?: string }>("/me"),
 };
 
 // Projects
 export const projectsApi = {
   list: () => api.get<Project[]>("/projects"),
-  create: (name: string, description: string) => api.post<Project>("/projects", { name, description }),
-  get: (id: string) => api.get<Project>(`/projects/${id}`),
-  update: (id: string, data: Partial<Project>) => api.patch<Project>(`/projects/${id}`, data),
+  create: async (name: string, description: string) => mapProject(await api.post<any>("/projects", { name, description, slug: name.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') })),
+  get: async (id: string) => mapProject(await api.get<any>(`/projects/${id}`)),
+  update: async (id: string, data: Partial<Project>) => mapProject(await api.patch<any>(`/projects/${id}`, { name: data.name, description: data.description })),
   delete: (id: string) => api.delete(`/projects/${id}`),
-  members: (projectId: string) => api.get<{ user_id: string; role: string }[]>(`/projects/${projectId}/members`),
+  members: async (projectId: string) => {
+    const rows = await api.get<any[]>(`/projects/${projectId}/members`);
+    return (rows || []).map((m: any) => ({ user_id: m.user_id ?? m.userId, email: m.email ?? (m.user_id ?? m.userId ?? ''), role: m.role }));
+  },
   addMember: (projectId: string, email: string, role: string) => api.post(`/projects/${projectId}/members`, { email, role }),
   removeMember: (projectId: string, userId: string) => api.delete(`/projects/${projectId}/members/${userId}`),
   updateMemberRole: (projectId: string, userId: string, role: string) => api.patch(`/projects/${projectId}/members/${userId}`, { role }),
@@ -172,71 +259,91 @@ export const projectsApi = {
 
 // Datasets
 export const datasetsApi = {
-  list: (projectId: string, page = 1, size = 20) => api.get<PaginatedResponse<Dataset>>(`/projects/${projectId}/datasets?page=${page}&size=${size}`),
-  create: (projectId: string, name: string, description: string) => api.post<Dataset>(`/projects/${projectId}/datasets`, { name, description }),
-  get: (projectId: string, id: string) => api.get<Dataset>(`/projects/${projectId}/datasets/${id}`),
-  update: (projectId: string, id: string, data: Partial<Dataset>) => api.patch<Dataset>(`/projects/${projectId}/datasets/${id}`, data),
+  list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/datasets?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapDataset) }; },
+  create: async (projectId: string, name: string, description: string) => mapDataset(await api.post<any>(`/projects/${projectId}/datasets`, { name, description })),
+  get: async (projectId: string, id: string) => mapDataset(await api.get<any>(`/projects/${projectId}/datasets/${id}`)),
+  update: async (_projectId: string, _id: string, _data: Partial<Dataset>) => { throw new Error('Dataset update is not implemented in the backend API yet.'); },
   delete: (projectId: string, id: string) => api.delete(`/projects/${projectId}/datasets/${id}`),
-  versions: (projectId: string, datasetId: string, page = 1, size = 20) => api.get<PaginatedResponse<DatasetVersion>>(`/projects/${projectId}/datasets/${datasetId}/versions?page=${page}&size=${size}`),
-  createVersion: (projectId: string, datasetId: string, description: string, items: { input: string; expected_output: string; rubric: string; tags: string[] }[]) => api.post<DatasetVersion>(`/projects/${projectId}/datasets/${datasetId}/versions`, { description, items }),
-  getVersion: (projectId: string, datasetId: string, version: number) => api.get<DatasetVersion>(`/projects/${projectId}/datasets/${datasetId}/versions/${version}`),
-  items: (projectId: string, datasetId: string, version: number, page = 1, size = 50) => api.get<PaginatedResponse<DatasetItem>>(`/projects/${projectId}/datasets/${datasetId}/versions/${version}/items?page=${page}&size=${size}`),
+  versions: async (projectId: string, datasetId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/datasets/${datasetId}/versions?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapDatasetVersion) }; },
+  createVersion: (projectId: string, datasetId: string, description: string, items: { input: string; expected_output: string; rubric: string; tags: string[] }[]) => api.post<DatasetVersion>(`/projects/${projectId}/datasets/${datasetId}/versions`, { description, items: items.map(i => ({ input: i.input, expectedOutput: i.expected_output, rubric: i.rubric, tags: i.tags })) }),
+  getVersion: async (projectId: string, datasetId: string, version: number) => mapDatasetVersion(await api.get<any>(`/projects/${projectId}/datasets/${datasetId}/versions/${version}`)),
+  items: async (projectId: string, datasetId: string, version: number, page = 1, size = 50) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/datasets/${datasetId}/versions/${version}/items?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapDatasetItem) }; },
   lockVersion: (projectId: string, datasetId: string, version: number) => api.post(`/projects/${projectId}/datasets/${datasetId}/versions/${version}/lock`, {}),
 };
 
 // Prompts
 export const promptsApi = {
-  list: (projectId: string, page = 1, size = 20) => api.get<PaginatedResponse<PromptVersion>>(`/projects/${projectId}/prompts?page=${page}&size=${size}`),
-  create: (projectId: string, name: string, template: string, description: string) => api.post<PromptVersion>(`/projects/${projectId}/prompts`, { name, template, description }),
-  get: (projectId: string, id: string) => api.get<PromptVersion>(`/projects/${projectId}/prompts/${id}`),
-  update: (projectId: string, id: string, data: Partial<PromptVersion>) => api.patch<PromptVersion>(`/projects/${projectId}/prompts/${id}`, data),
+  list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/prompts?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapPrompt) }; },
+  create: async (projectId: string, name: string, template: string, description: string) => mapPrompt(await api.post<any>(`/projects/${projectId}/prompts`, { name, template, description })),
+  get: async (projectId: string, id: string) => mapPrompt(await api.get<any>(`/projects/${projectId}/prompts/${id}`)),
+  update: async (_projectId: string, _id: string, _data: Partial<PromptVersion>) => { throw new Error('Prompt update is not implemented in the backend API yet.'); },
   delete: (projectId: string, id: string) => api.delete(`/projects/${projectId}/prompts/${id}`),
 };
 
 // Models
+export interface ModelTestResult {
+  success: boolean;
+  latency_ms: number;
+  model_name: string;
+  error?: string;
+}
+
 export const modelsApi = {
-  list: (projectId: string, page = 1, size = 20) => api.get<PaginatedResponse<ModelConfig>>(`/projects/${projectId}/models?page=${page}&size=${size}`),
-  create: (projectId: string, data: { name: string; provider: string; model: string; parameters: Record<string, any>; encrypted_api_key: string }) => api.post<ModelConfig>(`/projects/${projectId}/models`, data),
-  get: (projectId: string, id: string) => api.get<ModelConfig>(`/projects/${projectId}/models/${id}`),
-  update: (projectId: string, id: string, data: Partial<ModelConfig>) => api.patch<ModelConfig>(`/projects/${projectId}/models/${id}`, data),
+  list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/models?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapModel) }; },
+  create: async (projectId: string, data: { name: string; provider: string; model: string; parameters: Record<string, any>; apiKey?: string }) => mapModel(await api.post<any>(`/projects/${projectId}/models`, { name: data.name, provider: data.provider, model: data.model, parameters: data.parameters, apiKey: data.apiKey })),
+  get: async (projectId: string, id: string) => mapModel(await api.get<any>(`/projects/${projectId}/models/${id}`)),
+  update: async (projectId: string, id: string, data: any) => mapModel(await api.patch<any>(`/projects/${projectId}/models/${id}`, { name: data.name, provider: data.provider, model: data.model, parameters: data.parameters, apiKey: data.apiKey ?? data.api_key })),
   delete: (projectId: string, id: string) => api.delete(`/projects/${projectId}/models/${id}`),
+  test: async (projectId: string, id: string) => {
+    const r: any = await api.post<any>(`/projects/${projectId}/models/${id}/test`, {});
+    return { success: !!r.success, latency_ms: Number(r.latency_ms ?? r.latencyMs ?? 0), model_name: r.model_name ?? r.modelName ?? '', error: r.error } as ModelTestResult;
+  },
 };
 
 // Runs
 export const runsApi = {
-  list: (projectId: string, page = 1, size = 20) => api.get<PaginatedResponse<EvalRun>>(`/projects/${projectId}/runs?page=${page}&size=${size}`),
-  create: (projectId: string, data: { dataset_version_id: string; prompt_version_id: string; model_config_id: string }) => api.post<EvalRun>(`/projects/${projectId}/runs`, data),
-  get: (projectId: string, id: string) => api.get<EvalRun>(`/projects/${projectId}/runs/${id}`),
-  start: (projectId: string, runId: string, items: { dataset_item_id: string; input: string }[]) => api.post(`/projects/${projectId}/runs/${runId}/start`, { items }),
-  items: (projectId: string, runId: string, page = 1, size = 50) => api.get<PaginatedResponse<RunItem>>(`/projects/${projectId}/runs/${runId}/items?page=${page}&size=${size}`),
+  list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/runs?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapRun) }; },
+  create: async (projectId: string, data: { dataset_version_id: string; prompt_version_id: string; model_config_id: string }) => mapRun(await api.post<any>(`/projects/${projectId}/runs`, { datasetVersionId: data.dataset_version_id, promptVersionId: data.prompt_version_id, modelConfigId: data.model_config_id })),
+  get: async (projectId: string, id: string) => mapRun(await api.get<any>(`/projects/${projectId}/runs/${id}`)),
+  items: async (projectId: string, runId: string, page = 1, size = 50) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/runs/${runId}/items?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapRunItem) }; },
   execute: (projectId: string, runId: string) => api.post(`/projects/${projectId}/runs/${runId}/execute`, {}),
   cancel: (projectId: string, runId: string) => api.post(`/projects/${projectId}/runs/${runId}/cancel`, {}),
 };
 
 // Comparisons
 export const comparisonsApi = {
-  list: (projectId: string, page = 1, size = 20) => api.get<PaginatedResponse<ComparisonReport>>(`/projects/${projectId}/comparisons?page=${page}&size=${size}`),
-  create: (projectId: string, data: { baseline_run_id: string; candidate_run_id: string; dataset_version_id: string; gate_policy_id?: string }) => api.post<ComparisonReport>(`/projects/${projectId}/comparisons`, data),
-  get: (projectId: string, id: string) => api.get<ComparisonReport>(`/projects/${projectId}/comparisons/${id}`),
+  list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/comparisons?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapComparison) }; },
+  create: async (projectId: string, data: { baseline_run_id: string; candidate_run_id: string; dataset_version_id: string; gate_policy_id?: string }) => mapComparison(await api.post<any>(`/projects/${projectId}/comparisons`, { baselineRunId: data.baseline_run_id, candidateRunId: data.candidate_run_id, datasetVersionId: data.dataset_version_id, gatePolicyId: data.gate_policy_id })),
+  get: async (projectId: string, id: string) => mapComparison(await api.get<any>(`/projects/${projectId}/comparisons/${id}`)),
 };
 
 // Gates
 export const gatesApi = {
-  list: (projectId: string, page = 1, size = 20) => api.get<PaginatedResponse<GatePolicy>>(`/projects/${projectId}/gates?page=${page}&size=${size}`),
-  create: (projectId: string, data: { name: string; description: string; alpha: number; target_power: number; metrics: MetricGateConfig[] }) => api.post<GatePolicy>(`/projects/${projectId}/gates`, data),
-  get: (projectId: string, id: string) => api.get<GatePolicy>(`/projects/${projectId}/gates/${id}`),
+  list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/gates?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapGate) }; },
+  create: async (projectId: string, data: { name: string; description: string; alpha: number; target_power: number; metrics: MetricGateConfig[] }) => mapGate(await api.post<any>(`/projects/${projectId}/gates`, { name: data.name, description: data.description, alpha: data.alpha, targetPower: data.target_power, metrics: data.metrics.map(m => ({ name: m.name, binary: m.binary, tolerance: m.tolerance, higherIsBetter: m.higher_is_better })) })),
+  get: async (projectId: string, id: string) => mapGate(await api.get<any>(`/projects/${projectId}/gates/${id}`)),
+  update: async (projectId: string, id: string, data: Partial<GatePolicy>) => mapGate(await api.patch<any>(`/projects/${projectId}/gates/${id}`, { name: data.name, description: data.description, alpha: data.alpha, targetPower: (data as any).target_power ?? (data as any).targetPower, metrics: (data.metrics || []).map((m: any) => ({ name: m.name, binary: m.binary, tolerance: m.tolerance, higherIsBetter: m.higher_is_better ?? m.higherIsBetter })) })),
   disable: (projectId: string, id: string) => api.post(`/projects/${projectId}/gates/${id}/disable`, {}),
+  enable: (projectId: string, id: string) => api.post(`/projects/${projectId}/gates/${id}/enable`, {}),
 };
 
 // Alerts
 export const alertsApi = {
-  list: (projectId: string, acknowledged?: boolean, page = 1, size = 20) => api.get<PaginatedResponse<Alert>>(`/projects/${projectId}/alerts?acknowledged=${acknowledged}&page=${page}&size=${size}`),
+  list: async (projectId: string, acknowledged?: boolean, page = 1, size = 20) => {
+    const params = new URLSearchParams({ page: String(page - 1), size: String(size) });
+    if (acknowledged !== undefined) params.set("acknowledged", String(acknowledged));
+    const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/alerts?${params.toString()}`), page, size); return { ...p, items: p.items.map(mapAlert) };
+  },
   acknowledge: (projectId: string, id: string) => api.post(`/projects/${projectId}/alerts/${id}/acknowledge`, {}),
 };
 
 // Trends
 export const trendsApi = {
-  list: (projectId: string, metricName?: string, page = 1, size = 50) => api.get<PaginatedResponse<TrendPoint>>(`/projects/${projectId}/trends?metric_name=${metricName || ""}&page=${page}&size=${size}`),
+  list: async (projectId: string, metricName?: string, page = 1, size = 50) => {
+    const params = new URLSearchParams({ page: String(page - 1), size: String(size) });
+    if (metricName) params.set("metricName", metricName);
+    const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/trends?${params.toString()}`), page, size); return { ...p, items: p.items.map(mapTrend) };
+  },
 };
 
 // React Query Hooks
@@ -287,6 +394,22 @@ export function useDatasetVersions(projectId: string, datasetId: string, page = 
   });
 }
 
+export function useAllDatasetVersions(projectId: string) {
+  return useQuery({
+    queryKey: ["allDatasetVersions", projectId],
+    queryFn: async () => {
+      const datasetsResponse = await datasetsApi.list(projectId, 1, 100);
+      const allVersions: DatasetVersion[] = [];
+      for (const dataset of datasetsResponse.items) {
+        const versionsResponse = await datasetsApi.versions(projectId, dataset.id, 1, 100);
+        allVersions.push(...versionsResponse.items.map(v => ({ ...v, dataset_name: dataset.name, dataset_id: dataset.id })));
+      }
+      return allVersions;
+    },
+    enabled: !!projectId,
+  });
+}
+
 export function useCreateDatasetVersion(projectId: string, datasetId: string) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -300,6 +423,14 @@ export function useDatasetItems(projectId: string, datasetId: string, version: n
     queryKey: ["datasetItems", projectId, datasetId, version, page, size],
     queryFn: () => datasetsApi.items(projectId, datasetId, version, page, size),
     enabled: !!projectId && !!datasetId,
+  });
+}
+
+export function useLockDatasetVersion(projectId: string, datasetId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (version: number) => datasetsApi.lockVersion(projectId, datasetId, version),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["datasetVersions", projectId, datasetId] }),
   });
 }
 
@@ -330,8 +461,40 @@ export function useModels(projectId: string, page = 1, size = 20) {
 export function useCreateModel(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { name: string; provider: string; model: string; parameters: Record<string, any>; encrypted_api_key: string }) => modelsApi.create(projectId, data),
+    mutationFn: (data: { name: string; provider: string; model: string; parameters: Record<string, any>; apiKey?: string }) => modelsApi.create(projectId, data),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["models", projectId] }),
+  });
+}
+
+export function useTestModelConnection(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (modelId: string) => modelsApi.test(projectId, modelId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["models", projectId] }),
+  });
+}
+
+export function useUpdateModel(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) => modelsApi.update(projectId, id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["models", projectId] }),
+  });
+}
+
+export function useDeleteModel(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => modelsApi.delete(projectId, id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["models", projectId] }),
+  });
+}
+
+export function useModel(projectId: string, modelId: string) {
+  return useQuery({
+    queryKey: ["models", projectId, modelId],
+    queryFn: () => modelsApi.get(projectId, modelId),
+    enabled: !!projectId && !!modelId,
   });
 }
 
@@ -356,17 +519,6 @@ export function useRunItems(projectId: string, runId: string, page = 1, size = 5
     queryKey: ["runItems", projectId, runId, page, size],
     queryFn: () => runsApi.items(projectId, runId, page, size),
     enabled: !!projectId && !!runId,
-  });
-}
-
-export function useStartRun(projectId: string, runId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (items: { dataset_item_id: string; input: string }[]) => runsApi.start(projectId, runId, items),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["runs", projectId, runId] });
-      queryClient.invalidateQueries({ queryKey: ["runItems", projectId, runId] });
-    },
   });
 }
 
@@ -437,6 +589,30 @@ export function useCreateGate(projectId: string) {
   });
 }
 
+export function useUpdateGate(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { id: string; name: string; description: string; alpha: number; target_power: number; metrics: MetricGateConfig[] }) => gatesApi.update(projectId, data.id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gates", projectId] }),
+  });
+}
+
+export function useDisableGate(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => gatesApi.disable(projectId, id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gates", projectId] }),
+  });
+}
+
+export function useEnableGate(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => gatesApi.enable(projectId, id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["gates", projectId] }),
+  });
+}
+
 export function useAlerts(projectId: string, acknowledged?: boolean, page = 1, size = 20) {
   return useQuery({
     queryKey: ["alerts", projectId, acknowledged, page, size],
@@ -458,5 +634,56 @@ export function useTrends(projectId: string, metricName?: string, page = 1, size
     queryKey: ["trends", projectId, metricName, page, size],
     queryFn: () => trendsApi.list(projectId, metricName, page, size),
     enabled: !!projectId,
+  });
+}
+
+export function useProjectMembers(projectId: string) {
+  return useQuery({
+    queryKey: ["projectMembers", projectId],
+    queryFn: () => projectsApi.members(projectId),
+    enabled: !!projectId,
+  });
+}
+
+export function useAddMember(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { email: string; role: string }) => projectsApi.addMember(projectId, data.email, data.role),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projectMembers", projectId] }),
+  });
+}
+
+export function useRemoveMember(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => projectsApi.removeMember(projectId, userId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projectMembers", projectId] }),
+  });
+}
+
+export function useUpdateMemberRole(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { userId: string; role: string }) => projectsApi.updateMemberRole(projectId, data.userId, data.role),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projectMembers", projectId] }),
+  });
+}
+
+export function useUpdateProject(projectId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { name: string; description: string }) => projectsApi.update(projectId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["projects"] });
+      queryClient.invalidateQueries({ queryKey: ["projects", projectId] });
+    },
+  });
+}
+
+export function useDeleteProject() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (projectId: string) => projectsApi.delete(projectId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
 }

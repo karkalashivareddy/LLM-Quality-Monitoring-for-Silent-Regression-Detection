@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.vite
+playwright-report
+test-results
+npm-debug.log*
+.env
+.env.*
+!.env.example
+.git
+.DS_Store

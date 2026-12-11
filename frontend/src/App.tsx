@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
@@ -6,19 +7,26 @@ import { AuthProvider, useAuth } from "@/contexts/auth";
 import { ThemeProvider } from "@/contexts/theme";
 import { Layout } from "@/components/layout/Layout";
 import { SuspenseBoundary } from "@/components/SuspenseBoundary";
-import { LoginPage } from "@/pages/login";
-import { ProjectsPage } from "@/pages/projects";
-import { ProjectPage } from "@/pages/project";
-import { DatasetPage } from "@/pages/dataset";
-import { PromptPage } from "@/pages/prompt";
-import { ModelPage } from "@/pages/model";
-import { RunPage } from "@/pages/run";
-import { ComparisonPage } from "@/pages/comparison";
-import { GatePage } from "@/pages/gate";
-import { AlertPage } from "@/pages/alert";
-import { TrendPage } from "@/pages/trend";
-import { LandingPage } from "@/pages/landing";
-import { NotFoundPage } from "@/pages/not-found";
+
+const LoginPage = lazy(() => import("@/pages/login").then((module) => ({ default: module.LoginPage })));
+const ProjectsPage = lazy(() => import("@/pages/projects").then((module) => ({ default: module.ProjectsPage })));
+const ProjectPage = lazy(() => import("@/pages/project").then((module) => ({ default: module.ProjectPage })));
+const DatasetPage = lazy(() => import("@/pages/dataset").then((module) => ({ default: module.DatasetPage })));
+const PromptPage = lazy(() => import("@/pages/prompt").then((module) => ({ default: module.PromptPage })));
+const ModelPage = lazy(() => import("@/pages/model").then((module) => ({ default: module.ModelPage })));
+const ModelsListPage = lazy(() => import("@/pages/models-list").then((module) => ({ default: module.ModelsListPage })));
+const RunPage = lazy(() => import("@/pages/run").then((module) => ({ default: module.RunPage })));
+const RunListPage = lazy(() => import("@/pages/run").then((module) => ({ default: module.RunListPage })));
+const ComparisonPage = lazy(() => import("@/pages/comparison").then((module) => ({ default: module.ComparisonPage })));
+const ComparisonsListPage = lazy(() => import("@/pages/comparison").then((module) => ({ default: module.ComparisonsListPage })));
+const GatePage = lazy(() => import("@/pages/gate").then((module) => ({ default: module.GatePage })));
+const GatesListPage = lazy(() => import("@/pages/gate").then((module) => ({ default: module.GatesListPage })));
+const SettingsPage = lazy(() => import("@/pages/settings").then((module) => ({ default: module.SettingsPage })));
+const TrendPage = lazy(() => import("@/pages/trend").then((module) => ({ default: module.TrendPage })));
+const AlertPage = lazy(() => import("@/pages/alert").then((module) => ({ default: module.AlertPage })));
+const AlertsPage = lazy(() => import("@/pages/alert").then((module) => ({ default: module.AlertsPage })));
+const LandingPage = lazy(() => import("@/pages/landing").then((module) => ({ default: module.LandingPage })));
+const NotFoundPage = lazy(() => import("@/pages/not-found").then((module) => ({ default: module.NotFoundPage })));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -29,21 +37,30 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<SuspenseBoundary><LoginPage /></SuspenseBoundary>} />
+      <Route path="/" element={<SuspenseBoundary><LandingPage /></SuspenseBoundary>} />
       <Route element={<ProtectedRoute><SuspenseBoundary><Layout /></SuspenseBoundary></ProtectedRoute>}>
         <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/projects/:projectId" element={<ProjectPage />} />
+        <Route path="/projects/:projectId/datasets" element={<DatasetPage />} />
         <Route path="/projects/:projectId/datasets/:datasetId" element={<DatasetPage />} />
+        <Route path="/projects/:projectId/prompts" element={<PromptPage />} />
         <Route path="/projects/:projectId/prompts/:promptId" element={<PromptPage />} />
+        <Route path="/projects/:projectId/models" element={<ModelsListPage />} />
         <Route path="/projects/:projectId/models/:modelId" element={<ModelPage />} />
+        <Route path="/projects/:projectId/runs" element={<RunListPage />} />
         <Route path="/projects/:projectId/runs/:runId" element={<RunPage />} />
+        <Route path="/projects/:projectId/comparisons" element={<ComparisonsListPage />} />
         <Route path="/projects/:projectId/comparisons/:comparisonId" element={<ComparisonPage />} />
+        <Route path="/projects/:projectId/gates" element={<GatesListPage />} />
         <Route path="/projects/:projectId/gates/:gateId" element={<GatePage />} />
+        <Route path="/projects/:projectId/alerts" element={<AlertsPage />} />
         <Route path="/projects/:projectId/alerts/:alertId" element={<AlertPage />} />
         <Route path="/projects/:projectId/trends/:trendId" element={<TrendPage />} />
+        <Route path="/projects/:projectId/trends" element={<TrendPage />} />
+        <Route path="/projects/:projectId/settings" element={<SettingsPage />} />
       </Route>
-      <Route path="*" element={<NotFoundPage />} />
+      <Route path="*" element={<SuspenseBoundary><NotFoundPage /></SuspenseBoundary>} />
     </Routes>
   );
 }

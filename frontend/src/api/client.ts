@@ -44,6 +44,23 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     credentials: "include", // For refresh cookie
   });
 
+  if (response.status === 401 && !endpoint.startsWith('/auth/')) {
+    try {
+      const newToken = await refreshAccessToken();
+      const retryHeaders: HeadersInit = { ...headers, Authorization: `Bearer ${newToken}` };
+      const retry = await fetch(url, { ...options, headers: retryHeaders, credentials: 'include' });
+      if (!retry.ok) {
+        let data: any;
+        try { data = await retry.json(); } catch { data = { detail: retry.statusText }; }
+        throw new ApiError(retry.status, data, data?.detail || data?.message || `HTTP ${retry.status}`);
+      }
+      if (retry.status === 204) return undefined as T;
+      return retry.json();
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+    }
+  }
+
   if (!response.ok) {
     let data: any;
     try {
@@ -51,7 +68,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     } catch {
       data = { detail: response.statusText };
     }
-    throw new ApiError(response.status, data, data?.detail || `HTTP ${response.status}`);
+    throw new ApiError(response.status, data, data?.detail || data?.message || `HTTP ${response.status}`);
   }
 
   if (response.status === 204) {
@@ -87,7 +104,7 @@ export async function refreshAccessToken(): Promise<string> {
     }
     
     const data = await response.json();
-    accessToken = data.access_token;
+    accessToken = data.accessToken ?? data.access_token ?? null;
     if (!accessToken) throw new Error("No access token in response");
     return accessToken;
   })();

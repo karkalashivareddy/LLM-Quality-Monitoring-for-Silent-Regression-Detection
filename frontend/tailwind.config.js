@@ -32,6 +32,8 @@ export default {
         accent: {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
+          light: "#6b67f0",
+          dark: "#3833c8",
         },
         popover: {
           DEFAULT: "hsl(var(--popover))",
@@ -65,7 +67,7 @@ export default {
           light: "#f0b855",
           dark: "#c08225",
         },
-        accent: {
+        brandAccent: {
           DEFAULT: "#4a45e6",
           light: "#6b67f0",
           dark: "#3833c8",

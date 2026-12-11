@@ -69,8 +69,8 @@
     --secondary-foreground: 24 28 74;
     --muted: 238 241 248;
     --muted-foreground: 100 116 139;
-    --accent: 15 157 138;
-    --accent-foreground: 255 255 255;
+    --accent: 239 232 255;
+    --accent-foreground: 61 35 125;
     --destructive: 229 54 91;
     --destructive-foreground: 255 255 255;
     --border: 226 232 240;
@@ -99,7 +99,7 @@
     --secondary-foreground: 238 241 248;
     --muted: 30 35 90;
     --muted-foreground: 148 163 184;
-    --accent: 20 201 176;
+    --accent: 169 148 255;
     --accent-foreground: 24 28 74;
     --destructive: 240 90 120;
     --destructive-foreground: 24 28 74;
@@ -121,6 +121,11 @@
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+  }
+  .page-atmosphere {
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(225, 212, 255, 0.42), transparent 40rem),
+      linear-gradient(145deg, #f8f7ff 0%, #f2f1fa 52%, #f8f8fc 100%);
   }
 }
 

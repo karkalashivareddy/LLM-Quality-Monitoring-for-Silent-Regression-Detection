@@ -46,7 +46,9 @@ export function ProjectsPage() {
     );
   }
 
-  const projectList = projects as PaginatedResponse<Project> | undefined;
+  const projectItems: Project[] = Array.isArray(projects)
+    ? projects
+    : ((projects as PaginatedResponse<Project> | undefined)?.items ?? []);
 
   return (
     <div className="space-y-6">
@@ -86,7 +88,7 @@ export function ProjectsPage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {projectList?.items.map((project) => (
+        {projectItems.map((project) => (
           <Card key={project.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate(`/projects/${project.id}`)}>
             <CardHeader>
               <CardTitle>{project.name}</CardTitle>
@@ -105,7 +107,7 @@ export function ProjectsPage() {
             </CardFooter>
           </Card>
         ))}
-        {(!projectList?.items.length) && (
+        {projectItems.length === 0 && (
           <Card className="col-span-full text-center py-12">
             <CardTitle>No projects yet</CardTitle>
             <CardDescription>Create your first project to get started</CardDescription>

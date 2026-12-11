@@ -1,12 +1,50 @@
 "use client";
 
 import { useParams } from "react-router-dom";
-import { useComparison } from "@/api/hooks";
+import { useState } from "react";
+import { useComparison, useComparisons } from "@/api/hooks";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Loader2, ArrowUp, AlertTriangle, CheckCircle2, HelpCircle, Minus } from "lucide-react";
+
+export function ComparisonsListPage() {
+  const { projectId } = useParams<{ projectId: string }>();
+  const [page, _setPage] = useState(1); void _setPage;
+  const { data, isLoading } = useComparisons(projectId!, page, 20);
+  if (isLoading) return <div className="flex items-center justify-center h-64"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-display font-bold">Comparisons</h1>
+        <p className="text-muted-foreground">Compare baseline and candidate runs.</p>
+      </div>
+      <Card>
+        <CardHeader><CardTitle>Reports ({data?.total || 0})</CardTitle></CardHeader>
+        <CardContent>
+          {(!data?.items?.length) ? (
+            <p className="text-muted-foreground">No comparisons yet. Create one from the API/workflow when runs are available.</p>
+          ) : (
+            <div className="space-y-2">
+              {data.items.map((c) => (
+                <button key={c.id} className="w-full text-left p-3 border rounded-md hover:bg-muted/50" onClick={() => { window.location.assign(`/projects/${projectId}/comparisons/${c.id}`); }}>
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <div className="font-medium">{c.id}</div>
+                      <div className="text-xs text-muted-foreground">Baseline {c.baseline_run_id.slice(0,8)}... vs Candidate {c.candidate_run_id.slice(0,8)}...</div>
+                    </div>
+                    <div className="text-sm">{c.verdict}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 export function ComparisonPage() {
   const { projectId, comparisonId } = useParams<{ projectId: string; comparisonId: string }>();
@@ -59,7 +97,7 @@ export function ComparisonPage() {
         </div>
         {comparison.samples_needed > 0 && (
           <div className="ml-auto p-4 bg-inconclusive/10 border border-inconclusive/20 rounded-lg">
-            <div className="text-sm text-inconclusive font-medium">⚠ {comparison.samples_needed} more samples needed for target power</div>
+            <div className="text-sm text-inconclusive font-medium">{comparison.samples_needed} more samples needed for target power</div>
           </div>
         )}
       </div>

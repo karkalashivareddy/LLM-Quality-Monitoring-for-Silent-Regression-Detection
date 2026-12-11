@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 
 function Skeleton({ className }: { className?: string }) {
@@ -32,17 +31,6 @@ function PageSkeleton() {
 }
 
 export function SuspenseBoundary({ children }: { children: React.ReactNode }) {
-  const location = useLocation();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, [location.pathname]);
-
-  if (!mounted) {
-    return <PageSkeleton />;
-  }
-
   return (
     <Suspense fallback={<PageSkeleton />}>
       {children}

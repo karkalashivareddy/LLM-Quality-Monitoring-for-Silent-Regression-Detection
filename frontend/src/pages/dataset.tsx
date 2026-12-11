@@ -1,14 +1,732 @@
 "use client";
 
-import { useParams } from "react-router-dom";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useState, useMemo } from "react";
+import { Loader2, ChevronLeft, Plus, Search, FileText, Lock, Unlock, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableFooter } from "@/components/ui/table";
+
+import { Pagination } from "@/components/ui/pagination";
+import { FileUpload, FilePreview } from "@/components/ui/file-upload";
+import { useDatasets, useCreateDataset, useDatasetVersions, useCreateDatasetVersion, useDatasetItems, useLockDatasetVersion } from "@/api/hooks";
+import { formatDate } from "@/lib/utils";
+import { toast } from "@/hooks/use-toast";
+
+interface DatasetItemForm {
+  input: string;
+  expected_output: string;
+  rubric: string;
+  tags: string;
+}
 
 export function DatasetPage() {
-  const { projectId: _projectId, datasetId } = useParams<{ projectId: string; datasetId: string }>();
+  const { projectId, datasetId } = useParams<{ projectId: string; datasetId?: string }>();
+  const navigate = useNavigate();
+  const _location = useLocation(); void _location;
+
+  void datasetId;
+  const isListView = !datasetId;
+
+  // List view state
+  const [listPage, setListPage] = useState(1);
+  const [listSize, setListSize] = useState(20);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [createDatasetOpen, setCreateDatasetOpen] = useState(false);
+  const [newDatasetName, setNewDatasetName] = useState("");
+  const [newDatasetDescription, setNewDatasetDescription] = useState("");
+
+  // Detail view state
+  const [activeTab, setActiveTab] = useState("overview");
+  const [versionsPage, setVersionsPage] = useState(1);
+  const [versionsSize, setVersionsSize] = useState(20);
+  const [itemsPage, setItemsPage] = useState(1);
+  const [itemsSize, setItemsSize] = useState(50);
+  const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
+  const [createVersionOpen, setCreateVersionOpen] = useState(false);
+  const [createVersionDescription, setCreateVersionDescription] = useState("");
+  const [createVersionItems, setCreateVersionItems] = useState<DatasetItemForm[]>([{ input: "", expected_output: "", rubric: "", tags: "" }]);
+  const [_importOpen, _setImportOpen] = useState(false); void _importOpen; void _setImportOpen;
+  const [importFiles, setImportFiles] = useState<File[]>([]);
+  const [importPreview, setImportPreview] = useState<any[]>([]);
+  const [importParsingError, setImportParsingError] = useState<string | null>(null);
+
+  // API hooks
+  const { data: datasetsData, isLoading: datasetsLoading, refetch: refetchDatasets } = useDatasets(projectId!, listPage, listSize);
+  const createDatasetMutation = useCreateDataset(projectId!);
+  const { data: versionsData, isLoading: versionsLoading, refetch: refetchVersions } = useDatasetVersions(projectId!, datasetId!, versionsPage, versionsSize);
+  const createVersionMutation = useCreateDatasetVersion(projectId!, datasetId!);
+  const { data: itemsData, isLoading: itemsLoading } = useDatasetItems(projectId!, datasetId!, selectedVersion!, itemsPage, itemsSize);
+  const lockVersionMutation = useLockDatasetVersion(projectId!, datasetId!);
+  void lockVersionMutation;
+
+  // Handle search by filtering client-side (or could be server-side)
+  const filteredDatasets = useMemo(() => {
+    if (!searchQuery) return datasetsData?.items || [];
+    const query = searchQuery.toLowerCase();
+    return (datasetsData?.items || []).filter(
+      (d) => d.name.toLowerCase().includes(query) || d.description?.toLowerCase().includes(query)
+    );
+  }, [datasetsData, searchQuery]);
+
+  // List view handlers
+  const handleCreateDataset = async () => {
+    if (!newDatasetName.trim()) {
+      toast({ title: "Error", description: "Dataset name is required", variant: "destructive" });
+      return;
+    }
+    try {
+      await createDatasetMutation.mutateAsync({ name: newDatasetName, description: newDatasetDescription });
+      toast({ title: "Success", description: "Dataset created successfully" });
+      setCreateDatasetOpen(false);
+      setNewDatasetName("");
+      setNewDatasetDescription("");
+      refetchDatasets();
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message || "Failed to create dataset", variant: "destructive" });
+    }
+  };
+
+  const handleDatasetClick = (id: string) => {
+    navigate(`/projects/${projectId}/datasets/${id}`);
+  };
+
+  // Detail view handlers
+  const handleCreateVersion = async () => {
+    if (!createVersionDescription.trim()) {
+      toast({ title: "Error", description: "Version description is required", variant: "destructive" });
+      return;
+    }
+    const validItems = createVersionItems.filter(item => item.input.trim() || item.expected_output.trim());
+    if (validItems.length === 0) {
+      toast({ title: "Error", description: "At least one item with input is required", variant: "destructive" });
+      return;
+    }
+    try {
+      await createVersionMutation.mutateAsync({
+        description: createVersionDescription,
+        items: validItems.map(item => ({
+          input: item.input,
+          expected_output: item.expected_output,
+          rubric: item.rubric,
+          tags: item.tags.split(",").map(t => t.trim()).filter(Boolean),
+        })),
+      });
+      toast({ title: "Success", description: "Dataset version created successfully" });
+      setCreateVersionOpen(false);
+      setCreateVersionDescription("");
+      setCreateVersionItems([{ input: "", expected_output: "", rubric: "", tags: "" }]);
+      refetchVersions();
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message || "Failed to create version", variant: "destructive" });
+    }
+  };
+
+  const handleVersionClick = (version: number) => {
+    setSelectedVersion(version);
+    setItemsPage(1);
+    setActiveTab("items");
+  };
+
+  const handleLockVersion = async (version: number) => {
+    try {
+      await lockVersionMutation.mutateAsync(version);
+      toast({ title: "Success", description: "Version lock toggled" });
+      refetchVersions();
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message || "Failed to lock version", variant: "destructive" });
+    }
+  };
+
+  const handleImportParse = (content: string) => {
+    setImportParsingError(null);
+    try {
+      let parsed: any[];
+      if (importFiles[0]?.name.endsWith(".json")) {
+        parsed = JSON.parse(content);
+        if (!Array.isArray(parsed)) {
+          throw new Error("JSON must be an array of items");
+        }
+      } else {
+        // CSV parsing
+        const lines = content.trim().split("\n");
+        if (lines.length < 2) throw new Error("CSV must have header and at least one row");
+        const headers = lines[0].split(",").map(h => h.trim());
+        parsed = lines.slice(1).map(line => {
+          const values = line.split(",").map(v => v.trim());
+          const obj: Record<string, string> = {};
+          headers.forEach((h, i) => obj[h] = values[i] || "");
+          return obj;
+        });
+      }
+
+      // Validate required fields
+      const validItems = parsed.map((item, idx) => {
+        if (!item.input) {
+          throw new Error(`Row ${idx + 1}: 'input' field is required`);
+        }
+        return {
+          input: item.input,
+          expected_output: item.expected_output || "",
+          rubric: item.rubric || "",
+          tags: item.tags ? item.tags.split(";").map((t: string) => t.trim()) : [],
+        };
+      });
+      setImportPreview(validItems);
+    } catch (error: any) {
+      setImportParsingError(error.message);
+      setImportPreview([]);
+    }
+  };
+
+  const handleImportConfirm = async () => {
+    if (importPreview.length === 0) {
+      toast({ title: "Error", description: "No valid items to import", variant: "destructive" });
+      return;
+    }
+    try {
+      await createVersionMutation.mutateAsync({
+        description: `Imported from ${importFiles[0]?.name} on ${new Date().toLocaleDateString()}`,
+        items: importPreview,
+      });
+      toast({ title: "Success", description: `Imported ${importPreview.length} items as new version` });
+      _setImportOpen(false);
+      setImportFiles([]);
+      setImportPreview([]);
+      refetchVersions();
+      setActiveTab("versions");
+    } catch (error: any) {
+      toast({ title: "Error", description: error.message || "Failed to import", variant: "destructive" });
+    }
+  };
+
+  const addVersionItem = () => {
+    setCreateVersionItems([...createVersionItems, { input: "", expected_output: "", rubric: "", tags: "" }]);
+  };
+
+  const removeVersionItem = (index: number) => {
+    if (createVersionItems.length <= 1) return;
+    setCreateVersionItems(createVersionItems.filter((_, i) => i !== index));
+  };
+
+  const updateVersionItem = (index: number, field: keyof DatasetItemForm, value: string) => {
+    setCreateVersionItems(
+      createVersionItems.map((item, i) => (i === index ? { ...item, [field]: value } : item))
+    );
+  };
+
+  // Render list view
+  if (isListView) {
+    if (datasetsLoading) {
+      return (
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-display font-bold">Datasets</h1>
+            <p className="text-muted-foreground">Manage your evaluation datasets</p>
+          </div>
+          <Dialog open={createDatasetOpen} onOpenChange={setCreateDatasetOpen}>
+            <DialogTrigger asChild>
+              <Button><Plus className="mr-2 h-4 w-4" />Create Dataset</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Create Dataset</DialogTitle>
+                <DialogDescription>Enter the details for the new dataset</DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <Input
+                  label="Name"
+                  placeholder="Enter dataset name"
+                  value={newDatasetName}
+                  onChange={(e) => setNewDatasetName(e.target.value)}
+                  required
+                />
+                <Textarea
+                  label="Description"
+                  placeholder="Enter dataset description (optional)"
+                  value={newDatasetDescription}
+                  onChange={(e) => setNewDatasetDescription(e.target.value)}
+                  rows={3}
+                />
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setCreateDatasetOpen(false)}>Cancel</Button>
+                <Button onClick={handleCreateDataset} disabled={createDatasetMutation.isPending}>
+                  {createDatasetMutation.isPending ? "Creating..." : "Create Dataset"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle>Datasets ({datasetsData?.total || 0})</CardTitle>
+              <div className="relative max-w-xs">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search datasets..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-0">
+            {filteredDatasets.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                <h3 className="text-lg font-medium">No datasets found</h3>
+                <p className="text-muted-foreground">Create your first dataset to get started</p>
+              </div>
+            ) : (
+              <>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Description</TableHead>
+                      <TableHead className="text-right">Versions</TableHead>
+                      <TableHead>Created</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredDatasets.map((dataset) => (
+                      <TableRow
+                        key={dataset.id}
+                        onClick={() => handleDatasetClick(dataset.id)}
+                        className="cursor-pointer hover:bg-muted/50"
+                      >
+                        <TableCell className="font-medium">{dataset.name}</TableCell>
+                        <TableCell className="text-muted-foreground max-w-md truncate">
+                          {dataset.description || "—"}
+                        </TableCell>
+                        <TableCell className="text-right text-muted-foreground">
+                          {dataset.version_count || 0}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {formatDate(dataset.created_at)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                <TableFooter>
+                  <Pagination
+                    page={listPage}
+                    pages={datasetsData?.pages || 1}
+                    total={datasetsData?.total || 0}
+                    size={listSize}
+                    onPageChange={setListPage}
+                    onSizeChange={setListSize}
+                    showSizeSelector
+                  />
+                </TableFooter>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Detail view - need to fetch dataset info
+  // For now, we'll use the versions data to get dataset info
+  // In a real app, you'd have a useDataset hook
+
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Dataset {datasetId}</h1>
-      <Card><CardHeader><CardTitle>Dataset Details</CardTitle></CardHeader><CardContent>Coming soon...</CardContent></Card>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Dataset {datasetId}</h1>
+          <p className="text-muted-foreground">Manage dataset versions and items</p>
+        </div>
+        <Button variant="outline" onClick={() => navigate(`/projects/${projectId}/datasets`)}>
+          <ChevronLeft className="mr-2 h-4 w-4" />Back to Datasets
+        </Button>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="versions">Versions ({versionsData?.total || 0})</TabsTrigger>
+          <TabsTrigger value="items">Items {selectedVersion ? `(v${selectedVersion})` : ""}</TabsTrigger>
+          <TabsTrigger value="import">Import</TabsTrigger>
+        </TabsList>
+
+        {/* Overview Tab */}
+        <TabsContent value="overview">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Versions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{versionsData?.total || 0}</div>
+                <p className="text-xs text-muted-foreground">Dataset versions</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Items</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {versionsData?.items.reduce((sum, v) => sum + v.item_count, 0) || 0}
+                </div>
+                <p className="text-xs text-muted-foreground">Across all versions</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Latest Version</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {versionsData?.items[0]?.version || "—"}
+                </div>
+                <p className="text-xs text-muted-foreground">Most recent</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Created</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-sm font-bold">
+                  {versionsData?.items[versionsData.items.length - 1]?.created_at
+                    ? formatDate(versionsData.items[versionsData.items.length - 1].created_at)
+                    : "—"}
+                </div>
+                <p className="text-xs text-muted-foreground">First version date</p>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        {/* Versions Tab */}
+        <TabsContent value="versions">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold">Dataset Versions</h2>
+            <Dialog open={createVersionOpen} onOpenChange={setCreateVersionOpen}>
+              <DialogTrigger asChild>
+                <Button><Plus className="mr-2 h-4 w-4" />Create Version</Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Create Dataset Version</DialogTitle>
+                  <DialogDescription>Add a new version with evaluation items</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto">
+                  <Textarea
+                    label="Version Description"
+                    placeholder="Describe this version..."
+                    value={createVersionDescription}
+                    onChange={(e) => setCreateVersionDescription(e.target.value)}
+                    rows={3}
+                  />
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">Items</h4>
+                      <Button variant="outline" size="sm" onClick={addVersionItem}>
+                        <Plus className="mr-1 h-4 w-4" />Add Item
+                      </Button>
+                    </div>
+                    {createVersionItems.map((item, index) => (
+                      <Card key={index} className="p-4">
+                        <div className="flex items-start justify-between gap-4 mb-3">
+                          <span className="font-medium">Item {index + 1}</span>
+                          <Button variant="ghost" size="icon" onClick={() => removeVersionItem(index)} disabled={createVersionItems.length <= 1}>
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="grid gap-4">
+                          <Textarea
+                            label="Input *"
+                            placeholder="Enter the input/prompt..."
+                            value={item.input}
+                            onChange={(e) => updateVersionItem(index, "input", e.target.value)}
+                            rows={2}
+                          />
+                          <Textarea
+                            label="Expected Output"
+                            placeholder="Enter the expected output..."
+                            value={item.expected_output}
+                            onChange={(e) => updateVersionItem(index, "expected_output", e.target.value)}
+                            rows={2}
+                          />
+                          <Textarea
+                            label="Rubric"
+                            placeholder="Enter evaluation rubric..."
+                            value={item.rubric}
+                            onChange={(e) => updateVersionItem(index, "rubric", e.target.value)}
+                            rows={2}
+                          />
+                          <Input
+                            label="Tags (comma-separated)"
+                            placeholder="tag1, tag2, tag3"
+                            value={item.tags}
+                            onChange={(e) => updateVersionItem(index, "tags", e.target.value)}
+                          />
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setCreateVersionOpen(false)}>Cancel</Button>
+                  <Button onClick={handleCreateVersion} disabled={createVersionMutation.isPending}>
+                    {createVersionMutation.isPending ? "Creating..." : "Create Version"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {versionsLoading ? (
+            <div className="flex items-center justify-center h-64">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : versionsData?.items.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+                <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                <h3 className="text-lg font-medium">No versions yet</h3>
+                <p className="text-muted-foreground">Create your first dataset version</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Version</TableHead>
+                    <TableHead>Description</TableHead>
+                    <TableHead className="text-right">Items</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Created</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {versionsData?.items.map((version) => (
+                    <TableRow key={version.id} onClick={() => handleVersionClick(version.version)}>
+                      <TableCell className="font-medium font-mono">v{version.version}</TableCell>
+                      <TableCell className="text-muted-foreground max-w-md truncate">
+                        {version.description || "—"}
+                      </TableCell>
+                      <TableCell className="text-right text-muted-foreground">{version.item_count}</TableCell>
+                      <TableCell>
+                        <Badge variant={(version as any).locked ? "success" : "outline"}>
+                          {(version as any).locked ? <Lock className="mr-1 h-3 w-3" /> : <Unlock className="mr-1 h-3 w-3" />}
+                          {(version as any).locked ? "Locked" : "Editable"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{formatDate(version.created_at)}</TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleLockVersion(version.version); }} disabled={lockVersionMutation.isPending}>
+                          {(version as any).locked ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <TableFooter>
+                <Pagination
+                  page={versionsPage}
+                  pages={versionsData?.pages || 1}
+                  total={versionsData?.total || 0}
+                  size={versionsSize}
+                  onPageChange={setVersionsPage}
+                  onSizeChange={setVersionsSize}
+                  showSizeSelector
+                />
+              </TableFooter>
+            </>
+          )}
+        </TabsContent>
+
+        {/* Items Tab */}
+        <TabsContent value="items">
+          {selectedVersion === null ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+                <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                <h3 className="text-lg font-medium">Select a version</h3>
+                <p className="text-muted-foreground">Click on a version in the Versions tab to view its items</p>
+              </CardContent>
+            </Card>
+          ) : itemsLoading ? (
+            <div className="flex items-center justify-center h-64">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+          ) : itemsData?.items.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+                <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" />
+                <h3 className="text-lg font-medium">No items in this version</h3>
+                <p className="text-muted-foreground">Create a new version with items to get started</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl font-semibold">Items (Version {selectedVersion})</h2>
+                <Badge variant="outline">{itemsData?.total || 0} items</Badge>
+              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Input</TableHead>
+                    <TableHead>Expected Output</TableHead>
+                    <TableHead>Rubric</TableHead>
+                    <TableHead>Tags</TableHead>
+                    <TableHead>Created</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {itemsData?.items.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className="max-w-xs truncate font-mono text-sm">{item.input}</TableCell>
+                      <TableCell className="max-w-xs truncate text-muted-foreground">{item.expected_output || "—"}</TableCell>
+                      <TableCell className="max-w-xs truncate text-muted-foreground">{item.rubric || "—"}</TableCell>
+                      <TableCell>
+                        {item.tags.length > 0 ? (
+                          <div className="flex flex-wrap gap-1">
+                            {item.tags.map((tag) => (
+                              <Badge key={tag} variant="secondary" size="sm">{tag}</Badge>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{formatDate(item.created_at)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <TableFooter>
+                <Pagination
+                  page={itemsPage}
+                  pages={itemsData?.pages || 1}
+                  total={itemsData?.total || 0}
+                  size={itemsSize}
+                  onPageChange={setItemsPage}
+                  onSizeChange={setItemsSize}
+                  showSizeSelector
+                />
+              </TableFooter>
+            </>
+          )}
+        </TabsContent>
+
+        {/* Import Tab */}
+        <TabsContent value="import">
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Import Dataset Version</CardTitle>
+                <CardDescription>Upload a CSV or JSON file to create a new dataset version</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <FileUpload
+                  accept=".csv,.json"
+                  maxSize={10 * 1024 * 1024}
+                  multiple={false}
+                  onFilesChange={setImportFiles}
+                  value={importFiles}
+                  label="Select CSV or JSON file"
+                  helperText="CSV must have columns: input, expected_output, rubric, tags (semicolon-separated). JSON must be an array of objects with the same fields."
+                />
+              </CardContent>
+            </Card>
+
+            {importFiles.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Preview</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <FilePreview file={importFiles[0]} onParse={handleImportParse} />
+                  {importParsingError && (
+                    <div className="mt-4 p-4 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive text-sm">
+                      {importParsingError}
+                    </div>
+                  )}
+                  {importPreview.length > 0 && (
+                    <div className="mt-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-medium">Parsed Items ({importPreview.length})</h4>
+                        <Badge variant="outline">{importPreview.length} items ready</Badge>
+                      </div>
+                      <div className="max-h-64 overflow-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Input</TableHead>
+                              <TableHead>Expected Output</TableHead>
+                              <TableHead>Rubric</TableHead>
+                              <TableHead>Tags</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {importPreview.slice(0, 20).map((item, index) => (
+                              <TableRow key={index}>
+                                <TableCell className="max-w-xs truncate font-mono text-sm">{item.input}</TableCell>
+                                <TableCell className="max-w-xs truncate text-muted-foreground">{item.expected_output || "—"}</TableCell>
+                                <TableCell className="max-w-xs truncate text-muted-foreground">{item.rubric || "—"}</TableCell>
+                                <TableCell>
+                                  {item.tags.length > 0 ? (
+                                    <div className="flex flex-wrap gap-1">
+                                      {item.tags.map((tag: string) => (
+                                        <Badge key={tag} variant="secondary" size="sm">{tag}</Badge>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <span className="text-muted-foreground">—</span>
+                                  )}
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                        {importPreview.length > 20 && (
+                          <p className="text-sm text-muted-foreground mt-2 text-center">
+                            Showing 20 of {importPreview.length} items
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+                <CardFooter className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => { setImportFiles([]); setImportPreview([]); }}>Clear</Button>
+                  <Button onClick={handleImportConfirm} disabled={importPreview.length === 0 || createVersionMutation.isPending}>
+                    {createVersionMutation.isPending ? "Importing..." : `Import ${importPreview.length} Items as New Version`}
+                  </Button>
+                </CardFooter>
+              </Card>
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

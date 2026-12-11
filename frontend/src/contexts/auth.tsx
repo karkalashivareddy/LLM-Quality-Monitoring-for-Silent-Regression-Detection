@@ -6,7 +6,8 @@ import { api, setAccessToken, getAccessToken, refreshAccessToken } from "@/api/c
 interface User {
   id: string;
   email: string;
-  name: string;
+  name?: string;
+  role?: string;
 }
 
 interface AuthContextType {
@@ -19,44 +20,56 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function normalizeUser(data: any): User {
+  return {
+    id: data.id,
+    email: data.email,
+    name: data.name ?? data.email,
+    role: data.role,
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   const refreshUser = async () => {
     try {
-      const data = await api.get<{ id: string; email: string; name: string }>("/auth/me");
-      setUser(data);
+      const data = await api.get<any>("/me");
+      setUser(normalizeUser(data));
     } catch {
       setUser(null);
+      throw new Error("me failed");
     }
   };
 
   useEffect(() => {
     const initAuth = async () => {
-      const token = getAccessToken();
-      if (token) {
-        try {
+      try {
+        const token = getAccessToken();
+        if (token) {
           await refreshUser();
-        } catch {
-          // Try to refresh token
-          try {
-            await refreshAccessToken();
-            await refreshUser();
-          } catch {
-            setUser(null);
-          }
+        } else {
+          // Try cookie-based refresh on first load.
+          await refreshAccessToken();
+          await refreshUser();
         }
+      } catch {
+        setAccessToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
-    initAuth();
+    void initAuth();
   }, []);
 
   const login = async (email: string, password: string) => {
-    const data = await api.post<{ access_token: string; user: User }>("/auth/login", { email, password });
-    setAccessToken(data.access_token);
-    setUser(data.user);
+    const data = await api.post<any>("/auth/login", { email, password });
+    const token = data.accessToken ?? data.access_token;
+    if (!token) throw new Error("No access token returned by login");
+    setAccessToken(token);
+    setUser(normalizeUser(data.user ?? data));
   };
 
   const logout = async () => {

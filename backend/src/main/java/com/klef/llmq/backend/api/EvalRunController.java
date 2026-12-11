@@ -1,22 +1,26 @@
 package com.klef.llmq.backend.api;
 
 import com.klef.llmq.backend.domain.EvalRun;
-import com.klef.llmq.backend.domain.RunItem;
 import com.klef.llmq.backend.repository.ProjectMemberRepository;
 import com.klef.llmq.backend.security.AuthPrincipal;
 import com.klef.llmq.backend.service.EvalRunService;
+import com.klef.llmq.backend.service.DatasetService;
+import com.klef.llmq.backend.service.ModelConfigService;
+import com.klef.llmq.backend.service.PromptVersionService;
+import com.klef.llmq.backend.service.RunSnapshotService;
+import com.klef.llmq.backend.domain.RunSnapshot;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import java.util.EnumSet;
+import java.time.Instant;
+import java.util.List;
+import com.klef.llmq.backend.domain.Role;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,10 +34,20 @@ import org.springframework.web.bind.annotation.RestController;
 public class EvalRunController {
     private final EvalRunService runService;
     private final ProjectMemberRepository members;
+    private final DatasetService datasetService;
+    private final PromptVersionService promptService;
+    private final ModelConfigService modelService;
+    private final RunSnapshotService snapshotService;
 
-    public EvalRunController(EvalRunService runService, ProjectMemberRepository members) {
+    public EvalRunController(EvalRunService runService, ProjectMemberRepository members, DatasetService datasetService,
+                             PromptVersionService promptService, ModelConfigService modelService,
+                             RunSnapshotService snapshotService) {
         this.runService = runService;
         this.members = members;
+        this.datasetService = datasetService;
+        this.promptService = promptService;
+        this.modelService = modelService;
+        this.snapshotService = snapshotService;
     }
 
     public record CreateRunRequest(@NotBlank String datasetVersionId,
@@ -42,61 +56,47 @@ public class EvalRunController {
     public record RunResponse(String id, String datasetVersionId, String promptVersionId,
                               String modelConfigId, String status, int totalItems,
                               int completedItems, int failedItems, Instant createdAt) {}
-    public record StartRunRequest(@NotNull @Valid List<RunItemRequest> items) {}
-    public record RunItemRequest(@NotBlank String datasetItemId, @NotBlank String input) {}
-    public record RunItemResponse(String id, String datasetItemId, String input, String output,
-                                  String status, long latencyMs, int tokenCount, Instant createdAt) {}
+    public record RunItemResponse(String id, String datasetItemId, String input, String expectedOutput, String rubric,
+                                  String output, String status, long latencyMs, int tokenCount,
+                                  List<MetricScoreResponse> scores, Instant createdAt) {}
+    public record MetricScoreResponse(String name, double value) {}
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RunResponse create(@PathVariable String projectId, @Valid @RequestBody CreateRunRequest req,
                               HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
+        datasetService.validateVersionForProject(projectId, req.datasetVersionId());
+        promptService.getByIdAndProjectId(req.promptVersionId(), projectId);
+        modelService.getByIdAndProjectId(req.modelConfigId(), projectId);
         EvalRun run = runService.create(projectId, req.datasetVersionId(), req.promptVersionId(), req.modelConfigId());
         return new RunResponse(run.getId(), run.getDatasetVersionId(), run.getPromptVersionId(),
                 run.getModelConfigId(), run.getStatus(), run.getTotalItems(),
                 run.getCompletedItems(), run.getFailedItems(), run.getCreatedAt());
     }
 
-    @PostMapping("/{runId}/start")
-    public void start(@PathVariable String projectId, @PathVariable String runId,
-                      @Valid @RequestBody StartRunRequest req, HttpServletRequest http) {
-        checkMember(projectId, http);
-        runService.startRun(runId, projectId, req.items().stream()
-                .map(i -> new RunItem(null, runId, i.datasetItemId(), i.input(), Instant.now()))
-                .toList());
-    }
-
-    @PostMapping("/{runId}/items/{itemId}/complete")
-    public void complete(@PathVariable String projectId, @PathVariable String runId,
-                         @PathVariable String itemId, @RequestBody CompleteRequest req,
-                         HttpServletRequest http) {
-        checkMember(projectId, http);
-        runService.completeItem(runId, projectId, itemId, req.output(), req.latencyMs(), req.tokenCount());
-    }
-
-    @PostMapping("/{runId}/items/{itemId}/fail")
-    public void fail(@PathVariable String projectId, @PathVariable String runId,
-                     @PathVariable String itemId, @RequestBody FailRequest req,
-                     HttpServletRequest http) {
-        checkMember(projectId, http);
-        runService.failItem(runId, projectId, itemId, req.errorMessage());
-    }
-
     @GetMapping("/{runId}")
     public RunResponse get(@PathVariable String projectId, @PathVariable String runId,
                            HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         EvalRun run = runService.getByIdAndProjectId(runId, projectId);
         return new RunResponse(run.getId(), run.getDatasetVersionId(), run.getPromptVersionId(),
                 run.getModelConfigId(), run.getStatus(), run.getTotalItems(),
                 run.getCompletedItems(), run.getFailedItems(), run.getCreatedAt());
     }
 
+    @GetMapping("/{runId}/snapshot")
+    public RunSnapshot getSnapshot(@PathVariable String projectId, @PathVariable String runId,
+                                   HttpServletRequest http) {
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
+        runService.getByIdAndProjectId(runId, projectId);
+        return snapshotService.getByRunId(runId, projectId);
+    }
+
     @GetMapping
     public Page<RunResponse> list(@PathVariable String projectId, @PageableDefault(size = 20) Pageable pageable,
                                   HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         return runService.findByProjectId(projectId, pageable)
                 .map(r -> new RunResponse(r.getId(), r.getDatasetVersionId(), r.getPromptVersionId(),
                         r.getModelConfigId(), r.getStatus(), r.getTotalItems(),
@@ -107,19 +107,23 @@ public class EvalRunController {
     public Page<RunItemResponse> listItems(@PathVariable String projectId, @PathVariable String runId,
                                            @PageableDefault(size = 50) Pageable pageable,
                                            HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         return runService.findItems(projectId, runId, pageable)
-                .map(i -> new RunItemResponse(i.getId(), i.getDatasetItemId(), i.getInput(),
-                        i.getOutput(), i.getStatus(), i.getLatencyMs(), i.getTokenCount(), i.getCreatedAt()));
+                .map(i -> new RunItemResponse(i.getId(), i.getDatasetItemId(), i.getInput(), i.getExpectedOutput(), i.getRubric(),
+                        i.getOutput(), i.getStatus(), i.getLatencyMs(), i.getTokenCount(),
+                        runService.listScoresForItem(projectId, runId, i.getId()).stream()
+                                .map(score -> new MetricScoreResponse(score.getMetricName(), score.getValue())).toList(),
+                        i.getCreatedAt()));
     }
 
-    public record CompleteRequest(@NotBlank String output, long latencyMs, int tokenCount) {}
-    public record FailRequest(@NotBlank String errorMessage) {}
-
-    private void checkMember(String projectId, HttpServletRequest http) {
+    private void requireRole(String projectId, HttpServletRequest http, java.util.Set<Role> allowed) {
         String userId = AuthPrincipal.userId();
-        if (members.findByProjectIdAndUserId(projectId, userId).isEmpty()) {
+        var member = members.findByProjectIdAndUserId(projectId, userId).orElse(null);
+        if (member == null) {
             throw new AccessDeniedException("No project access");
+        }
+        if (!allowed.contains(member.getRole())) {
+            throw new AccessDeniedException("Insufficient project role");
         }
     }
 }

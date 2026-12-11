@@ -16,7 +16,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import java.util.EnumSet;
+import com.klef.llmq.backend.domain.Role;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -54,7 +57,7 @@ public class GatePolicyController {
     @ResponseStatus(HttpStatus.CREATED)
     public GateResponse create(@PathVariable String projectId, @Valid @RequestBody CreateGateRequest req,
                                HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
         GatePolicy policy = gateService.create(projectId, req.name(), req.description(),
                 req.alpha(), req.targetPower(), req.metrics());
         return toResponse(policy);
@@ -63,14 +66,14 @@ public class GatePolicyController {
     @GetMapping
     public Page<GateResponse> list(@PathVariable String projectId, @PageableDefault(size = 20) Pageable pageable,
                                    HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         return gatePolicies.findByProjectId(projectId, pageable).map(this::toResponse);
     }
 
     @GetMapping("/{gateId}")
     public GateResponse get(@PathVariable String projectId, @PathVariable String gateId,
                             HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         GatePolicy policy = gatePolicies.findById(gateId)
                 .orElseThrow(() -> new IllegalArgumentException("Gate policy not found"));
         if (!policy.getProjectId().equals(projectId)) {
@@ -79,17 +82,27 @@ public class GatePolicyController {
         return toResponse(policy);
     }
 
+    @PatchMapping("/{gateId}")
+    public GateResponse update(@PathVariable String projectId, @PathVariable String gateId,
+                               @Valid @RequestBody CreateGateRequest req, HttpServletRequest http) {
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
+        GatePolicy policy = gateService.update(gateId, projectId, req.name(), req.description(),
+                req.alpha(), req.targetPower(), req.metrics());
+        return toResponse(policy);
+    }
+
     @PostMapping("/{gateId}/disable")
     public void disable(@PathVariable String projectId, @PathVariable String gateId,
                         HttpServletRequest http) {
-        checkMember(projectId, http);
-        GatePolicy policy = gatePolicies.findById(gateId)
-                .orElseThrow(() -> new IllegalArgumentException("Gate policy not found"));
-        if (!policy.getProjectId().equals(projectId)) {
-            throw new AccessDeniedException("Access denied");
-        }
-        policy.setEnabled(false);
-        gatePolicies.save(policy);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
+        gateService.setEnabled(gateId, projectId, false);
+    }
+
+    @PostMapping("/{gateId}/enable")
+    public void enable(@PathVariable String projectId, @PathVariable String gateId,
+                       HttpServletRequest http) {
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
+        gateService.setEnabled(gateId, projectId, true);
     }
 
     private GateResponse toResponse(GatePolicy p) {
@@ -100,10 +113,14 @@ public class GatePolicyController {
                 p.isEnabled(), p.getCreatedAt());
     }
 
-    private void checkMember(String projectId, HttpServletRequest http) {
+    private void requireRole(String projectId, HttpServletRequest http, java.util.Set<Role> allowed) {
         String userId = AuthPrincipal.userId();
-        if (members.findByProjectIdAndUserId(projectId, userId).isEmpty()) {
+        var member = members.findByProjectIdAndUserId(projectId, userId).orElse(null);
+        if (member == null) {
             throw new AccessDeniedException("No project access");
+        }
+        if (!allowed.contains(member.getRole())) {
+            throw new AccessDeniedException("Insufficient project role");
         }
     }
 }

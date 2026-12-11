@@ -3,7 +3,7 @@ package com.klef.llmq.backend.service;
 import com.klef.llmq.backend.metrics.*;
 import com.klef.llmq.backend.metrics.Metric.MetricInput;
 import com.klef.llmq.backend.judge.Judge;
-import com.klef.llmq.backend.judge.Judge.JudgeInput;
+import com.klef.llmq.backend.judge.Judge.JudgeRequest;
 import com.klef.llmq.backend.judge.Judge.JudgeResult;
 import com.klef.llmq.backend.judge.PairwiseJudge;
 import org.springframework.stereotype.Service;
@@ -41,7 +41,7 @@ public class EvaluationService {
         return results;
     }
 
-    public JudgeResult evaluateWithJudge(String judgeName, JudgeInput input) {
+    public JudgeResult evaluateWithJudge(String judgeName, JudgeRequest input) {
         Judge judge = judges.get(judgeName);
         if (judge == null) {
             throw new IllegalArgumentException("Judge not found: " + judgeName);
@@ -49,7 +49,7 @@ public class EvaluationService {
         return judge.judge(input);
     }
 
-    public PairwiseJudgeResult evaluatePairwise(String judgeName, JudgeInput baseline, JudgeInput candidate) {
+    public PairwiseJudgeResult evaluatePairwise(String judgeName, JudgeRequest baseline, JudgeRequest candidate) {
         Judge judge = judges.get(judgeName);
         if (judge instanceof PairwiseJudge pairwise) {
             return new PairwiseJudgeResult(pairwise.judgePair(baseline, candidate));
@@ -67,8 +67,8 @@ public class EvaluationService {
         
         Map<String, Double> metrics = computeMetrics(metricInput);
         
-        JudgeInput judgeInput = new JudgeInput(prompt, actualOutput, expectedOutput, rubric, Map.of());
-        JudgeResult judgeResult = evaluateWithJudge("mock-judge", judgeInput);
+        JudgeRequest judgeRequest = new JudgeRequest(prompt, actualOutput, expectedOutput, rubric, List.of(), Map.of());
+        JudgeResult judgeResult = evaluateWithJudge("mock-judge", judgeRequest);
         
         return new EvaluationResult(runItemId, metrics, judgeResult);
     }

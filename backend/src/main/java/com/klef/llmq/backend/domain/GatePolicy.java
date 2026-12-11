@@ -44,10 +44,15 @@ public class GatePolicy {
     public String getId() { return id; }
     public String getProjectId() { return projectId; }
     public String getName() { return name; }
+    public void setName(String name) { this.name = name; this.updatedAt = Instant.now(); }
     public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; this.updatedAt = Instant.now(); }
     public double getAlpha() { return alpha; }
+    public void setAlpha(double alpha) { this.alpha = alpha; this.updatedAt = Instant.now(); }
     public double getTargetPower() { return targetPower; }
+    public void setTargetPower(double targetPower) { this.targetPower = targetPower; this.updatedAt = Instant.now(); }
     public List<MetricGateConfig> getMetrics() { return metrics; }
+    public void setMetrics(List<MetricGateConfig> metrics) { this.metrics = metrics; this.updatedAt = Instant.now(); }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; this.updatedAt = Instant.now(); }
     public Instant getCreatedAt() { return createdAt; }

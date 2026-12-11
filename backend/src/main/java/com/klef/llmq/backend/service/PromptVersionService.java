@@ -45,4 +45,10 @@ public class PromptVersionService {
                 template, description, (int) count + 1, now);
         return prompts.save(prompt);
     }
+
+    @Transactional
+    public void delete(String projectId, String promptId) {
+        PromptVersion existing = getByIdAndProjectId(promptId, projectId);
+        prompts.delete(existing);
+    }
 }

@@ -33,4 +33,23 @@ public class ProjectService {
             ip, userAgent, Map.of("slug", project.getSlug()), now));
         return project;
     }
+
+    @Transactional
+    public Project update(String projectId, String name, String description, String actorUserId, String ip, String userAgent) {
+        Project project = projects.findById(projectId).orElseThrow(() -> new IllegalArgumentException("Project not found"));
+        project.update(name.trim(), description, Instant.now());
+        Project saved = projects.save(project);
+        auditLogs.save(new AuditLog(AuditLog.newId(), actorUserId, "PROJECT_UPDATED", "project", projectId,
+            ip, userAgent, Map.of("name", saved.getName()), Instant.now()));
+        return saved;
+    }
+
+    @Transactional
+    public void delete(String projectId, String actorUserId, String ip, String userAgent) {
+        Project project = projects.findById(projectId).orElseThrow(() -> new IllegalArgumentException("Project not found"));
+        members.findByProjectId(projectId).forEach(members::delete);
+        projects.delete(project);
+        auditLogs.save(new AuditLog(AuditLog.newId(), actorUserId, "PROJECT_DELETED", "project", projectId,
+            ip, userAgent, Map.of("slug", project.getSlug()), Instant.now()));
+    }
 }

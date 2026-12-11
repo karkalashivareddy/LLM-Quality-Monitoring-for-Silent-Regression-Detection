@@ -17,6 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import java.util.EnumSet;
+import com.klef.llmq.backend.domain.Role;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -61,7 +63,7 @@ public class ComparisonController {
     @ResponseStatus(HttpStatus.CREATED)
     public ComparisonResponse compare(@PathVariable String projectId, @Valid @RequestBody CreateComparisonRequest req,
                                       HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
         ComparisonReport report = comparisonService.compare(projectId, req.baselineRunId(), req.candidateRunId(),
                 req.datasetVersionId(), req.gatePolicyId());
         return toResponse(report);
@@ -70,14 +72,14 @@ public class ComparisonController {
     @GetMapping
     public Page<ComparisonResponse> list(@PathVariable String projectId, @PageableDefault(size = 20) Pageable pageable,
                                          HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         return reports.findByProjectId(projectId, pageable).map(this::toResponse);
     }
 
     @GetMapping("/{comparisonId}")
     public ComparisonResponse get(@PathVariable String projectId, @PathVariable String comparisonId,
                                   HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         ComparisonReport report = reports.findById(comparisonId)
                 .orElseThrow(() -> new IllegalArgumentException("Comparison not found"));
         if (!report.getProjectId().equals(projectId)) {
@@ -99,10 +101,14 @@ public class ComparisonController {
                 m.getAdjustedPValue(), m.isSignificant(), m.isPracticallySignificant(), m.getDetails());
     }
 
-    private void checkMember(String projectId, HttpServletRequest http) {
+    private void requireRole(String projectId, HttpServletRequest http, java.util.Set<Role> allowed) {
         String userId = AuthPrincipal.userId();
-        if (members.findByProjectIdAndUserId(projectId, userId).isEmpty()) {
+        var member = members.findByProjectIdAndUserId(projectId, userId).orElse(null);
+        if (member == null) {
             throw new AccessDeniedException("No project access");
+        }
+        if (!allowed.contains(member.getRole())) {
+            throw new AccessDeniedException("Insufficient project role");
         }
     }
 }

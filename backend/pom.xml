@@ -152,7 +152,9 @@
                             <rules>
                                 <rule>
                                     <element>PACKAGE</element>
-                                    <pattern>com.klef.llmq.backend.stats.*</pattern>
+                                    <includes>
+                                        <include>com.klef.llmq.backend.stats.*</include>
+                                    </includes>
                                     <limits>
                                         <limit>
                                             <counter>LINE</counter>
@@ -163,7 +165,9 @@
                                 </rule>
                                 <rule>
                                     <element>PACKAGE</element>
-                                    <pattern>com.klef.llmq.backend.detect.*</pattern>
+                                    <includes>
+                                        <include>com.klef.llmq.backend.detect.*</include>
+                                    </includes>
                                     <limits>
                                         <limit>
                                             <counter>LINE</counter>

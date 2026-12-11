@@ -7,9 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -18,11 +16,30 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-@Component
-@Order(1)
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
+    private final int loginMax;
+    private final int authMax;
+    private final int executeMax;
+    private final int compareMax;
+    private final int defaultMax;
+    private final long windowMs;
+
+    public RateLimitFilter(
+            int loginMax,
+            int authMax,
+            int executeMax,
+            int compareMax,
+            int defaultMax,
+            long windowMs) {
+        this.loginMax = loginMax;
+        this.authMax = authMax;
+        this.executeMax = executeMax;
+        this.compareMax = compareMax;
+        this.defaultMax = defaultMax;
+        this.windowMs = windowMs;
+    }
 
     private static class Bucket {
         final AtomicInteger count = new AtomicInteger(0);
@@ -58,7 +75,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (currentCount > config.maxRequests()) {
             response.setStatus(429);
             response.setContentType("application/problem+json");
-            response.getWriter().write(new ObjectMapper().writeValueAsString(
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.findAndRegisterModules();
+            response.getWriter().write(mapper.writeValueAsString(
                 new ProblemResponse("about:blank", "Too Many Requests", 429,
                     "Rate limit exceeded. Try again later.", request.getRequestURI(),
                     Instant.now(), MDC.get("correlationId"), Map.of())
@@ -71,18 +90,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private RateLimitConfig getConfig(String path) {
         if (path.startsWith("/api/v1/auth/login")) {
-            return new RateLimitConfig(5, 60_000); // 5 per minute for login
+            return new RateLimitConfig(loginMax, windowMs); // login
         }
         if (path.startsWith("/api/v1/auth/")) {
-            return new RateLimitConfig(20, 60_000); // 20 per minute for auth
+            return new RateLimitConfig(authMax, windowMs); // auth
         }
         if (path.startsWith("/api/v1/projects/") && path.contains("/runs/") && path.contains("/execute")) {
-            return new RateLimitConfig(10, 60_000); // 10 per minute for run execution
+            return new RateLimitConfig(executeMax, windowMs); // run execution
         }
         if (path.startsWith("/api/v1/projects/") && path.contains("/comparisons")) {
-            return new RateLimitConfig(30, 60_000); // 30 per minute for comparisons
+            return new RateLimitConfig(compareMax, windowMs); // comparisons
         }
-        return new RateLimitConfig(100, 60_000); // Default: 100 per minute
+        return new RateLimitConfig(defaultMax, windowMs); // Default
     }
 
     private record RateLimitConfig(int maxRequests, long windowMs) {}

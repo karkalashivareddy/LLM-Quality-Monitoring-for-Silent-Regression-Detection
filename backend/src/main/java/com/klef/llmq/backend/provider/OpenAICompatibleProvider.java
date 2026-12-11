@@ -4,16 +4,17 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.stereotype.Component;
+
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
+import reactor.netty.http.client.HttpClient;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeoutException;
 
-@Component
 public class OpenAICompatibleProvider implements LLMProvider {
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
@@ -26,7 +27,9 @@ public class OpenAICompatibleProvider implements LLMProvider {
         this.baseUrl = baseUrl != null ? baseUrl : "https://api.openai.com/v1";
         this.model = model;
         this.objectMapper = new ObjectMapper();
+        HttpClient client = HttpClient.create().followRedirect(false).responseTimeout(Duration.ofSeconds(30));
         this.webClient = WebClient.builder()
+                .clientConnector(new ReactorClientHttpConnector(client))
                 .baseUrl(this.baseUrl)
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
@@ -70,7 +73,8 @@ public class OpenAICompatibleProvider implements LLMProvider {
 
             return new LLMResponse(content, promptTokens, completionTokens, 0, finishReason, Map.of("raw", responseJson));
         } catch (WebClientResponseException e) {
-            throw new ProviderException("HTTP " + e.getStatusCode() + ": " + e.getResponseBodyAsString(), e);
+            // Provider error bodies are untrusted and may echo prompts or credentials.
+            throw new ProviderException("Provider returned HTTP " + e.getStatusCode().value());
         } catch (Exception e) {
             throw new ProviderException("Request failed: " + e.getMessage(), e);
         }

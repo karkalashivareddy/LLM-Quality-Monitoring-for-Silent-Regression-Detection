@@ -1,0 +1,150 @@
+package com.klef.llmq.backend.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.klef.llmq.backend.api.GatePolicyController.MetricConfigRequest;
+import com.klef.llmq.backend.domain.DatasetItem;
+import com.klef.llmq.backend.domain.EvalRun;
+import com.klef.llmq.backend.domain.Project;
+import com.klef.llmq.backend.domain.ProjectMember;
+import com.klef.llmq.backend.domain.Role;
+import com.klef.llmq.backend.domain.User;
+import com.klef.llmq.backend.domain.UserStatus;
+import com.klef.llmq.backend.provider.MockProvider;
+import com.klef.llmq.backend.repository.AlertRepository;
+import com.klef.llmq.backend.repository.ProjectRepository;
+import com.klef.llmq.backend.repository.ProjectMemberRepository;
+import com.klef.llmq.backend.repository.TrendPointRepository;
+import com.klef.llmq.backend.repository.UserRepository;
+import com.klef.llmq.backend.support.AbstractIntegrationTest;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@AutoConfigureMockMvc
+class EvaluationWorkflowIntegrationTest extends AbstractIntegrationTest {
+    private static final String MOCK_OUTPUT = "The answer is 42. This is a deterministic response from the mock provider.";
+
+    @Autowired ProjectRepository projects;
+    @Autowired ProjectMemberRepository members;
+    @Autowired UserRepository users;
+    @Autowired PasswordEncoder passwordEncoder;
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper objectMapper;
+    @Autowired DatasetService datasets;
+    @Autowired PromptVersionService prompts;
+    @Autowired ModelConfigService models;
+    @Autowired EvalRunService runs;
+    @Autowired RunSnapshotService snapshots;
+    @Autowired MockProvider mockProvider;
+    @Autowired GatePolicyService gates;
+    @Autowired AlertRepository alerts;
+    @Autowired TrendPointRepository trends;
+
+    @AfterEach
+    void restoreMockProvider() {
+        mockProvider.setDegraded(false);
+    }
+
+    @Test
+    void mockEvaluationPersistsSnapshotPairedComparisonAlertAndTrends() throws Exception {
+        Instant now = Instant.now();
+        String projectId = UUID.randomUUID().toString();
+        User user = users.save(new User(User.newId(), "workflow-" + projectId + "@example.com",
+                passwordEncoder.encode("password123"), Role.ADMIN, UserStatus.ACTIVE, now));
+        projects.save(new Project(projectId, "Workflow " + projectId, "workflow-" + projectId,
+                "integration workflow", now));
+        members.save(new ProjectMember(ProjectMember.newId(), projectId, user.getId(), Role.ADMIN, now));
+        String accessToken = login("workflow-" + projectId + "@example.com");
+        var dataset = datasets.create(projectId, "cases", "controlled mock cases");
+        var datasetVersion = datasets.createVersion("test-user", projectId, dataset.getId(), "v1", List.of(
+                new DatasetItem(null, null, "case one", MOCK_OUTPUT, "match exactly", List.of("a"), now),
+                new DatasetItem(null, null, "case two", MOCK_OUTPUT, "match exactly", List.of("b"), now)));
+        var prompt = prompts.create(projectId, "baseline", "Answer this: {{input}}", "mock integration prompt");
+        var model = models.create(projectId, "mock model", "mock", "mock-model", Map.of(), null);
+        var gate = gates.create(projectId, "exact-match gate", "paired exact match",
+                0.05, 0.8, List.of(new MetricConfigRequest("exact_match", true, 0.05, true)));
+
+        EvalRun baseline = executeRun(projectId, datasetVersion.getId(), prompt.getId(), model.getId(), accessToken);
+        assertThat(snapshots.verifyIntegrity(baseline.getId(), projectId)).isTrue();
+
+        mockProvider.setDegraded(true);
+        EvalRun candidate = executeRun(projectId, datasetVersion.getId(), prompt.getId(), model.getId(), accessToken);
+        assertThat(snapshots.verifyIntegrity(candidate.getId(), projectId)).isTrue();
+
+        MvcResult comparisonResponse = mvc.perform(post("/api/v1/projects/" + projectId + "/comparisons")
+                        .header("Authorization", "Bearer " + accessToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "baselineRunId", baseline.getId(), "candidateRunId", candidate.getId(),
+                                "datasetVersionId", datasetVersion.getId(), "gatePolicyId", gate.getId()))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        var report = objectMapper.readTree(comparisonResponse.getResponse().getContentAsString());
+
+        assertThat(report.get("verdict").asText()).isEqualTo("INCONCLUSIVE");
+        assertThat(report.get("metrics").get(0).get("name").asText()).isEqualTo("exact_match");
+        assertThat(alerts.findByProjectId(projectId, Pageable.unpaged()).getContent()).hasSize(1);
+        long trendDeadline = System.nanoTime() + java.time.Duration.ofSeconds(3).toNanos();
+        List<?> trendPoints;
+        do {
+            trendPoints = trends.findByProjectId(projectId, Pageable.unpaged()).getContent();
+            if (trendPoints.size() == 4) break;
+            Thread.sleep(25);
+        } while (System.nanoTime() < trendDeadline);
+        assertThat(trendPoints).hasSize(4);
+    }
+
+    private EvalRun executeRun(String projectId, String datasetVersionId, String promptId, String modelId,
+                               String accessToken) throws Exception {
+        MvcResult createdResponse = mvc.perform(post("/api/v1/projects/" + projectId + "/runs")
+                        .header("Authorization", "Bearer " + accessToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "datasetVersionId", datasetVersionId, "promptVersionId", promptId,
+                                "modelConfigId", modelId))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String runId = objectMapper.readTree(createdResponse.getResponse().getContentAsString()).get("id").asText();
+        mvc.perform(post("/api/v1/projects/" + projectId + "/runs/" + runId + "/execute")
+                        .header("Authorization", "Bearer " + accessToken))
+                .andExpect(status().isAccepted());
+
+        long deadline = System.nanoTime() + java.time.Duration.ofSeconds(10).toNanos();
+        EvalRun latest;
+        do {
+            latest = runs.getByIdAndProjectId(runId, projectId);
+            if ("COMPLETED".equals(latest.getStatus()) || "FAILED".equals(latest.getStatus())) break;
+            Thread.sleep(25);
+        } while (System.nanoTime() < deadline);
+        assertThat(latest.getStatus()).as("mock evaluation run should complete").isEqualTo("COMPLETED");
+        mvc.perform(get("/api/v1/projects/" + projectId + "/runs/" + runId + "/snapshot")
+                        .header("Authorization", "Bearer " + accessToken))
+                .andExpect(status().isOk());
+        assertThat(snapshots.verifyIntegrity(runId, projectId)).isTrue();
+        return latest;
+    }
+
+    private String login(String email) throws Exception {
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("email", email, "password", "password123"))))
+                .andExpect(status().isOk())
+                .andReturn();
+        return objectMapper.readTree(result.getResponse().getContentAsString()).get("accessToken").asText();
+    }
+}

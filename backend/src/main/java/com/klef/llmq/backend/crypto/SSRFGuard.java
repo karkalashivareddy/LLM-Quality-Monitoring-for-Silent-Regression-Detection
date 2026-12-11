@@ -12,10 +12,19 @@ import java.util.List;
 public class SSRFGuard {
     private static final List<String> BLOCKED_CIDRS = Arrays.asList(
             "127.0.0.0/8",      // Loopback
+            "0.0.0.0/8",        // Unspecified / current network
             "10.0.0.0/8",       // Private Class A
             "172.16.0.0/12",    // Private Class B
             "192.168.0.0/16",   // Private Class C
             "169.254.0.0/16",   // Link-local
+            "100.64.0.0/10",    // Carrier-grade NAT
+            "192.0.0.0/24",     // IETF protocol assignments
+            "192.0.2.0/24",     // Documentation
+            "198.18.0.0/15",    // Benchmarking
+            "198.51.100.0/24",  // Documentation
+            "203.0.113.0/24",   // Documentation
+            "224.0.0.0/4",      // Multicast
+            "240.0.0.0/4",      // Reserved
             "::1/128",          // IPv6 loopback
             "fc00::/7",         // IPv6 unique local
             "fe80::/10"         // IPv6 link-local
@@ -47,6 +56,9 @@ public class SSRFGuard {
         if (host == null) {
             throw new SSRFException("URL must have a host");
         }
+        if (uri.getUserInfo() != null || uri.getFragment() != null) {
+            throw new SSRFException("URL user information and fragments are not allowed");
+        }
 
         // Block metadata hosts
         for (String metadataHost : METADATA_HOSTS) {
@@ -69,6 +81,8 @@ public class SSRFGuard {
     }
 
     private boolean isBlocked(InetAddress address) {
+        if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress()
+                || address.isSiteLocalAddress() || address.isMulticastAddress()) return true;
         byte[] ip = address.getAddress();
         if (ip.length == 4) {
             // IPv4
@@ -107,8 +121,8 @@ public class SSRFGuard {
     }
 
     private boolean isIPv6Blocked(InetAddress address) {
-        // Check for IPv6 loopback (::1)
-        if (address.isLoopbackAddress()) return true;
+        if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isSiteLocalAddress()
+                || address.isMulticastAddress()) return true;
         // Check for link-local (fe80::/10)
         byte[] ip = address.getAddress();
         if (ip.length == 16) {
@@ -116,6 +130,9 @@ public class SSRFGuard {
             if ((ip[0] & 0xFF) == 0xFE && (ip[1] & 0xC0) == 0x80) return true;
             // fc00::/7 = 1111110xxxxxxxxxxx
             if ((ip[0] & 0xFE) == 0xFC) return true;
+            // 2001:db8::/32 is reserved for documentation, not provider traffic.
+            if ((ip[0] & 0xFF) == 0x20 && (ip[1] & 0xFF) == 0x01
+                    && (ip[2] & 0xFF) == 0x0D && (ip[3] & 0xFF) == 0xB8) return true;
         }
         return false;
     }

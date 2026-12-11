@@ -19,6 +19,7 @@ public class ComparisonReport {
     private String baselineRunId;
     private String candidateRunId;
     private String datasetVersionId;
+    private String gatePolicyId;
 
     private String verdict;
     private List<MetricComparison> metrics;
@@ -30,13 +31,14 @@ public class ComparisonReport {
     protected ComparisonReport() {}
 
     public ComparisonReport(String id, String projectId, String baselineRunId, String candidateRunId,
-                            String datasetVersionId, String verdict, List<MetricComparison> metrics,
+                            String datasetVersionId, String gatePolicyId, String verdict, List<MetricComparison> metrics,
                             String summary, int samplesNeeded, Instant now) {
         this.id = id;
         this.projectId = projectId;
         this.baselineRunId = baselineRunId;
         this.candidateRunId = candidateRunId;
         this.datasetVersionId = datasetVersionId;
+        this.gatePolicyId = gatePolicyId;
         this.verdict = verdict;
         this.metrics = metrics;
         this.summary = summary;
@@ -50,6 +52,7 @@ public class ComparisonReport {
     public String getBaselineRunId() { return baselineRunId; }
     public String getCandidateRunId() { return candidateRunId; }
     public String getDatasetVersionId() { return datasetVersionId; }
+    public String getGatePolicyId() { return gatePolicyId; }
     public String getVerdict() { return verdict; }
     public List<MetricComparison> getMetrics() { return metrics; }
     public String getSummary() { return summary; }

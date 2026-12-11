@@ -29,7 +29,11 @@ public class ProjectMember {
     }
 
     public static String newId() { return UUID.randomUUID().toString(); }
+    public String getId() { return id; }
     public String getProjectId() { return projectId; }
     public String getUserId() { return userId; }
     public Role getRole() { return role; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
+    public void setRole(Role role, Instant now) { this.role = role; this.updatedAt = now; }
 }

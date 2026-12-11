@@ -18,6 +18,8 @@ public class RunItem {
     private String datasetItemId;
 
     private String input;
+    private String expectedOutput;
+    private String rubric;
     private String output;
     private String status;
     private long latencyMs;
@@ -29,10 +31,17 @@ public class RunItem {
     protected RunItem() {}
 
     public RunItem(String id, String runId, String datasetItemId, String input, Instant now) {
+        this(id, runId, datasetItemId, input, null, null, now);
+    }
+
+    public RunItem(String id, String runId, String datasetItemId, String input,
+                   String expectedOutput, String rubric, Instant now) {
         this.id = id;
         this.runId = runId;
         this.datasetItemId = datasetItemId;
         this.input = input;
+        this.expectedOutput = expectedOutput;
+        this.rubric = rubric;
         this.status = "PENDING";
         this.createdAt = now;
     }
@@ -42,6 +51,8 @@ public class RunItem {
     public String getRunId() { return runId; }
     public String getDatasetItemId() { return datasetItemId; }
     public String getInput() { return input; }
+    public String getExpectedOutput() { return expectedOutput; }
+    public String getRubric() { return rubric; }
     public String getOutput() { return output; }
     public void setOutput(String output) { this.output = output; }
     public String getStatus() { return status; }

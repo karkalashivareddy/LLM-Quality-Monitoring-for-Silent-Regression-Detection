@@ -14,6 +14,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import java.util.EnumSet;
+import com.klef.llmq.backend.domain.Role;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,7 +46,7 @@ public class PromptVersionController {
     @ResponseStatus(HttpStatus.CREATED)
     public PromptResponse create(@PathVariable String projectId, @Valid @RequestBody CreatePromptRequest req,
                                  HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
         PromptVersion prompt = promptService.create(projectId, req.name(), req.template(), req.description());
         return new PromptResponse(prompt.getId(), prompt.getName(), prompt.getTemplate(),
                 prompt.getDescription(), prompt.getVersion(), prompt.getCreatedAt());
@@ -52,7 +55,7 @@ public class PromptVersionController {
     @GetMapping
     public Page<PromptResponse> list(@PathVariable String projectId, @PageableDefault(size = 20) Pageable pageable,
                                      HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         return promptService.findByProjectId(projectId, pageable)
                 .map(p -> new PromptResponse(p.getId(), p.getName(), p.getTemplate(),
                         p.getDescription(), p.getVersion(), p.getCreatedAt()));
@@ -61,16 +64,27 @@ public class PromptVersionController {
     @GetMapping("/{promptId}")
     public PromptResponse get(@PathVariable String projectId, @PathVariable String promptId,
                               HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         PromptVersion prompt = promptService.getByIdAndProjectId(promptId, projectId);
         return new PromptResponse(prompt.getId(), prompt.getName(), prompt.getTemplate(),
                 prompt.getDescription(), prompt.getVersion(), prompt.getCreatedAt());
     }
 
-    private void checkMember(String projectId, HttpServletRequest http) {
+    @DeleteMapping("/{promptId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String projectId, @PathVariable String promptId, HttpServletRequest http) {
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
+        promptService.delete(projectId, promptId);
+    }
+
+    private void requireRole(String projectId, HttpServletRequest http, java.util.Set<Role> allowed) {
         String userId = AuthPrincipal.userId();
-        if (members.findByProjectIdAndUserId(projectId, userId).isEmpty()) {
+        var member = members.findByProjectIdAndUserId(projectId, userId).orElse(null);
+        if (member == null) {
             throw new AccessDeniedException("No project access");
+        }
+        if (!allowed.contains(member.getRole())) {
+            throw new AccessDeniedException("Insufficient project role");
         }
     }
 }

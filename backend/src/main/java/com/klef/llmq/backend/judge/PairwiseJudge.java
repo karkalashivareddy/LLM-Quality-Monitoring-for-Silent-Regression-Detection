@@ -1,10 +1,12 @@
 package com.klef.llmq.backend.judge;
 
 import com.klef.llmq.backend.provider.LLMProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import com.klef.llmq.backend.provider.LLMRequest;
 import com.klef.llmq.backend.provider.LLMResponse;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.regex.Matcher;
@@ -17,7 +19,7 @@ public class PairwiseJudge implements Judge {
     private static final Pattern WINNER_PATTERN = Pattern.compile("WINNER:\\s*(A|B)");
     private static final Pattern RATIONALE_PATTERN = Pattern.compile("RATIONALE:\\s*(.+)");
 
-    public PairwiseJudge(LLMProvider provider) {
+    public PairwiseJudge(@Qualifier("mockProvider") LLMProvider provider) {
         this.provider = provider;
     }
 
@@ -25,48 +27,43 @@ public class PairwiseJudge implements Judge {
     public String getName() { return "pairwise-judge:" + provider.getName(); }
 
     @Override
-    public JudgeResult judge(JudgeInput input) {
-        // For pairwise, we need two outputs to compare
-        // This is a simplified version - in practice you'd have baseline vs candidate
-        String prompt = buildPairwisePrompt(input);
-        LLMRequest request = new LLMRequest(prompt, Map.of("temperature", 0.1, "max_tokens", 500), 500, 0.1);
-        LLMResponse response = provider.complete(request);
+    public JudgeResult judge(JudgeRequest request) {
+        String prompt = buildPairwisePrompt(request);
+        LLMRequest llmRequest = new LLMRequest(prompt, Map.of("temperature", 0.1, "max_tokens", 500), 500, 0.1);
+        LLMResponse response = provider.complete(llmRequest);
         
         String winner = extractWinner(response.getContent());
         String rationale = extractRationale(response.getContent());
         
-        // Convert winner to score: A=1.0, B=0.0 (or vice versa based on randomization)
         double score = "A".equals(winner) ? 1.0 : 0.0;
         
-        return new JudgeResult(score, rationale, Map.of("winner", winner, "raw_response", response.getContent()));
+        return new JudgeResult(score, rationale, 0.8, Map.of("winner", winner, "raw_response", response.getContent()));
     }
 
-    public JudgeResult judgePair(JudgeInput inputA, JudgeInput inputB) {
-        // Randomize position to reduce position bias
+    public JudgeResult judgePair(JudgeRequest requestA, JudgeRequest requestB) {
         boolean swap = rng.nextBoolean();
         
-        JudgeInput first = swap ? inputB : inputA;
-        JudgeInput second = swap ? inputA : inputB;
+        JudgeRequest first = swap ? requestB : requestA;
+        JudgeRequest second = swap ? requestA : requestB;
         
         String prompt = buildPairwisePrompt(first, second);
-        LLMRequest request = new LLMRequest(prompt, Map.of("temperature", 0.1, "max_tokens", 500), 500, 0.1);
-        LLMResponse response = provider.complete(request);
+        LLMRequest llmRequest = new LLMRequest(prompt, Map.of("temperature", 0.1, "max_tokens", 500), 500, 0.1);
+        LLMResponse response = provider.complete(llmRequest);
         
         String winner = extractWinner(response.getContent());
         String rationale = extractRationale(response.getContent());
         
-        // Map winner back to original positions
         boolean firstWins = "A".equals(winner);
         double score = (swap ? !firstWins : firstWins) ? 1.0 : 0.0;
         
-        return new JudgeResult(score, rationale, Map.of(
+        return new JudgeResult(score, rationale, 0.8, Map.of(
             "winner", winner,
             "swapped", swap,
             "raw_response", response.getContent()
         ));
     }
 
-    private String buildPairwisePrompt(JudgeInput a, JudgeInput b) {
+    private String buildPairwisePrompt(JudgeRequest a, JudgeRequest b) {
         return """
             You are an impartial judge comparing two LLM outputs for the same prompt.
             
@@ -90,10 +87,9 @@ public class PairwiseJudge implements Judge {
         );
     }
 
-    private String buildPairwisePrompt(JudgeInput input) {
-        // Single input version - compare against expected
+    private String buildPairwisePrompt(JudgeRequest input) {
         return buildPairwisePrompt(
-            new JudgeInput(input.prompt(), input.expectedOutput(), input.expectedOutput(), input.rubric(), Map.of()),
+            new JudgeRequest(input.prompt(), input.expectedOutput(), input.expectedOutput(), input.rubric(), List.of(), Map.of()),
             input
         );
     }

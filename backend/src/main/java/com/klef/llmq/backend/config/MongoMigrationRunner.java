@@ -26,7 +26,8 @@ public class MongoMigrationRunner implements ApplicationRunner {
         this.mongo = mongo;
         this.migrations = List.of(
             new Migration(1, this::migrateLegacyFieldsAndCreateIndexes),
-            new Migration(2, this::createEvalCollectionsAndIndexes)
+            new Migration(2, this::createEvalCollectionsAndIndexes),
+            new Migration(3, this::createEvidenceIndexes)
         );
     }
 
@@ -130,6 +131,18 @@ public class MongoMigrationRunner implements ApplicationRunner {
         mongo.indexOps("trend_points").ensureIndex(
             new Index().on("projectId", Sort.Direction.ASC).on("metricName", Sort.Direction.ASC)
                 .named("idx_trend_points_project_metric"));
+    }
+
+    private void createEvidenceIndexes() {
+        mongo.indexOps("run_snapshots").ensureIndex(
+            new Index().on("runId", Sort.Direction.ASC).unique().named("uk_run_snapshot_run"));
+        mongo.indexOps("trend_points").ensureIndex(
+            new Index().on("runId", Sort.Direction.ASC).on("metricName", Sort.Direction.ASC)
+                .unique().named("uk_trend_point_run_metric"));
+        mongo.indexOps("alerts").ensureIndex(
+            new Index().on("comparisonReportId", Sort.Direction.ASC)
+                .on("gatePolicyId", Sort.Direction.ASC).on("type", Sort.Direction.ASC)
+                .unique().named("uk_alert_comparison_gate_type"));
     }
 
     private record Migration(int version, Runnable action) implements Comparable<Migration> {

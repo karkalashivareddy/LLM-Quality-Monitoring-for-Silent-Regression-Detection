@@ -16,7 +16,7 @@ public class MockJudge implements Judge {
     public void setQualityBias(double bias) { this.qualityBias = bias; }
 
     @Override
-    public JudgeResult judge(JudgeInput input) {
+    public JudgeResult judge(JudgeRequest request) {
         double baseScore = 0.7 + qualityBias;
         double noise = (rng.nextDouble() - 0.5) * 0.2;
         double score = Math.max(0.0, Math.min(1.0, baseScore + noise));
@@ -25,6 +25,6 @@ public class MockJudge implements Judge {
             ? "Output shows degradation compared to expected quality"
             : "Output meets quality expectations";
             
-        return new JudgeResult(score, rationale, Map.of("bias", qualityBias));
+        return new JudgeResult(score, rationale, 0.9, Map.of("bias", qualityBias));
     }
 }

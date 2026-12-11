@@ -15,6 +15,7 @@ import org.slf4j.MDC;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
@@ -76,8 +77,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    RateLimitFilter rateLimitFilter() {
-        return new RateLimitFilter();
+    RateLimitFilter rateLimitFilter(
+            @Value("${app.security.rate-limit.login-max:5}") int loginMax,
+            @Value("${app.security.rate-limit.auth-max:20}") int authMax,
+            @Value("${app.security.rate-limit.execute-max:10}") int executeMax,
+            @Value("${app.security.rate-limit.compare-max:30}") int compareMax,
+            @Value("${app.security.rate-limit.default-max:100}") int defaultMax,
+            @Value("${app.security.rate-limit.window-ms:60000}") long windowMs) {
+        return new RateLimitFilter(loginMax, authMax, executeMax, compareMax, defaultMax, windowMs);
     }
 
     @Bean

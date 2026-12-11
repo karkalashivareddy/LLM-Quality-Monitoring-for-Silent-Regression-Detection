@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.klef.llmq.backend.domain.Role;
+import com.klef.llmq.backend.domain.ProjectMember;
 import com.klef.llmq.backend.domain.User;
 import com.klef.llmq.backend.domain.UserStatus;
 import com.klef.llmq.backend.repository.ProjectMemberRepository;
@@ -75,6 +76,22 @@ class BolaMatrixIntegrationTest extends AbstractIntegrationTest {
         mvc.perform(get("/internal/unknown"))
             .andExpect(status().isUnauthorized())
             .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void viewerCannotCreateDatasetVersion() throws Exception {
+        Instant now = Instant.now();
+        String viewerId = User.newId();
+        users.save(new User(viewerId, "viewer@example.com", passwordEncoder.encode("password123"),
+                Role.ADMIN, UserStatus.ACTIVE, now));
+        members.save(new ProjectMember(ProjectMember.newId(), projectId, viewerId, Role.VIEWER, now));
+        String viewerToken = login("viewer@example.com");
+
+        mvc.perform(post("/api/v1/projects/" + projectId + "/datasets/missing-dataset/versions")
+                .header("Authorization", "Bearer " + viewerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"description\":\"viewer write attempt\",\"items\":[]}"))
+            .andExpect(status().isForbidden());
     }
 
     private String login(String email) throws Exception {

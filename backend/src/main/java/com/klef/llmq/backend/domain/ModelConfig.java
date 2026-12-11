@@ -49,4 +49,9 @@ public class ModelConfig {
     public void setEncryptedApiKey(String encryptedApiKey) { this.encryptedApiKey = encryptedApiKey; this.updatedAt = Instant.now(); }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public void setName(String name) { this.name = name; }
+    public void setProvider(String provider) { this.provider = provider; }
+    public void setModel(String model) { this.model = model; }
+    public void setParameters(Map<String, Object> parameters) { this.parameters = parameters; }
+    public void touch() { this.updatedAt = Instant.now(); }
 }

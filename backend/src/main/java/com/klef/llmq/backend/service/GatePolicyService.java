@@ -20,7 +20,41 @@ public class GatePolicyService {
     public GatePolicy create(String projectId, String name, String description,
                              double alpha, double targetPower, List<GatePolicyController.MetricConfigRequest> metrics) {
         Instant now = Instant.now();
-        List<GatePolicy.MetricGateConfig> configs = metrics.stream().map(m -> {
+        List<GatePolicy.MetricGateConfig> configs = toConfigs(metrics);
+        GatePolicy policy = new GatePolicy(GatePolicy.newId(), projectId, name.trim(),
+                description, alpha, targetPower, configs, now);
+        return gatePolicies.save(policy);
+    }
+
+    @Transactional
+    public GatePolicy update(String gateId, String projectId, String name, String description,
+                             double alpha, double targetPower, List<GatePolicyController.MetricConfigRequest> metrics) {
+        GatePolicy policy = gatePolicies.findById(gateId)
+                .orElseThrow(() -> new IllegalArgumentException("Gate policy not found"));
+        if (!policy.getProjectId().equals(projectId)) {
+            throw new SecurityException("Access denied to gate policy");
+        }
+        policy.setName(name.trim());
+        policy.setDescription(description);
+        policy.setAlpha(alpha);
+        policy.setTargetPower(targetPower);
+        policy.setMetrics(toConfigs(metrics));
+        return gatePolicies.save(policy);
+    }
+
+    @Transactional
+    public GatePolicy setEnabled(String gateId, String projectId, boolean enabled) {
+        GatePolicy policy = gatePolicies.findById(gateId)
+                .orElseThrow(() -> new IllegalArgumentException("Gate policy not found"));
+        if (!policy.getProjectId().equals(projectId)) {
+            throw new SecurityException("Access denied to gate policy");
+        }
+        policy.setEnabled(enabled);
+        return gatePolicies.save(policy);
+    }
+
+    private List<GatePolicy.MetricGateConfig> toConfigs(List<GatePolicyController.MetricConfigRequest> metrics) {
+        return metrics.stream().map(m -> {
             GatePolicy.MetricGateConfig c = new GatePolicy.MetricGateConfig();
             c.setName(m.name());
             c.setBinary(m.binary());
@@ -28,9 +62,5 @@ public class GatePolicyService {
             c.setHigherIsBetter(m.higherIsBetter());
             return c;
         }).toList();
-
-        GatePolicy policy = new GatePolicy(GatePolicy.newId(), projectId, name.trim(),
-                description, alpha, targetPower, configs, now);
-        return gatePolicies.save(policy);
     }
 }

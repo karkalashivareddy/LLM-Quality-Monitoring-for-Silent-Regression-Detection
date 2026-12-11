@@ -1,6 +1,15 @@
-app:
+﻿app:
   security:
     jwt-secret: test-profile-signing-key-with-at-least-thirty-two-bytes
     cookie-secure: false
     login:
       hmac-secret: test-profile-throttle-hmac-key-with-at-least-thirty-two-bytes
+    rate-limit:
+      login-max: 1000
+      auth-max: 1000
+      execute-max: 1000
+      compare-max: 1000
+      default-max: 10000
+      window-ms: 60000
+  crypto:
+    master-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=

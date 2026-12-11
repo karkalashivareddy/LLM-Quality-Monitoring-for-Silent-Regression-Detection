@@ -10,6 +10,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.AccessDeniedException;
+import java.util.EnumSet;
+import com.klef.llmq.backend.domain.Role;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,7 +40,7 @@ public class AlertController {
                                     @RequestParam(required = false) Boolean acknowledged,
                                     @PageableDefault(size = 20) Pageable pageable,
                                     HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         if (acknowledged != null) {
             return alerts.findByProjectIdAndAcknowledged(projectId, acknowledged, pageable).map(this::toResponse);
         }
@@ -48,7 +50,7 @@ public class AlertController {
     @PostMapping("/{alertId}/acknowledge")
     public void acknowledge(@PathVariable String projectId, @PathVariable String alertId,
                             HttpServletRequest http) {
-        checkMember(projectId, http);
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
         Alert alert = alerts.findById(alertId)
                 .orElseThrow(() -> new IllegalArgumentException("Alert not found"));
         if (!alert.getProjectId().equals(projectId)) {
@@ -64,10 +66,14 @@ public class AlertController {
                 a.isAcknowledged(), a.getAcknowledgedAt(), a.getAcknowledgedBy(), a.getCreatedAt());
     }
 
-    private void checkMember(String projectId, HttpServletRequest http) {
+    private void requireRole(String projectId, HttpServletRequest http, java.util.Set<Role> allowed) {
         String userId = AuthPrincipal.userId();
-        if (members.findByProjectIdAndUserId(projectId, userId).isEmpty()) {
+        var member = members.findByProjectIdAndUserId(projectId, userId).orElse(null);
+        if (member == null) {
             throw new AccessDeniedException("No project access");
+        }
+        if (!allowed.contains(member.getRole())) {
+            throw new AccessDeniedException("Insufficient project role");
         }
     }
 }

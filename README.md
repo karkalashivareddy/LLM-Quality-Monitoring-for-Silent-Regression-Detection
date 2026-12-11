@@ -34,7 +34,7 @@
 | Category | Capabilities |
 |----------|--------------|
 | **🔬 Statistical Rigor** | Exact McNemar test, paired bootstrap CIs, Wilson score intervals, Holm-Bonferroni correction, power analysis |
-| **🛡️ Quality Gates** | Per-metric thresholds, CI-friendly exit codes, automated alerts via webhook |
+| **🛡️ Quality Gates** | Per-metric thresholds, comparison-based release decisions, in-app alerts |
 | **⚡ Live Execution** | SSE progress streaming, bounded thread pool, exponential backoff retry, cancellation support |
 | **🤖 LLM-as-Judge** | Rubric scoring, position bias mitigation (randomized pairwise), deterministic MockJudge for testing |
 | **📊 Insights** | Regression timeline, per-item diff viewer, metric drill-down with CIs, power analysis with "samples needed" |
@@ -84,7 +84,7 @@ graph TB
 
 ### Prerequisites
 - **Java 21** (Eclipse Temurin recommended)
-- **Node.js 20+** 
+- **Node.js 22+** (matches the frontend Docker build image and current tool dependency engines)
 - **Docker & Docker Compose**
 - **MongoDB 7+** (via Docker)
 
@@ -132,7 +132,7 @@ Top-level containers with role-based access control:
 - **Viewer**: Read-only access to all resources
 
 ### Datasets & Versions
-Immutable, versioned datasets with CSV/JSON import:
+Immutable, versioned datasets:
 - **Input**: The prompt/context sent to the model
 - **Expected Output**: Ground truth answer for evaluation
 - **Rubric**: Evaluation criteria for LLM judges
@@ -158,7 +158,7 @@ Paired baseline vs candidate on identical dataset versions:
 
 ### Gates & Alerts
 - **Gates**: Per-metric thresholds, alpha, target power
-- **Alerts**: In-app + webhook, acknowledgment flow, severity levels
+- **Alerts**: In-app alerts generated from comparisons, acknowledgment flow, severity levels. Webhook delivery is not implemented.
 
 ---
 
@@ -255,7 +255,7 @@ INCONCLUSIVE   // Underpowered — returns "N more samples needed"
 
 ### GitHub Actions CI/CD
 - **Backend CI**: JDK 21 + MongoDB 7, `mvn verify`, JaCoCo, Gitleaks
-- **Frontend CI**: Node 20, lint, typecheck, test, build
+- **Frontend CI**: Workflow pins Node 22 to match the frontend toolchain. Lint, typecheck, unit tests, and production build steps are configured.
 - **Docker Build**: Multi-arch, cache optimization, integration test
 
 ---

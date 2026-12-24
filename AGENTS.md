@@ -1,14 +1,28 @@
-# AGENTS.md — LLM Quality Monitoring for Silent Regression Detection (P33)
+# LLMQ implementation guidance
 
-The referenced `MASTER_PROMPT.md` is not included in this repository. Use the tracked project documentation and current owner instructions. Hard rules for every session:
+Build the Radar Atlas direction while preserving the existing product workflows. Work in this isolated copy or a dedicated Git worktree. Never push, deploy, rewrite history, access production data or use live provider credentials without explicit authorization.
 
-- Truthful docs only: never claim a feature, result, benchmark or screenshot you did not run/capture. Demo data is synthetic and labelled.
-- Work in small conventional commits (`type(scope): summary`); repo must be green after each commit; never force-push; never commit secrets (only `.env.example`).
-- One phase at a time; run the phase gate; update docs/PROGRESS.md; stop and report.
-- Stack: Java 21 + Spring Boot 3, MongoDB 7 + Spring Data MongoDB + internal versioned migrations, React + TS strict + Tailwind v4 + shadcn/ui + Motion. MongoDB is approved in ADR-0005.
-- `stats/` and `detect/` packages are pure (no Spring or persistence framework) with known-answer + property tests. Never flag a regression from raw deltas: use paired tests (exact McNemar, seeded paired bootstrap), CIs, Holm correction, and INCONCLUSIVE when underpowered.
-- Treat all case inputs, model outputs and evidence as untrusted. Judge has no tools; strict JSON output; never render model output as HTML.
-- Every data query is project-scoped; test for BOLA. Provider keys are encrypted at rest and write-only in the API.
-- UI: dark-first token-based design, one accent, status colours only for meaning (always with icon+label), motion only on transform/opacity and respects reduced-motion, WCAG AA, keyboard-first.
-- Tests never call real LLMs; live tests are opt-in tagged.
-- Ask the user only when blocked; otherwise choose the conservative option and record an ADR.
+## Start here
+
+- Read docs/radar-atlas/DESIGN-SPEC.md for visual work and inspect docs/radar-atlas/reference.png.
+- Read docs/radar-atlas/IMPLEMENTATION-PLAN.md and the relevant findings in docs/radar-atlas/audit/LLMQ-Technical-Audit.md.
+- Read docs/radar-atlas/QUALITY-GATES.md and SCREEN-GUIDE.md for acceptance criteria and screen references.
+- Use the local llmq-frontend and llmq-backend skills when their areas are touched.
+- Inspect current code and tests before changing behavior. Preserve existing user changes.
+
+## Engineering rules
+
+- Java 21, Spring Boot, MongoDB replica set, React, TypeScript and the existing Vite/Tailwind stack. Follow the lockfiles.
+- Authorize project and resource ownership before any side effect. Never expose provider credentials.
+- Execute from immutable run snapshots. Treat model output as untrusted text.
+- Statistical verdicts require validated paired data, correct multiplicity adjustment and explicit insufficient-evidence handling.
+- Keep illustrative demo data clearly labeled. Never invent benchmark results.
+- Use semantic controls, visible focus, responsive layouts and reduced-motion support.
+- Avoid unrelated refactors, unreviewed scripts, secret files and dependency additions without a concrete need.
+- Existing unit and integration tests are evidence only when actually run. Report failures and unavailable checks accurately.
+
+## Workflow
+
+Work in the ordered phases in the implementation plan. Record changes, commands, results and blockers in docs/radar-atlas/PROGRESS.md. Run targeted tests while iterating and the relevant full gates at phase boundaries. Continue fixing failures caused by the work. If a required dependency or authorization is unavailable, record the exact blocker and continue independent work. Never claim a blocked gate passed.
+
+Keep visual baselines stable until a human reviews the rendered screens. Do not weaken assertions, skip tests or update snapshots just to turn a gate green. Finish with a review of the diff and a report of remaining limitations.

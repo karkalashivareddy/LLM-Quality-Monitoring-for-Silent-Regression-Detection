@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RegressionDetectorTest {
     @Test
-    void identicalPairedResultsPassWithinTolerance() {
+    void identicalPairedResultsAreInconclusiveWhenEvidenceIsTooSmall() {
         double[][] binary = {{1}, {0}, {1}, {1}, {0}};
         double[][] continuous = {{0.8}, {0.7}, {0.9}, {0.8}, {0.75}};
         RegressionDetector.DetectionResult result = detect(binary, binary, continuous, continuous,
                 List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.05, true),
                         new RegressionDetector.MetricConfig("score", false, 0.05, true)));
-        assertEquals(RegressionDetector.Verdict.PASS, result.verdict());
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
         assertEquals(2, result.metrics().size());
         assertEquals(0.0, result.metrics().get(0).diff());
         assertEquals(0.0, result.metrics().get(1).diff());
@@ -56,7 +56,45 @@ class RegressionDetectorTest {
                 new double[0][0], new double[0][0],
                 List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.05, true)));
         assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
-        assertEquals(1, result.samplesNeeded());
+        assertEquals(Integer.MAX_VALUE, result.samplesNeeded());
+    }
+
+    @Test
+    void identicalBinaryPairsPassOnlyAfterFamilywiseBoundIsNarrowEnough() {
+        double[][] baseline = new double[3_100][1];
+        double[][] candidate = new double[3_100][1];
+        for (int i = 0; i < baseline.length; i++) {
+            baseline[i][0] = 1;
+            candidate[i][0] = 1;
+        }
+        var result = detect(baseline, candidate, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.05, true)));
+        assertEquals(RegressionDetector.Verdict.PASS, result.verdict());
+        assertTrue(result.metrics().get(0).ciLower() >= -0.05);
+        assertTrue(result.metrics().get(0).ciUpper() <= 0.05);
+    }
+
+    @Test
+    void continuousDegenerateEvidenceCannotPass() {
+        double[][] baseline = {{0.8}, {0.8}, {0.8}, {0.8}};
+        double[][] candidate = {{0.8}, {0.8}, {0.8}, {0.8}};
+        var result = detect(new double[0][0], new double[0][0], baseline, candidate,
+                List.of(new RegressionDetector.MetricConfig("quality", false, 0.05, true)));
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
+    }
+
+    @Test
+    void lowerIsBetterNonInferiorityUsesTheUpperBound() {
+        double[][] baseline = new double[30][1];
+        double[][] candidate = new double[30][1];
+        for (int i = 0; i < baseline.length; i++) {
+            baseline[i][0] = 100 + i;
+            candidate[i][0] = baseline[i][0] + (i % 2 == 0 ? -1 : 1);
+        }
+        var result = detect(new double[0][0], new double[0][0], baseline, candidate,
+                List.of(new RegressionDetector.MetricConfig("latency", false, 5.0, false)));
+        assertEquals(RegressionDetector.Verdict.PASS, result.verdict());
+        assertTrue(result.metrics().get(0).ciUpper() <= 5.0);
     }
 
     @Test
@@ -81,6 +119,18 @@ class RegressionDetectorTest {
                 new double[0][0], new double[0][0], List.of(new RegressionDetector.MetricConfig("accuracy", true, 0, true))));
         assertThrows(IllegalArgumentException.class, () -> detect(new double[][]{{2}}, new double[][]{{1}},
                 new double[0][0], new double[0][0], List.of(new RegressionDetector.MetricConfig("accuracy", true, 0, true))));
+    }
+
+    @Test
+    void invalidPolicyValuesAndDuplicateMetricNamesAreRejected() {
+        assertThrows(IllegalArgumentException.class, () -> RegressionDetector.detect(new double[0][0], new double[0][0],
+                new double[0][0], new double[0][0], new RegressionDetector.GatePolicy(Double.NaN, 0.8,
+                        List.of(new RegressionDetector.MetricConfig("quality", false, 0.05, true)))));
+        assertThrows(IllegalArgumentException.class, () -> detect(new double[0][0], new double[0][0], new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("quality", true, 1.1, true))));
+        assertThrows(IllegalArgumentException.class, () -> detect(new double[][]{{1}}, new double[][]{{1}}, new double[][]{{}}, new double[][]{{}},
+                List.of(new RegressionDetector.MetricConfig("quality", true, 0.05, true),
+                        new RegressionDetector.MetricConfig("quality", false, 0.05, true))));
     }
 
     private RegressionDetector.DetectionResult detect(double[][] baselineBinary, double[][] candidateBinary,

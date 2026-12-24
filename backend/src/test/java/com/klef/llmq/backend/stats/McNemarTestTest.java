@@ -41,6 +41,24 @@ class McNemarTestTest {
     }
 
     @Test
+    void exactMcNemarRemainsStableAboveTheFormerUnderflowBoundary() {
+        assertEquals(1.0, McNemarTest.exact(550, 550), 0.0);
+        assertEquals(0.9759483422317682, McNemarTest.exact(551, 549), 1e-12);
+        assertEquals(4.25316659936994e-46, McNemarTest.exact(1200, 600), 1e-57);
+        assertEquals(McNemarTest.exact(1200, 600), McNemarTest.exact(600, 1200), 0.0);
+    }
+
+    @Test
+    void exactMcNemarDoesNotOverflowDiscordantCountSum() {
+        assertEquals(0.0, McNemarTest.exact(Integer.MAX_VALUE, 0));
+    }
+
+    @Test
+    void exactMcNemarHandlesNearBalancedCountsAtIntegerLimit() {
+        assertEquals(1.0, McNemarTest.exact(Integer.MAX_VALUE, Integer.MAX_VALUE - 2), 1e-12);
+    }
+
+    @Test
     void continuityCorrectedNoDiscordantPairs() {
         double p = McNemarTest.continuityCorrected(0, 0);
         assertEquals(1.0, p);

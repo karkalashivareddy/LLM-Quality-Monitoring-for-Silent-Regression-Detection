@@ -5,14 +5,18 @@ import com.klef.llmq.backend.stats.McNemarTest;
 import com.klef.llmq.backend.stats.PairedBootstrap;
 import com.klef.llmq.backend.stats.PowerAnalysis;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /** Pure paired comparison logic. Matrix rows are paired cases; columns follow policy order within each metric kind. */
 public final class RegressionDetector {
     private static final int BOOTSTRAP_RESAMPLES = 10_000;
     private static final int PERMUTATIONS = 20_000;
     private static final long SEED = 12_345L;
+    private static final int MINIMUM_PAIRS_FOR_PASS = 2;
+    private static final int MAX_METRICS = 64;
 
     private RegressionDetector() {}
 
@@ -20,7 +24,9 @@ public final class RegressionDetector {
 
     public record MetricResult(String name, boolean isBinary, double baselineValue, double candidateValue,
             double diff, double pValue, double ciLower, double ciUpper, double adjustedPValue,
-            boolean significant, boolean practicallySignificant, String details) {}
+            boolean significant, boolean practicallySignificant, int sampleCount, double tolerance,
+            boolean higherIsBetter, String testMethod, String intervalMethod, String correctionMethod,
+            String decision, String details) {}
 
     public record DetectionResult(Verdict verdict, List<MetricResult> metrics, String summary, int samplesNeeded) {}
     public record MetricConfig(String name, boolean isBinary, double tolerance, boolean higherIsBetter) {}
@@ -37,10 +43,12 @@ public final class RegressionDetector {
         List<MetricResult> rawResults = new ArrayList<>();
         List<Double> pValues = new ArrayList<>();
         List<Integer> sampleEstimates = new ArrayList<>();
+        List<Boolean> adequateForPass = new ArrayList<>();
         int binaryIndex = 0;
         int continuousIndex = 0;
         int maximumSamplesNeeded = 0;
         boolean hasInconclusive = false;
+        double intervalAlpha = policy.alpha() / policy.metrics().size();
 
         for (MetricConfig metric : policy.metrics()) {
             int column = metric.isBinary() ? binaryIndex++ : continuousIndex++;
@@ -50,6 +58,7 @@ public final class RegressionDetector {
                 rawResults.add(emptyResult(metric, "No paired observations"));
                 pValues.add(1.0);
                 sampleEstimates.add(2);
+                adequateForPass.add(false);
                 hasInconclusive = true;
                 maximumSamplesNeeded = Math.max(maximumSamplesNeeded, 2);
                 continue;
@@ -75,16 +84,29 @@ public final class RegressionDetector {
             double pValue = metric.isBinary()
                     ? McNemarTest.exact(discordantBaseWins, discordantCandidateWins)
                     : pairedPermutationP(differences);
-            double[] ci = PairedBootstrap.bootstrapCi(base, cand, BOOTSTRAP_RESAMPLES, SEED + column);
+            double[] ci = metric.isBinary()
+                    ? binaryHoeffdingInterval(differences, intervalAlpha)
+                    : PairedBootstrap.bootstrapCi(base, cand, BOOTSTRAP_RESAMPLES, SEED + column, intervalAlpha);
             boolean practical = Math.abs(diff) > metric.tolerance();
             String details = metric.isBinary()
-                    ? String.format("n=%d, paired discordance b=%d c=%d", base.length, discordantBaseWins, discordantCandidateWins)
-                    : String.format("n=%d, paired mean difference=%.6f", base.length, diff);
+                    ? String.format("n=%d, paired discordance b=%d c=%d, Bonferroni simultaneous Hoeffding CI at %.1f%% family confidence",
+                            base.length, discordantBaseWins, discordantCandidateWins, (1.0 - policy.alpha()) * 100.0)
+                    : String.format("n=%d, paired mean difference=%.6f, seeded percentile bootstrap CI with Bonferroni family alpha %.6f",
+                            base.length, diff, intervalAlpha);
+            String testMethod = metric.isBinary()
+                    ? "Exact two-sided McNemar"
+                    : "Seeded paired sign-flip permutation (20,000 draws; plus-one correction)";
+            String intervalMethod = metric.isBinary()
+                    ? "Bonferroni simultaneous Hoeffding interval"
+                    : "Bonferroni-adjusted seeded paired percentile bootstrap";
             rawResults.add(new MetricResult(metric.name(), metric.isBinary(), baselineMean, candidateMean,
-                    diff, pValue, ci[0], ci[1], 1.0, false, practical, details));
+                    diff, pValue, ci[0], ci[1], 1.0, false, practical, base.length, metric.tolerance(),
+                    metric.higherIsBetter(), testMethod, intervalMethod, "Holm-Bonferroni",
+                    Verdict.INCONCLUSIVE.name(), details));
             pValues.add(pValue);
             sampleEstimates.add(estimateAdditionalSamples(metric, rawResults.get(rawResults.size() - 1),
-                    baseline, candidate, column, policy));
+                    differences, policy, intervalAlpha));
+            adequateForPass.add(hasAdequatePassEvidence(metric, differences));
         }
 
         double[] pArray = pValues.stream().mapToDouble(Double::doubleValue).toArray();
@@ -98,20 +120,33 @@ public final class RegressionDetector {
             boolean significant = correction.rejected()[i];
             double adjusted = correction.adjusted()[i];
             String details = result.details() + String.format(", adjusted p=%.6f", adjusted);
-            MetricResult corrected = new MetricResult(result.name(), result.isBinary(), result.baselineValue(),
-                    result.candidateValue(), result.diff(), result.pValue(), result.ciLower(), result.ciUpper(),
-                    adjusted, significant, result.practicallySignificant(), details);
-            results.add(corrected);
-
-            boolean adverseDirection = metric.higherIsBetter() ? result.diff() < 0 : result.diff() > 0;
-            if (significant && result.practicallySignificant()) {
-                if (adverseDirection) regression = true;
-                else improvement = true;
-            } else if (!(result.ciLower() >= -metric.tolerance() && result.ciUpper() <= metric.tolerance())) {
+            boolean adverseDirection = metric.higherIsBetter() ? result.diff() < 0.0 : result.diff() > 0.0;
+            boolean adverseBeyondTolerance = metric.higherIsBetter()
+                    ? result.ciUpper() < -metric.tolerance()
+                    : result.ciLower() > metric.tolerance();
+            boolean improvementBeyondTolerance = metric.higherIsBetter()
+                    ? result.ciLower() > metric.tolerance()
+                    : result.ciUpper() < -metric.tolerance();
+            String decision;
+            if (significant && result.practicallySignificant() && adverseDirection && adverseBeyondTolerance) {
+                regression = true;
+                decision = Verdict.REGRESSION.name();
+            } else if (significant && result.practicallySignificant() && !adverseDirection && improvementBeyondTolerance) {
+                improvement = true;
+                decision = Verdict.IMPROVEMENT.name();
+            } else if (!(adequateForPass.get(i) && passesNonInferiority(metric, result))) {
                 int needed = sampleEstimates.get(i);
                 maximumSamplesNeeded = Math.max(maximumSamplesNeeded, needed);
                 hasInconclusive = true;
+                decision = Verdict.INCONCLUSIVE.name();
+            } else {
+                decision = Verdict.PASS.name();
             }
+            results.add(new MetricResult(result.name(), result.isBinary(), result.baselineValue(),
+                    result.candidateValue(), result.diff(), result.pValue(), result.ciLower(), result.ciUpper(),
+                    adjusted, significant, result.practicallySignificant(), result.sampleCount(), result.tolerance(),
+                    result.higherIsBetter(), result.testMethod(), result.intervalMethod(), result.correctionMethod(),
+                    decision, details));
         }
 
         Verdict verdict;
@@ -137,14 +172,20 @@ public final class RegressionDetector {
 
     private static void validatePolicy(GatePolicy policy) {
         if (policy == null || policy.metrics() == null || policy.metrics().isEmpty()
-                || !(policy.alpha() > 0 && policy.alpha() < 1)
-                || !(policy.targetPower() > 0 && policy.targetPower() < 1)) {
+                || policy.metrics().size() > MAX_METRICS
+                || !Double.isFinite(policy.alpha()) || !(policy.alpha() > 0 && policy.alpha() < 1)
+                || !Double.isFinite(policy.targetPower()) || !(policy.targetPower() > 0 && policy.targetPower() < 1)) {
             throw new IllegalArgumentException("A valid policy, alpha, target power, and at least one metric are required");
         }
+        Set<String> metricNames = new HashSet<>();
         for (MetricConfig metric : policy.metrics()) {
             if (metric == null || metric.name() == null || metric.name().isBlank()
-                    || !Double.isFinite(metric.tolerance()) || metric.tolerance() < 0) {
+                    || !Double.isFinite(metric.tolerance()) || metric.tolerance() < 0
+                    || (metric.isBinary() && metric.tolerance() > 1.0)) {
                 throw new IllegalArgumentException("Metric names and non-negative finite tolerances are required");
+            }
+            if (!metricNames.add(metric.name())) {
+                throw new IllegalArgumentException("Metric names must be unique within a gate policy");
             }
         }
     }
@@ -166,6 +207,9 @@ public final class RegressionDetector {
             if (!Double.isFinite(baseline[i]) || !Double.isFinite(candidate[i])) {
                 throw new IllegalArgumentException("Missing or non-finite paired value for metric " + metric.name());
             }
+            if (!Double.isFinite(candidate[i] - baseline[i])) {
+                throw new IllegalArgumentException("Paired difference must be finite for metric " + metric.name());
+            }
             if (metric.isBinary() && ((baseline[i] != 0 && baseline[i] != 1) || (candidate[i] != 0 && candidate[i] != 1))) {
                 throw new IllegalArgumentException("Binary metric " + metric.name() + " must contain only 0 or 1");
             }
@@ -179,13 +223,36 @@ public final class RegressionDetector {
     }
 
     private static MetricResult emptyResult(MetricConfig metric, String reason) {
-        return new MetricResult(metric.name(), metric.isBinary(), 0, 0, 0, 1, -1, 1, 1, false, false, reason);
+        return new MetricResult(metric.name(), metric.isBinary(), 0, 0, 0, 1, -1, 1, 1, false, false,
+                0, metric.tolerance(), metric.higherIsBetter(), "Not run", "Not available", "Holm-Bonferroni",
+                Verdict.INCONCLUSIVE.name(), reason);
     }
 
     private static double mean(double[] values) {
-        double sum = 0;
-        for (double value : values) sum += value;
-        return sum / values.length;
+        double mean = 0.0;
+        for (int i = 0; i < values.length; i++) {
+            mean += (values[i] - mean) / (i + 1.0);
+        }
+        return mean;
+    }
+
+    private static double[] binaryHoeffdingInterval(double[] differences, double alpha) {
+        if (differences.length == 0) return new double[]{-1.0, 1.0};
+        double estimate = mean(differences);
+        double radius = Math.sqrt(2.0 * Math.log(2.0 / alpha) / differences.length);
+        return new double[]{Math.max(-1.0, estimate - radius), Math.min(1.0, estimate + radius)};
+    }
+
+    private static boolean passesNonInferiority(MetricConfig metric, MetricResult result) {
+        return metric.higherIsBetter()
+                ? result.ciLower() >= -metric.tolerance()
+                : result.ciUpper() <= metric.tolerance();
+    }
+
+    private static boolean hasAdequatePassEvidence(MetricConfig metric, double[] differences) {
+        if (differences.length < MINIMUM_PAIRS_FOR_PASS) return false;
+        if (metric.isBinary()) return true;
+        return sampleStandardDeviation(differences) > 0.0;
     }
 
     private static double pairedPermutationP(double[] differences) {
@@ -202,25 +269,35 @@ public final class RegressionDetector {
     }
 
     private static int estimateAdditionalSamples(MetricConfig metric, MetricResult result,
-            double[][] baseline, double[][] candidate, int column, GatePolicy policy) {
-        if (baseline.length < 2) return 2 - baseline.length;
-        double[] diffs = new double[baseline.length];
-        for (int i = 0; i < baseline.length; i++) diffs[i] = candidate[i][column] - baseline[i][column];
-        double variance = 0;
-        for (double value : diffs) variance += (value - mean(diffs)) * (value - mean(diffs));
-        double standardDeviation = Math.sqrt(variance / Math.max(1, diffs.length - 1));
-        if (standardDeviation == 0 || metric.tolerance() == 0) return Integer.MAX_VALUE;
-        double effectSize = metric.tolerance() / standardDeviation;
-        int required;
-        try {
-            required = metric.isBinary()
-                    ? PowerAnalysis.mcNemarRequiredN(Math.max(0.001, Math.min(0.999,
-                            (Math.abs(result.diff()) + metric.tolerance()) / 2)),
-                            1 + Math.max(0.01, metric.tolerance()), policy.alpha(), policy.targetPower())
-                    : PowerAnalysis.pairedTTestRequiredN(effectSize, policy.alpha(), policy.targetPower());
-        } catch (IllegalArgumentException e) {
-            return Integer.MAX_VALUE;
+            double[] differences, GatePolicy policy, double intervalAlpha) {
+        double normalizedDifference = metric.higherIsBetter() ? result.diff() : -result.diff();
+        double remainingMargin = metric.tolerance() + normalizedDifference;
+        if (!Double.isFinite(remainingMargin) || remainingMargin <= 0.0) return Integer.MAX_VALUE;
+
+        double requiredTotal;
+        if (metric.isBinary()) {
+            requiredTotal = 2.0 * Math.log(2.0 / intervalAlpha) / (remainingMargin * remainingMargin);
+        } else {
+            double standardDeviation = sampleStandardDeviation(differences);
+            if (standardDeviation == 0.0) return Integer.MAX_VALUE;
+            double effectSize = remainingMargin / standardDeviation;
+            int required = PowerAnalysis.pairedTTestRequiredN(effectSize, intervalAlpha, policy.targetPower());
+            if (required == Integer.MAX_VALUE) return Integer.MAX_VALUE;
+            requiredTotal = required;
         }
-        return Math.max(0, required - baseline.length);
+        if (!Double.isFinite(requiredTotal) || requiredTotal >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
+        return Math.max(0, (int) Math.ceil(requiredTotal) - differences.length);
+    }
+
+    private static double sampleStandardDeviation(double[] values) {
+        if (values.length < 2) return 0.0;
+        double mean = 0.0;
+        double sumSquares = 0.0;
+        for (int i = 0; i < values.length; i++) {
+            double delta = values[i] - mean;
+            mean += delta / (i + 1.0);
+            sumSquares += delta * (values[i] - mean);
+        }
+        return Math.sqrt(Math.max(0.0, sumSquares / (values.length - 1.0)));
     }
 }

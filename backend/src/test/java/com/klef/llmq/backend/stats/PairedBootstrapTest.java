@@ -69,6 +69,19 @@ class PairedBootstrapTest {
         assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.bootstrapCi(new double[0], new double[0], 1000, 42));
         assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.bootstrapCi(new double[]{1}, new double[]{2}, 0, 42));
         assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.bootstrapCi(new double[]{1}, new double[]{2}, -10, 42));
+        assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.bootstrapCi(null, new double[]{2}, 10, 42));
+        assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.bootstrapCi(new double[]{Double.NaN}, new double[]{2}, 10, 42));
+        assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.bootstrapCi(new double[]{Double.MAX_VALUE}, new double[]{-Double.MAX_VALUE}, 10, 42));
+        assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.bootstrapCi(new double[]{1}, new double[]{2}, 1_000_001, 42));
+        assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.percentileCi(new double[]{1}, 0.0));
+        assertThrows(IllegalArgumentException.class, () -> PairedBootstrap.percentileCi(new double[]{Double.POSITIVE_INFINITY}, 0.05));
+    }
+
+    @Test
+    void singletonBootstrapResampleHasFiniteClampedPercentiles() {
+        assertArrayEquals(new double[]{1.0, 1.0},
+                PairedBootstrap.bootstrapCi(new double[]{1.0}, new double[]{2.0}, 1, 42), 0.0);
+        assertArrayEquals(new double[]{1.0, 1.0}, PairedBootstrap.percentileCi(new double[]{1.0}, 0.05), 0.0);
     }
 
     @Test

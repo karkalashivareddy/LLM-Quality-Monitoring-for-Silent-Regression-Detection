@@ -129,6 +129,13 @@ public class ComparisonService {
             metric.setAdjustedPValue(result.adjustedPValue());
             metric.setSignificant(result.significant());
             metric.setPracticallySignificant(result.practicallySignificant());
+            metric.setSampleCount(result.sampleCount());
+            metric.setTolerance(result.tolerance());
+            metric.setHigherIsBetter(result.higherIsBetter());
+            metric.setTestMethod(result.testMethod());
+            metric.setIntervalMethod(result.intervalMethod());
+            metric.setCorrectionMethod(result.correctionMethod());
+            metric.setDecision(result.decision());
             metric.setDetails(result.details());
             metricComparisons.add(metric);
         }

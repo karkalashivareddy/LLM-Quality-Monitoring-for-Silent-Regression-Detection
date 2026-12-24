@@ -1,0 +1,40 @@
+# Implementation progress
+
+Baseline revision 7beb27f376ec4bdd11b2d68bf031e09ee6012c5e.
+
+The packaged application is the original source snapshot. Radar Atlas is a target design. The separate preview is a static-data interaction prototype.
+
+| Phase | Status | Evidence |
+|---|---|---|
+| 0 Baseline | Complete | `npm ci`; `npm run test:run` (7 files / 36 tests); `npm run lint` (exit 0, five baseline warnings); `npm run build`; `npx playwright test --workers=1 --timeout=60000` (6 passed); JDK 21 `mvnw verify` (220 tests, BUILD SUCCESS). Docker MongoDB 7 Testcontainers ran. Audit repro harness matched Holm, McNemar, power and single-pair findings. Details in this file and TOOLING-AND-LICENSE-REVIEW.md. |
+| 1 Statistical correctness | Complete | G1 methods and API evidence implemented; 71 targeted tests and full Java 21 `mvnw verify` pass (243 tests, JaCoCo checks pass). |
+| 2 Execution and security | Pending | |
+| 3 Design foundation | Pending | |
+| 4 Public and authentication | Pending | |
+| 5 Authenticated workspace | Pending | |
+| 6 Cross-system validation | Pending | |
+| 7 Handoff | Pending | |
+
+Append dated entries with commands, results, relevant changed paths and unresolved blockers. Never mark unexecuted tests as passed.
+
+## 2026-12-24 — Phase 0 isolated baseline
+
+- Created worktree `C:\Users\karka\LLMQ-Radar-Atlas-Implementation` on branch `codex/radar-atlas-implementation` at `7beb27f376ec4bdd11b2d68bf031e09ee6012c5e`, the baseline named by the kit. The original `main` worktree and its four untracked backend artifacts were left untouched.
+- Applied the kit's authored `AGENTS.md`, project skills and `docs/radar-atlas/` overlay after verifying that all non-AGENTS targets were absent. Preserved the original repository guidance as `docs/radar-atlas-upstream-AGENTS.md`.
+- Opened `reference.png` and all four generated screen references at native size. Read the kit's AGENTS and MASTER-PROMPT, design specification, screen guide, implementation plan, quality gates, backend remediation, research/tools and risk-focused audit. Preview is explicitly illustrative; its synthetic results are not production evidence.
+- Toolchain: Temurin Java 21.0.13.1; Node 24.19.0; npm 11.17.0; Spring Boot 3.3.7; React 19.3.1; TypeScript 7.0.2 range; Vite 8.4.1; Playwright 1.65.2; Docker Desktop 4.101.0 / Engine 29.10.1. Ran `npm ci` from the lockfile (zero reported vulnerabilities) and installed Playwright's Chromium through its local CLI.
+- Frontend baseline: `npm run test:run` PASS (7 files / 36 tests); `npm run lint` exit 0 with five pre-existing warnings; `npm run build` PASS; `npx playwright test --workers=1 --timeout=60000` PASS (6 tests). Existing integration tests changed tracked screenshots during execution; restored all baseline screenshot files before continuing.
+- Backend baseline: with JDK 21, `backend\\mvnw.cmd -B verify` PASS, 220 tests, zero failures/errors/skips, including MongoDB 7 Testcontainers integration tests; JaCoCo checks passed.
+- Compiled and ran the kit's local audit harness against current `stats/` and `detect/` sources. It reproduced the Holm result `[0.04, 0.04, 0.06]` instead of `[0.06, 0.003, 0.06]`, McNemar `0.0` for `(550,550)`, null-effect power `0.841887...`, bootstrap singleton exception, and a PASS verdict for one identical binary pair. These are confirmed Phase 1 targets, not production-safe evidence.
+- Reviewed the pinned Anthropic skill at `719bc4d770751e89b8937629f83a2f87bcdef070`; Git blob hashes for SKILL.md and its Apache 2.0 license match the kit files. Added a Claude Code project-local copy under `.claude/skills/frontend-design/`; the kit's `.agents/skills/frontend-design/` remains available to this agent. Reviewed Amplicode at `bf19b3c41423a81dd5c2870c407110df846b56b7`; no license file was found and multiple workflows presume JPA/JDBC or Spring MCP, so nothing was copied or installed. The included LLMQ backend skill is retained.
+- User requested unused Docker image cleanup. After Testcontainers finished, `docker image prune --all --force` reclaimed 9.188 GB. Images still referenced by containers and volumes were retained.
+- Phase 0 gate: PASS. Phase 1 begins with independent known-answer and boundary tests for the reproduced statistical defects. No production source code has yet been changed.
+
+## 2026-12-24 — Phase 1 statistical correctness
+
+- Corrected Holm step-down adjustment and input validation, exact two-sided McNemar calculations at large and near-balanced counts, paired binary power and normal-approximation tail handling, and paired bootstrap alpha/order-statistic validation.
+- Reworked detector decisions to require paired evidence, Holm-adjusted significance, practical tolerance, and familywise intervals. Underpowered and degenerate evidence remains `INCONCLUSIVE`; binary intervals use a distribution-free Hoeffding bound. Added explicit statistical method, sample count, direction, tolerance, correction and decision fields to metric comparison responses, with nullable defaults for old stored reports.
+- Added independent known-answer, boundary, property, and comparison pipeline tests. Targeted backend suite: 71 tests passed. Full backend `mvnw -B verify` on Temurin Java 21: 243 tests passed, zero failures/errors/skips; Docker MongoDB 7 integration and JaCoCo checks passed. Frontend `npm run test:run`: 36 passed; lint exited 0 with the same five warnings seen at baseline; production build passed.
+- A first targeted Maven invocation inherited `JAVA_HOME` pointing to Java 25 and failed because JaCoCo 0.8.12 cannot instrument Java 25 classes. Re-running with the installed Temurin Java 21 succeeded. Java 21 is the supported project toolchain; no source workaround was needed.
+- Full backend verification regenerated committed visual-review screenshots in `docs/qa/review-evidence`; restored those generated files to the baseline afterwards. No screenshot is claimed as new design evidence.
+- Statistical contract: `STATISTICAL-DECISION-RULE.md`. Phase 1 gate: PASS. No unresolved statistical blocker recorded. Stop here as required by the one-phase-per-session rule; next is Phase 2 execution and security review.

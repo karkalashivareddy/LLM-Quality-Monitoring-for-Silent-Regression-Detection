@@ -71,6 +71,13 @@ public class ComparisonReport {
         private double adjustedPValue;
         private boolean significant;
         private boolean practicallySignificant;
+        private Integer sampleCount;
+        private Double tolerance;
+        private Boolean higherIsBetter;
+        private String testMethod;
+        private String intervalMethod;
+        private String correctionMethod;
+        private String decision;
         private String details;
 
         public MetricComparison() {}
@@ -97,6 +104,20 @@ public class ComparisonReport {
         public void setSignificant(boolean significant) { this.significant = significant; }
         public boolean isPracticallySignificant() { return practicallySignificant; }
         public void setPracticallySignificant(boolean practicallySignificant) { this.practicallySignificant = practicallySignificant; }
+        public Integer getSampleCount() { return sampleCount; }
+        public void setSampleCount(int sampleCount) { this.sampleCount = sampleCount; }
+        public Double getTolerance() { return tolerance; }
+        public void setTolerance(double tolerance) { this.tolerance = tolerance; }
+        public Boolean getHigherIsBetter() { return higherIsBetter; }
+        public void setHigherIsBetter(boolean higherIsBetter) { this.higherIsBetter = higherIsBetter; }
+        public String getTestMethod() { return testMethod; }
+        public void setTestMethod(String testMethod) { this.testMethod = testMethod; }
+        public String getIntervalMethod() { return intervalMethod; }
+        public void setIntervalMethod(String intervalMethod) { this.intervalMethod = intervalMethod; }
+        public String getCorrectionMethod() { return correctionMethod; }
+        public void setCorrectionMethod(String correctionMethod) { this.correctionMethod = correctionMethod; }
+        public String getDecision() { return decision; }
+        public void setDecision(String decision) { this.decision = decision; }
         public String getDetails() { return details; }
         public void setDetails(String details) { this.details = details; }
     }

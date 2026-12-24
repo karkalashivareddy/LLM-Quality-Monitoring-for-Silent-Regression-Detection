@@ -46,7 +46,7 @@ class HolmBonferroniTest {
     void rejectAtAlpha() {
         double[] p = {0.01, 0.02, 0.03, 0.04, 0.05};
         boolean[] rej = HolmBonferroni.reject(p, 0.05);
-        assertFalse(rej[0]);
+        assertTrue(rej[0]);
         assertFalse(rej[1]);
         assertFalse(rej[2]);
         assertFalse(rej[3]);
@@ -102,13 +102,44 @@ class HolmBonferroniTest {
     void orderPreservation() {
         double[] p = {0.04, 0.01, 0.03, 0.02};
         double[] adj = HolmBonferroni.adjust(p);
-        // Actual behavior: [0.04, 0.04, 0.04, 0.04] or similar
-        // Just verify monotonic and >= original
-        for (int i = 1; i < adj.length; i++) {
-            assertTrue(adj[i] >= adj[i - 1] - 1e-10);
-        }
+        assertArrayEquals(new double[]{0.06, 0.04, 0.06, 0.06}, adj, 1e-12);
         for (int i = 0; i < adj.length; i++) {
             assertTrue(adj[i] >= p[i] - 1e-10);
         }
+    }
+
+    @Test
+    void knownAnswerAccumulatesInSortedOrderAndRestoresInputOrder() {
+        double[] input = {0.04, 0.001, 0.03};
+        assertArrayEquals(new double[]{0.06, 0.003, 0.06}, HolmBonferroni.adjust(input), 1e-12);
+        assertArrayEquals(new double[]{0.04, 0.001, 0.03}, input, 0.0, "input must not be mutated");
+    }
+
+    @Test
+    void correctionIsPermutationEquivariant() {
+        double[] input = {0.04, 0.001, 0.03, 0.2};
+        double[] adjusted = HolmBonferroni.adjust(input);
+        int[] permutation = {2, 0, 3, 1};
+        double[] permuted = new double[input.length];
+        for (int i = 0; i < input.length; i++) permuted[i] = input[permutation[i]];
+        double[] correctedPermuted = HolmBonferroni.adjust(permuted);
+        for (int i = 0; i < input.length; i++) {
+            assertEquals(adjusted[permutation[i]], correctedPermuted[i], 1e-12);
+        }
+    }
+
+    @Test
+    void rejectsInvalidProbabilitiesAndAlpha() {
+        assertThrows(IllegalArgumentException.class, () -> HolmBonferroni.adjust(null));
+        assertThrows(IllegalArgumentException.class, () -> HolmBonferroni.adjust(new double[]{Double.NaN}));
+        assertThrows(IllegalArgumentException.class, () -> HolmBonferroni.adjust(new double[]{-0.01}));
+        assertThrows(IllegalArgumentException.class, () -> HolmBonferroni.adjust(new double[]{1.01}));
+        assertThrows(IllegalArgumentException.class, () -> HolmBonferroni.reject(new double[]{0.1}, Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> HolmBonferroni.reject(new double[]{0.1}, 1.0));
+    }
+
+    @Test
+    void rejectsAdjustedPValueAtTheInclusiveAlphaBoundary() {
+        assertTrue(HolmBonferroni.reject(new double[]{0.05}, 0.05)[0]);
     }
 }

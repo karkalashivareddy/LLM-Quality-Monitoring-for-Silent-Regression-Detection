@@ -115,6 +115,13 @@ export interface MetricComparison {
   adjusted_p_value: number;
   significant: boolean;
   practically_significant: boolean;
+  sample_count?: number;
+  tolerance?: number;
+  higher_is_better?: boolean;
+  test_method?: string;
+  interval_method?: string;
+  correction_method?: string;
+  decision?: string;
   details: string;
 }
 
@@ -220,7 +227,7 @@ function mapRunItem(i: any): RunItem {
   return { id: i.id, dataset_item_id: i.dataset_item_id ?? i.datasetItemId ?? '', input: i.input ?? '', expected_output: i.expected_output ?? i.expectedOutput ?? '', rubric: i.rubric ?? '', output: i.output ?? '', status: i.status ?? '', latency_ms: i.latency_ms ?? i.latencyMs ?? 0, token_count: i.token_count ?? i.tokenCount ?? 0, scores: (i.scores ?? []).map((score: any) => ({ name: score.name ?? score.metricName ?? '', value: Number(score.value ?? 0) })), created_at: i.created_at ?? i.createdAt ?? '' };
 }
 function mapMetric(m: any): MetricComparison {
-  return { name: m.name, is_binary: m.is_binary ?? m.isBinary ?? false, baseline_value: m.baseline_value ?? m.baselineValue ?? 0, candidate_value: m.candidate_value ?? m.candidateValue ?? 0, diff: m.diff ?? 0, p_value: m.p_value ?? m.pValue ?? 1, ci_lower: m.ci_lower ?? m.ciLower ?? 0, ci_upper: m.ci_upper ?? m.ciUpper ?? 0, adjusted_p_value: m.adjusted_p_value ?? m.adjustedPValue ?? 1, significant: !!(m.significant), practically_significant: !!(m.practically_significant ?? m.practicallySignificant), details: m.details ?? '' };
+  return { name: m.name, is_binary: m.is_binary ?? m.isBinary ?? false, baseline_value: m.baseline_value ?? m.baselineValue ?? 0, candidate_value: m.candidate_value ?? m.candidateValue ?? 0, diff: m.diff ?? 0, p_value: m.p_value ?? m.pValue ?? 1, ci_lower: m.ci_lower ?? m.ciLower ?? 0, ci_upper: m.ci_upper ?? m.ciUpper ?? 0, adjusted_p_value: m.adjusted_p_value ?? m.adjustedPValue ?? 1, significant: !!(m.significant), practically_significant: !!(m.practically_significant ?? m.practicallySignificant), sample_count: m.sample_count ?? m.sampleCount, tolerance: m.tolerance, higher_is_better: m.higher_is_better ?? m.higherIsBetter, test_method: m.test_method ?? m.testMethod, interval_method: m.interval_method ?? m.intervalMethod, correction_method: m.correction_method ?? m.correctionMethod, decision: m.decision, details: m.details ?? '' };
 }
 function mapComparison(c: any): ComparisonReport {
   return { id: c.id, gate_policy_id: c.gate_policy_id ?? c.gatePolicyId, baseline_run_id: c.baseline_run_id ?? c.baselineRunId, candidate_run_id: c.candidate_run_id ?? c.candidateRunId, dataset_version_id: c.dataset_version_id ?? c.datasetVersionId, verdict: c.verdict, metrics: (c.metrics ?? []).map(mapMetric), summary: c.summary ?? '', samples_needed: c.samples_needed ?? c.samplesNeeded ?? 0, created_at: c.created_at ?? c.createdAt ?? '' };

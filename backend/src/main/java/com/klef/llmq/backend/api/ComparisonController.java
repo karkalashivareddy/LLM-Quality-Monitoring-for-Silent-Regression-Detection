@@ -57,6 +57,9 @@ public class ComparisonController {
                                            double candidateValue, double diff, double pValue,
                                            double ciLower, double ciUpper, double adjustedPValue,
                                            boolean significant, boolean practicallySignificant,
+                                           Integer sampleCount, Double tolerance, Boolean higherIsBetter,
+                                           String testMethod, String intervalMethod, String correctionMethod,
+                                           String decision,
                                            String details) {}
 
     @PostMapping
@@ -98,7 +101,9 @@ public class ComparisonController {
     private MetricComparisonResponse toMetricResponse(ComparisonReport.MetricComparison m) {
         return new MetricComparisonResponse(m.getName(), m.isBinary(), m.getBaselineValue(),
                 m.getCandidateValue(), m.getDiff(), m.getPValue(), m.getCiLower(), m.getCiUpper(),
-                m.getAdjustedPValue(), m.isSignificant(), m.isPracticallySignificant(), m.getDetails());
+                m.getAdjustedPValue(), m.isSignificant(), m.isPracticallySignificant(), m.getSampleCount(),
+                m.getTolerance(), m.getHigherIsBetter(), m.getTestMethod(), m.getIntervalMethod(),
+                m.getCorrectionMethod(), m.getDecision(), m.getDetails());
     }
 
     private void requireRole(String projectId, HttpServletRequest http, java.util.Set<Role> allowed) {

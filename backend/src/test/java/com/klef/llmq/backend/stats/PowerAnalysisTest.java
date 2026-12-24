@@ -8,8 +8,30 @@ class PowerAnalysisTest {
 
     @Test
     void mcNemarPowerKnownValues() {
-        double power = PowerAnalysis.mcNemarPower(100, 0.3, 2.0, 0.05);
-        assertTrue(power > 0.5 && power < 1.0);
+        assertEquals(0.3730770843018178, PowerAnalysis.mcNemarPower(100, 0.3, 2.0, 0.05), 1e-12);
+    }
+
+    @Test
+    void exactMcNemarPowerMatchesIndependentFiniteSampleEnumeration() {
+        assertEquals(0.04795589814847221, PowerAnalysis.mcNemarPower(20, 0.2, 4.0, 0.05), 1e-12);
+    }
+
+    @Test
+    void nullMcNemarPowerIsAtMostTheNominalTypeOneRate() {
+        double power = PowerAnalysis.mcNemarPower(200, 0.2, 1.0, 0.05);
+        assertTrue(power <= 0.05 + 1e-12, "power under the null cannot exceed nominal alpha here");
+        assertTrue(power > 0.0);
+    }
+
+    @Test
+    void largeSampleMcNemarApproximationHasNominalNullSize() {
+        assertEquals(0.05, PowerAnalysis.mcNemarPower(2_001, 0.2, 1.0, 0.05), 1e-6);
+    }
+
+    @Test
+    void mcNemarPowerIsSymmetricForReciprocalOddsRatios() {
+        assertEquals(PowerAnalysis.mcNemarPower(120, 0.3, 2.0, 0.05),
+                PowerAnalysis.mcNemarPower(120, 0.3, 0.5, 0.05), 1e-12);
     }
 
     @Test
@@ -50,6 +72,22 @@ class PowerAnalysisTest {
     }
 
     @Test
+    void requiredSampleSizeSupportsEitherDirectionAndMeetsTargetPower() {
+        int increase = PowerAnalysis.mcNemarRequiredN(0.25, 2.0, 0.05, 0.8);
+        int decrease = PowerAnalysis.mcNemarRequiredN(0.25, 0.5, 0.05, 0.8);
+        assertEquals(increase, decrease);
+        assertTrue(PowerAnalysis.mcNemarPower(increase, 0.25, 2.0, 0.05) >= 0.8);
+        assertTrue(PowerAnalysis.mcNemarPower(increase - 1, 0.25, 2.0, 0.05) < 0.8);
+        assertEquals(Integer.MAX_VALUE, PowerAnalysis.mcNemarRequiredN(0.25, 1.0, 0.05, 0.8));
+    }
+
+    @Test
+    void inverseNormalTailHasCorrectSignAndPlanningIsFinite() {
+        assertTrue(PowerAnalysis.pairedTTestPower(100, 0.5, 0.05) > 0.99);
+        assertTrue(PowerAnalysis.pairedTTestRequiredN(0.5, 0.05, 0.8) > 0);
+    }
+
+    @Test
     void pairedTTestPower() {
         double power = PowerAnalysis.pairedTTestPower(30, 0.5, 0.05);
         assertTrue(power > 0.5 && power < 1.0);
@@ -72,10 +110,17 @@ class PowerAnalysisTest {
     void invalidInputs() {
         assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarPower(0, 0.3, 2.0, 0.05));
         assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarPower(100, 0, 2.0, 0.05));
-        assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarPower(100, 1.0, 2.0, 0.05));
         assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarPower(100, 0.3, 0, 0.05));
+        assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarPower(100, Double.NaN, 2.0, 0.05));
+        assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarPower(100, 0.3, Double.POSITIVE_INFINITY, 0.05));
         assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarRequiredN(0.3, 2.0, 0, 0.8));
         assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarRequiredN(0.3, 2.0, 0.05, 0));
         assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.mcNemarRequiredN(0.3, 2.0, 0.05, 1.0));
+    }
+
+    @Test
+    void fullyDiscordantPairsAreSupported() {
+        double power = PowerAnalysis.mcNemarPower(20, 1.0, 2.0, 0.05);
+        assertTrue(Double.isFinite(power) && power >= 0.0 && power <= 1.0);
     }
 }

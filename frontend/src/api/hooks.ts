@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
+import { mapTrendPoint } from "@/lib/trend-data";
 
 // Types
 export interface Project {
@@ -151,7 +152,7 @@ export interface Alert {
 export interface TrendPoint {
   id: string;
   metric_name: string;
-  value: number;
+  value: number | null;
   run_id: string;
   recorded_at: string;
 }
@@ -231,7 +232,7 @@ function mapAlert(a: any): Alert {
   return { id: a.id, gate_policy_id: a.gate_policy_id ?? a.gatePolicyId ?? '', comparison_report_id: a.comparison_report_id ?? a.comparisonReportId ?? '', type: a.type, severity: a.severity, message: a.message ?? '', acknowledged: !!a.acknowledged, acknowledged_at: a.acknowledged_at ?? a.acknowledgedAt ?? null, acknowledged_by: a.acknowledged_by ?? a.acknowledgedBy ?? null, created_at: a.created_at ?? a.createdAt ?? '' };
 }
 function mapTrend(t: any): TrendPoint {
-  return { id: t.id, metric_name: t.metric_name ?? t.metricName, value: t.value ?? 0, run_id: t.run_id ?? t.runId ?? '', recorded_at: t.recorded_at ?? t.recordedAt ?? '' };
+  return mapTrendPoint(t);
 }
 
 export const authApi = {

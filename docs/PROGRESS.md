@@ -1,4 +1,4 @@
-# Progress Log — P33
+﻿# Progress Log — P33
 
 > Truthful phase status only. Update after each phase gate with real command results and commit hashes.
 
@@ -16,7 +16,7 @@
 | 7 — Frontend foundation & design system | Partial | 2026-12-09 | - | - | Login, project list, run detail pages; missing: dataset/prompt/model management, comparisons, gates, alerts, trends, landing |
 | 8 — Core product screens | In Progress | 2026-12-10 | - | - | Project detail page with full navigation (datasets/prompts/models/comparisons/gates/alerts/trends); run create/execute/cancel workflow |
 | 9 — Insight screens | Not Started | - | - | - | |
-| 10 — Landing/demo/polish | Not Started | - | - | - | |
+| 10 — Landing/demo/polish | Partial | 2026-12-24 | - | Public landing remediation gate PASS | R2/R4/R5/R6/R9 addressed; full authenticated route and release verification remain open |
 | 11 — Security hardening & verification | Partial | 2026-12-03 | - | - | Auth, SSRF, rate limiting, CSP/HSTS; missing: key rotation, audit retention, distributed rate limiting |
 | 12 — Benchmark/docs/release | Complete | 2026-12-09 | 2026-12-09 | GREEN | All docs created (IMPLEMENTATION_PLAN, ARCHITECTURE, API_CONTRACT, SECURITY_REVIEW, TEST_STRATEGY, RELEASE_CHECKLIST, KNOWN_LIMITATIONS, PROGRESS) |
 
@@ -211,3 +211,79 @@ Test cases verified against running app on port 8081 (`MONGODB_URI=mongodb://loc
 - Docker Scout frontend scan: **0 critical / 2 high** (`busybox`, `musl`); policy failed (4/7) due findings, copyleft packages and missing attestations. Backend Scout scan **BLOCKED** while indexing; no clean scan claimed.
 - CUA browser host unavailable; browser screenshots, mobile/reduced-motion/keyboard/WCAG checks remain **NOT TESTED**. Legacy-key migration/rotation, DNS rebinding/proxy SSRF and production deployment remain **NOT TESTED**.
 - Final release status: **BLOCKED**, despite all automated test and coverage gates passing. See `docs/qa/RELEASE_READINESS.md`.
+
+## 2026-12-24 - Independent frontend review (current phase)
+
+- Reviewed commit `24007e4785d10564c1a976d4a98ebc37c7f4c404`; preserved the existing untracked backend artifacts. No frontend/backend implementation changes were made.
+- Opened the running Vite frontend in Chromium. Captured current landing screenshots at 1440 x 900 and 390 x 844, plus login at 1440 x 900 under `docs/qa/review-evidence/`.
+- Confirmed the rendered page background computes to pure yellow (`rgb(255, 255, 0)`), the landing demo advances through hard-coded timed steps and presents a regression/alert without API or statistical work, and a login attempt using the page's "any email/password" guidance returned HTTP 401.
+- Protected route verification was blocked by the absence of a valid browser session; the original 55-second walkthrough was not available. No internal route or end-to-end product journey is marked verified.
+- Severity-ranked findings and reproduction details: `docs/frontend-audit/INDEPENDENT_REVIEW.md`.
+- Phase gate: review report and available evidence complete; authenticated route review remains blocked. Stopped before implementation corrections as directed.
+
+## 2026-12-24 - Review-failure remediation discovery
+
+- Re-verified branch `main`, HEAD `24007e4785d10564c1a976d4a98ebc37c7f4c404` and the worktree. Existing untracked backend artifacts were preserved; no frontend/backend source was edited.
+- Re-read the independent review and all three evidence screenshots. Confirmed the public rendering findings and reviewed route, API, auth and test fixture source.
+- Login API request shape matches the backend. Backend uses Argon2, stateless auth with CSRF disabled, bearer access token and HttpOnly SameSite=Strict refresh cookie. No dev-user bootstrap was found; integration tests create disposable fixture users only in their isolated test context. The running-app 401 remains consistent with missing credentials/user, not proven as an auth contract defect.
+- Created `docs/frontend-audit/REMEDIATION_REGISTER.md`, with severity, evidence, root cause, files, correction, test method and status for R1–R15.
+- Existing QA documentation records a previous production build and 8 frontend tests; these do not verify the routes and workflows required by the new review.
+- Phase gate: discovery/register complete. Authenticated route review is still pending a supported test stack or authorized development account. No implementation changes in this phase.
+
+## 2026-12-24 - Phase 7 frontend foundation and design system
+
+- Phase scope: global visual tokens, typography fallback, dark-first theme default and shared application shell styling. Landing interactions, authentication UX, artwork and product-page workflows remain outside this phase.
+- Added the visual direction, design system and motion foundation notes under `docs/design/` before applying code changes. No dependency was added.
+- Corrected invalid HSL token inputs; Chromium now computes the public page canvas as `rgb(10, 14, 20)` and text as `rgb(241, 245, 249)`. Removed remote Google Fonts requests and aligned the shell to shared dark tokens. System remains keyboard-focus visible and reduced-motion rules apply.
+- Captured public landing at 1440x900, 1024x768, 768x1024 and 390x844; login at 1440x900 and 390x844 under `docs/qa/review-evidence/phase-foundation-*`. No horizontal overflow was observed at tested sizes. Authenticated shell screenshots remain blocked by missing session.
+- `npm.cmd run build`: PASS. `npm.cmd run test:run`: PASS (8 tests). `npm.cmd run lint`: PASS with 5 warnings. Chromium reduced-motion check reported `1e-05s` animation and transition durations. Startup cookie refresh returns 401 without a session, as expected; this remains an authenticated-route blocker.
+- Updated R1, R13 and the foundation portion of R14 in `docs/frontend-audit/REMEDIATION_REGISTER.md`. Full contrast/accessibility review and authenticated route verification remain unresolved.
+- Phase gate: frontend foundation and design system passed their build/test/browser checks. Stopped here; do not infer that landing, auth, artwork, workflows, or release gates are complete.
+
+## 2026-12-24 - Public landing-page remediation phase
+
+- Followed the authorized scope for R2, R4, R5, R6 and R9. Preserved the Phase 7 tokens/theme, made no backend changes and added no dependency.
+- Replaced the timed fake demo with an explicitly labelled deterministic 24-pair sample. It computes paired mean differences, a seeded 10,000-resample bootstrap CI and seeded 20,000 sign-flip p-value using the backend's Java-compatible random sequence and percentile conventions. The example verdict is qualified to the sample; the page says no provider request or production alert is made.
+- Added original accessible SVG artwork with baseline/candidate distributions, paired observations, equality line, confidence interval and tolerance boundaries. Narrow viewports use a keyboard-focusable chart scroll region; Playwright found no page-level horizontal overflow at 1440x900, 1024x768, 768x1024, 390x844 or 360x800.
+- Removed unsupported benchmark and webhook claims. Replaced footer placeholders with existing section, login, repository and API-contract links.
+- `npm.cmd run test:run`: **PASS, 4 files / 11 tests**, including known-answer and exact repeatability tests. `npm.cmd run build`: **PASS**. `npx.cmd playwright test --workers=1 --timeout=60000`: **PASS, 5 Chromium tests**, including deterministic replay, SVG semantics, dead-link/copy checks, responsive screenshots, reduced-motion behavior and uncaught-page-error check.
+- `npm.cmd run lint`: **exit 0 with five warnings**. Four are existing Fast Refresh export-boundary warnings; one is an existing model-dialog state-update-in-effect warning. They remain unsuppressed and are classified in [the landing phase report](qa/LANDING_PHASE_REPORT.md).
+- No commit was created: the workspace policy exposes `.git` read-only. The existing four untracked backend artifacts were preserved, and no backend source path appears in the changed files.
+- Captured and inspected desktop, tablet, mobile and standalone artwork screenshots under `docs/qa/review-evidence/`. Detailed phase evidence and remaining limitations are recorded in [the landing phase report](qa/LANDING_PHASE_REPORT.md) and [the remediation register](frontend-audit/REMEDIATION_REGISTER.md).
+- Phase gate: **PASS for the authorized public landing-page scope only**. Authenticated route verification remains blocked pending a supported development test environment or authorized account. Stopped at this gate; no following phase started.
+
+## 2026-12-24 - Authentication remediation phase (R3/R8)
+
+- Removed the inaccurate “any email/password” login guidance. The login control now belongs to one labelled native form; click and Enter use the same `onSubmit` path. A ref guard blocks duplicate requests before React commits the disabled/loading state.
+- Authentication errors are safe and status-aware: credential failures are generic, throttling and service/network failures have separate guidance, and raw API details are never rendered. Existing auth context and API client were left unchanged, preserving in-memory bearer-token storage and cookie-based refresh/logout requests.
+- `npm.cmd run test:run`: **PASS, 5 files / 17 tests**. `npm.cmd run build`: **PASS**. `npm.cmd run lint`: **exit 0 with five previously documented warnings**. `npx.cmd playwright test --workers=1 --timeout=60000`: **PASS, 6 Chromium tests**, including click/Enter behavior, one request during pending submit, 401 message redaction and desktop/mobile screenshots. The Playwright auth route returned only a mocked failure; it did not simulate successful authentication.
+- Attempted supported `AuthFlowIntegrationTest` with JDK 21. The fixture could not start because Docker has no daemon at `npipe:////./pipe/docker_engine`. The Maven wrapper also stopped before test execution when it could not create the configured local repository at `C:\.m2\repository`. No authorized development account is available.
+- Actual login, refresh-cookie rotation, browser session recovery and logout therefore remain **blocked / not runtime verified**. No auth bypass, isolated credential used against a running app, backend change or security weakening was made. Evidence is in [AUTH_PHASE_REPORT.md](qa/AUTH_PHASE_REPORT.md), with screenshots under `docs/qa/review-evidence/`.
+- Phase gate: **frontend corrections PASS; authentication integration BLOCKED**. Stopped here as instructed; no dashboard or unrelated remediation work started.
+
+## 2026-12-24 - Next authorized phase prerequisite check
+
+- Identified R7 authenticated-route review as the next remediation phase. Its prerequisites are an authorized development account or a supported isolated frontend/backend/Mongo environment with its test fixture.
+- Prerequisite check: **BLOCKED**. Docker has no daemon at `npipe:////./pipe/docker_engine`; the targeted Maven auth test also stopped before test execution because `C:\.m2\repository` could not be created. No authorized account is available.
+- Explicit status retained: frontend authentication behavior is verified by component/browser tests; actual login, refresh-token behavior, session recovery and logout are each **unverified**.
+- No code was changed in this prerequisite-check phase. No dashboard work or authenticated route review was started, and no auth bypass was attempted. Stop until the required environment or authorized account is available.
+
+## 2026-12-24 - R7 environment recovery and authenticated application review
+
+- Preserved the starting `main` / `24007e4785d10564c1a976d4a98ebc37c7f4c404` baseline, completed landing/auth work and all four pre-existing untracked backend artifacts. No backend production source or dependency versions changed. Workspace `.git` remains sandbox-read-only; no commit was attempted.
+- Started installed Docker Desktop through the supported elevated path. Testcontainers discovered the Linux engine pipe and started disposable MongoDB 7. Set Maven to the documented JDK 21 and a user-scoped repository; initial JDK 25-via-`JAVA_HOME` JaCoCo incompatibility was corrected.
+- `AuthFlowIntegrationTest`: **PASS, 10 tests**. `AuthBrowserReviewTest`: **PASS, 1 test**. Actual browser login, HttpOnly/SameSite Strict refresh cookie, reload rotation, logout, cookie clearing and protected redirect passed. A random user existed only in the disposable Testcontainers database; no credentials were logged or traced.
+- `AuthAndBolaIntegrationTest`, `BolaMatrixIntegrationTest`, `ProjectAuthorizationIntegrationTest`, and `EvaluationWorkflowIntegrationTest`: **PASS, 9 tests total** (8 authorization/BOLA, 1 backend workflow). These do not replace browser UI authorization/workflow verification.
+- Created one isolated project through the actual UI. Loaded all 18 authenticated route patterns from the router at 1440×900 and 390×844 and captured 36 screenshots under `docs/qa/review-evidence/`. Route rendering and mobile screenshots do not prove every page workflow; nested detail IDs were intentionally nonexistent.
+- Found critical empty-trend `Infinity/-Infinity`, a comparison metric direction-label defect, a trend route/API identity mismatch, blank missing-comparison behavior, comparison creation/pagination gaps and a static project selector affordance. Two backend type-mismatch errors were observed without enough request correlation to attribute them.
+- No broad redesign or product fixes were started. Full frontend evaluation workflow, browser BOLA/role scenarios, populated statistical chart verification, tablet/zoom, Firefox/WebKit, Lighthouse, axe/manual WCAG and motion recording remain unverified.
+- Phase gate: **R7 review complete; product gate FAIL/PARTIAL.** See `docs/qa/R7_PHASE_GATE_REPORT.md`, `R7_ISSUE_REGISTER.md`, route matrix and audit reports. Stopped without starting implementation.
+
+## 2026-12-24 — R7 Phase 1: Trends empty-state reliability
+
+- Implemented only R7-001. Trend normalization no longer turns missing values into zero; empty or invalid-only datasets cannot create Infinity/-Infinity chart bounds. Loading, retryable error, empty, invalid-only and partial-data states are distinct, with safe labels and tooltips.
+- `npm.cmd run test:run`: **PASS, 7 files / 36 tests**. `npm.cmd run build`: **PASS**. `AuthBrowserReviewTest`: **PASS, 1 test** against the real test server and disposable database; authenticated empty Trends state asserted with no Infinity text.
+- `npm.cmd run lint`: **exit 0, five existing warnings**, unsuppressed and already classified in `docs/qa/LANDING_PHASE_REPORT.md` (four Fast Refresh export-boundary warnings; one model-dialog state-update-in-effect warning).
+- Captured `docs/qa/review-evidence/r7-phase1-trends-empty-desktop.png` (1440×900) and `r7-phase1-trends-empty-mobile.png` (390×844). Opened and inspected desktop evidence.
+- No backend source changed. Existing untracked backend artifacts were preserved. R7-004 and R7-002 through R7-013 remain open/unverified; full R7 product acceptance remains **FAIL / PARTIAL**.
+- Phase gate: **PASS for the authorized Trends empty-state phase only. Stopped at the gate.** See `docs/qa/R7_TRENDS_EMPTY_STATE_PHASE_REPORT.md`.

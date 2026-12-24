@@ -1,0 +1,26 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const command = process.platform === "win32"
+  ? "npm.cmd run dev -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock"
+  : "npm run dev -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock";
+
+export default defineConfig({
+  testDir: "./tests",
+  testMatch: "**/*.e2e.ts",
+  testIgnore: "**/r7-auth.e2e.ts",
+  fullyParallel: true,
+  reporter: "list",
+  use: {
+    baseURL: "http://127.0.0.1:4173",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+  ],
+  webServer: {
+    command,
+    url: "http://127.0.0.1:4173",
+    reuseExistingServer: true,
+    timeout: 30_000,
+  },
+});

@@ -23,6 +23,6 @@ Build the Radar Atlas direction while preserving the existing product workflows.
 
 ## Workflow
 
-Work in the ordered phases in the implementation plan. Record changes, commands, results and blockers in docs/radar-atlas/PROGRESS.md. Run targeted tests while iterating and the relevant full gates at phase boundaries. Continue fixing failures caused by the work. If a required dependency or authorization is unavailable, record the exact blocker and continue independent work. Never claim a blocked gate passed.
+Work continuously through every remaining phase in the implementation plan without stopping for user approval between phases. At each phase boundary, run the relevant gates, fix failures caused by the work, record truthful commands/results/blockers in docs/radar-atlas/PROGRESS.md, make a conventional local commit, and immediately continue. Stop only after all mandatory phases and quality gates pass, or when a genuine external blocker prevents further progress; continue independent work while blocked. Never claim a blocked gate passed.
 
 Keep visual baselines stable until a human reviews the rendered screens. Do not weaken assertions, skip tests or update snapshots just to turn a gate green. Finish with a review of the diff and a report of remaining limitations.

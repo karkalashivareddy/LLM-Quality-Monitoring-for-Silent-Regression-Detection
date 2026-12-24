@@ -588,7 +588,7 @@ export function AlertPage() {
   if (!alert) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold">Alert Not Found</h1>
             <p className="text-muted-foreground">The requested alert does not exist.</p>
@@ -604,7 +604,7 @@ export function AlertPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Alert Details</h1>
           <p className="text-muted-foreground">ID: {alert.id}</p>
@@ -617,10 +617,10 @@ export function AlertPage() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-start gap-4">
-            <div className="flex-1">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
               <CardTitle>Alert {alert.id.slice(0, 8)}...</CardTitle>
-              <div className="flex items-center gap-2 mt-2">
+              <div className="flex flex-wrap items-center gap-2 mt-2">
                 <Badge variant={getSeverityBadgeVariant(alert.severity)} className="gap-1">
                   <AlertTriangle className="h-3 w-3" />
                   {alert.severity}

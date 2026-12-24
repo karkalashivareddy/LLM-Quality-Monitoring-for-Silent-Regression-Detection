@@ -15,7 +15,7 @@ test("real login, HttpOnly refresh recovery, and logout", async ({ page, context
 
   await page.goto("/login");
   await page.getByLabel("Email").fill(email!);
-  await page.getByLabel("Password").fill(password!);
+  await page.getByLabel("Password", { exact: true }).fill(password!);
   const loginResponsePromise = page.waitForResponse((response) => response.url().endsWith("/auth/login"));
   await page.getByRole("button", { name: /sign in/i }).click();
   const loginResponse = await loginResponsePromise;

@@ -45,6 +45,7 @@ import { Label } from "@/components/ui/label";
 import { Loader2, ChevronLeft, Plus, Save, Eye, Code, GitCompare } from "lucide-react";
 import { useState, useMemo } from "react";
 import { formatDate } from "@/lib/utils";
+import { toast } from "@/hooks/use-toast";
 
 const SAMPLE_DATA = {
   input: "What is the capital of France?",
@@ -54,6 +55,15 @@ const SAMPLE_DATA = {
 
 function renderTemplate(template: string, data: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => data[key] || `{{${key}}}`);
+}
+
+function validateTemplate(template: string): string | undefined {
+  const allowed = new Set(["input", "expected_output", "rubric"]);
+  const variables = [...template.matchAll(/\{\{([^{}]+)\}\}/g)].map((match) => match[1].trim());
+  const unknown = [...new Set(variables.filter((variable) => !allowed.has(variable)))];
+  if (unknown.length > 0) return `Unknown placeholder${unknown.length === 1 ? "" : "s"}: ${unknown.join(", ")}. Use {{input}}, {{expected_output}}, or {{rubric}}.`;
+  if (!variables.includes("input")) return "Template must include the {{input}} placeholder.";
+  return undefined;
 }
 
 function diffStrings(base: string, target: string): { base: string[]; target: string[] } {
@@ -102,6 +112,7 @@ function PromptList({
     const errors: Partial<typeof formData> = {};
     if (!formData.name.trim()) errors.name = "Name is required";
     if (!formData.template.trim()) errors.template = "Template is required";
+    else errors.template = validateTemplate(formData.template);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
@@ -112,8 +123,8 @@ function PromptList({
       setFormData({ name: "", template: "", description: "" });
       setFormErrors({});
       refetch();
-    } catch (error) {
-      console.error("Failed to create prompt:", error);
+    } catch {
+      toast({ title: "Prompt could not be created", description: "Check your access and try again.", variant: "destructive" });
     }
   };
 
@@ -266,6 +277,7 @@ function PromptEditor({
   const [description, setDescription] = useState(prompt.description);
   const [previewData, setPreviewData] = useState(SAMPLE_DATA);
   const [activePreviewTab, setActivePreviewTab] = useState<"template" | "rendered">("rendered");
+  const [templateError, setTemplateError] = useState<string>();
 
   const renderedPreview = useMemo(
     () => renderTemplate(template, previewData),
@@ -273,6 +285,9 @@ function PromptEditor({
   );
 
   const handleSave = async () => {
+    const error = validateTemplate(template);
+    setTemplateError(error);
+    if (error) return;
     await onSaveVersion(template, description);
   };
 
@@ -280,9 +295,9 @@ function PromptEditor({
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle>Editor</CardTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -304,11 +319,16 @@ function PromptEditor({
           <CardContent className="space-y-4">
             <Textarea
               value={template}
-              onChange={(e) => setTemplate(e.target.value)}
+              onChange={(e) => {
+                setTemplate(e.target.value);
+                setTemplateError(validateTemplate(e.target.value));
+              }}
               placeholder="Enter your prompt template..."
               rows={20}
               className="font-mono text-sm"
+              aria-invalid={!!templateError}
             />
+            {templateError && <p role="alert" className="text-sm text-destructive">{templateError}</p>}
             <div className="space-y-2">
               <Label>Description</Label>
               <Input
@@ -626,8 +646,9 @@ function PromptDetail({
         description,
       });
       refetch();
-    } catch (error) {
-      console.error("Failed to save version:", error);
+      toast({ title: "New prompt version saved" });
+    } catch {
+      toast({ title: "Prompt version could not be saved", description: "Check your access and try again.", variant: "destructive" });
     }
   };
 

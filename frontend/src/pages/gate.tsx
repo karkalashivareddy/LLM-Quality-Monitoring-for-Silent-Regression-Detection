@@ -632,7 +632,7 @@ export function GatePage() {
       </div>
 
       <Tabs defaultValue="config" className="space-y-4">
-        <TabsList>
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="config">Configuration</TabsTrigger>
           <TabsTrigger value="metrics">Metrics ({gateData.metrics.length})</TabsTrigger>
           <TabsTrigger value="versions">Version History</TabsTrigger>

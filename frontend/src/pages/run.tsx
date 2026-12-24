@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, ChevronLeft, ChevronRight, Play, Square, Check, ArrowLeft, Database, Search, Eye, ArrowRight } from "lucide-react";
+import { Loader2, ChevronLeft, ChevronRight, Play, Square, Check, ArrowLeft, Database, Search, Eye, ArrowRight, CircleCheck, Clock3, TriangleAlert, CircleSlash } from "lucide-react";
 import { formatDate, formatNumber } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -26,9 +26,14 @@ const statusStyles: Record<string, string> = {
 };
 
 function getStatusBadge(status: string) {
+  const StatusIcon = status === "COMPLETED" ? CircleCheck
+    : status === "FAILED" ? TriangleAlert
+      : status === "CANCELLED" ? CircleSlash
+        : status === "RUNNING" ? Loader2
+          : Clock3;
   return (
     <Badge variant="outline" className={cn("gap-1", statusStyles[status] || statusStyles.PENDING)}>
-      <span className={cn("h-1.5 w-1.5 rounded-full", status === "RUNNING" && "animate-pulse")} />
+      <StatusIcon className={cn("size-3.5", status === "RUNNING" && "motion-safe:animate-spin")} aria-hidden="true" />
       {status}
     </Badge>
   );
@@ -567,20 +572,17 @@ export function RunPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-display font-bold">Run {(runId ?? '').slice(0, 8)}...</h1>
-          <p className="text-muted-foreground">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="break-words text-3xl font-display font-bold">Run {(runId ?? '').slice(0, 8)}...</h1>
+          <p className="break-words text-muted-foreground [overflow-wrap:anywhere]">
             Dataset: {run.dataset_version_id.slice(0, 12)}... •
             Prompt: {run.prompt_version_id.slice(0, 12)}... •
             Model: {run.model_config_id.slice(0, 12)}...
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <Badge variant="outline" className={cn("gap-1", statusStyles[run.status] || statusStyles.PENDING)}>
-            <span className={cn("h-1.5 w-1.5 rounded-full", run.status === "RUNNING" && "animate-pulse")} />
-            {run.status}
-          </Badge>
+        <div className="flex flex-wrap items-center gap-4">
+          {getStatusBadge(run.status)}
           <Button variant="outline" onClick={() => navigate(-1)}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back

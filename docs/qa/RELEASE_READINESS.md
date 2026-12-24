@@ -35,3 +35,21 @@ The backend coverage gate now passes and the mock-backed workflow and isolated C
 7. Run production secret-store, deployment and operational monitoring validation.
 
 No commit or push was made. Final status is **BLOCKED**, not release-ready.
+
+## 2026-12-25 verification update
+
+Worktree verification after the earlier review has advanced the implementation and browser evidence. The release decision remains **BLOCKED** because production security operations and complete manual accessibility evidence are still absent.
+
+| Gate | Current status | Current evidence |
+|---|---|---|
+| Backend full gate | PASS | Temurin 21.0.13.1; `backend\\mvnw.cmd -B verify`; Docker Desktop 29.10.1 and MongoDB 7 Testcontainers; 255 tests, 0 failures/errors/skips; JaCoCo checks met. |
+| Frontend unit/build | PASS | `npm run test:run`: 8 files / 37 tests; `npm run build`: PASS. |
+| Frontend lint | PASS WITH WARNINGS | `npm run lint`: exit 0, five warnings (four Fast Refresh export boundaries and one state update in effect). |
+| Dependency audit | PASS | `npm audit --audit-level=moderate`: 0 vulnerabilities. |
+| Browser and responsive | PASS FOR TESTED FLOWS | `npm run test:e2e -- --workers=1 --timeout=120000`: 21 tests across Chromium, Firefox and WebKit; all passed. Authenticated route workflow checks widths 320, 375, 768, 1024 and 1440px. Actual screenshots are under `docs/qa/review-evidence/`. |
+| Screenshot inspection | PASS FOR CAPTURED SCREENS | Native-size landing, login, dashboard, comparison, gate, route and Settings About evidence reviewed. Settings mobile tabs were corrected after an overlap was found. |
+| Full manual WCAG AA and 200% zoom | NOT TESTED | Browser automation checks labels, some keyboard actions, reduced motion and mobile overflow; it does not replace complete contrast/keyboard/zoom review. |
+| Container image policy | NOT RECHECKED | Prior Docker Scout report records two high frontend findings; no updated scan after the UI/artwork changes. Backend image scan previously stalled. |
+| Production security operations | NOT TESTED | Provider-key migration/rotation, production DNS rebinding and connection-time egress enforcement, distributed rate limits, secret-store and deployment validation require production-like infrastructure. |
+
+No production credentials were accessed and nothing was pushed or deployed. Continue from the latest local worktree commit and resolve remaining release evidence before changing the blocked decision.

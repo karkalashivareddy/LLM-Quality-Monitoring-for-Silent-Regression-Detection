@@ -1,6 +1,7 @@
 ﻿# Progress Log — P33
 
 > Truthful phase status only. Update after each phase gate with real command results and commit hashes.
+> Continue implementation through all remaining phases without routine approval pauses. At every milestone, run relevant gates, fix demonstrated failures, record exact evidence and blockers, commit verified local work, and immediately continue. Stop only after mandatory requirements pass or genuine external blockers remain; keep doing independent work while blocked. Never push or deploy without authorization.
 
 ## Phase Status
 
@@ -13,12 +14,12 @@
 | 4 — Providers & executor | Complete | 2026-12-09 | 2026-12-09 | GREEN | MockProvider + OpenAICompatibleProvider; credential encryption (AES-GCM); SSRF guard; prompt template rendering; SSE multiplexing |
 | 5 — Metrics & judge pipeline | Complete | 2026-12-09 | 2026-12-09 | GREEN | 8 metrics (ExactMatch, Latency, TokenF1, Contains, Regex, JsonSchema, LengthBounds, TokenCost); LLM-as-Judge pipeline with structured output & calibration |
 | 6 — Comparison/reports/gates/alerts/trends | Complete | 2026-12-09 | 2026-12-09 | GREEN | ComparisonReport, GatePolicy, Alert, TrendPoint with full CRUD controllers/services/repositories |
-| 7 — Frontend foundation & design system | Partial | 2026-12-09 | - | - | Login, project list, run detail pages; missing: dataset/prompt/model management, comparisons, gates, alerts, trends, landing |
-| 8 — Core product screens | In Progress | 2026-12-10 | - | - | Project detail page with full navigation (datasets/prompts/models/comparisons/gates/alerts/trends); run create/execute/cancel workflow |
-| 9 — Insight screens | Not Started | - | - | - | |
-| 10 — Landing/demo/polish | Partial | 2026-12-24 | - | Public landing remediation gate PASS | R2/R4/R5/R6/R9 addressed; full authenticated route and release verification remain open |
+| 7 — Frontend foundation & design system | Complete | 2026-12-09 | 2026-12-24 | Implementation PASS; overall accessibility audit pending | Dark-first token foundation plus landing, login and authenticated shell; see latest route and screenshot evidence below |
+| 8 — Core product screens | Complete | 2026-12-10 | 2026-12-24 | Implementation PASS; final release gates pending | Project, datasets, prompts, models, runs and settings workflows |
+| 9 — Insight screens | Complete | 2026-12-24 | 2026-12-24 | Implementation PASS; final release gates pending | Dashboard, comparisons, quality gates, alerts and trends |
+| 10 — Landing/demo/polish | Complete | 2026-12-24 | 2026-12-24 | Playwright visual/responsive checks PASS; manual WCAG/zoom pending | Radar Atlas artwork, typography, motion and responsive layouts; remaining checks recorded below |
 | 11 — Security hardening & verification | Partial | 2026-12-03 | - | - | Auth, SSRF, rate limiting, CSP/HSTS; missing: key rotation, audit retention, distributed rate limiting |
-| 12 — Benchmark/docs/release | Complete | 2026-12-09 | 2026-12-09 | GREEN | All docs created (IMPLEMENTATION_PLAN, ARCHITECTURE, API_CONTRACT, SECURITY_REVIEW, TEST_STRATEGY, RELEASE_CHECKLIST, KNOWN_LIMITATIONS, PROGRESS) |
+| 12 — Benchmark/docs/release | In Progress | 2026-12-09 | - | BLOCKED on remaining release evidence | Implementation is complete; final production security operations and manual accessibility evidence remain open |
 
 ## Phase 1 Gate Evidence (2026-12-03)
 
@@ -307,3 +308,13 @@ Test cases verified against running app on port 8081 (`MONGODB_URI=mongodb://loc
 - Backend gate: `backend/mvnw.cmd -B verify`, Temurin 21.0.13.1 and Docker Desktop Engine 29.10.1 with disposable MongoDB 7 Testcontainers: **BUILD SUCCESS, 255 tests, 0 failures/errors/skips; all JaCoCo coverage checks met**. The first run exposed a selector collision between the password field and “Show password”; the exact-label selector was corrected and the full gate passed on rerun.
 - Remaining QA work: actual browser zoom at 200%, a manual WCAG contrast/keyboard review beyond the existing automated checks, Firefox/WebKit, and a final security/dependency/diff audit. Live LLM calls remain intentionally opt-in. No provider credentials were used. The UI workflow tests use synthetic API fixtures; real backend auth and evaluation persistence flows are covered separately by Testcontainers integration tests.
 - Next work: complete the remaining accessibility/security audit, fix any demonstrated defects, rerun all gates, and update the final release status without weakening thresholds.
+
+## 2026-12-25 — Settings attribution, mobile tabs and expanded browser verification
+
+- Added the About section required by `docs/radar-atlas/SCREEN-GUIDE.md`, with owner and source repository attribution. Captured and inspected `docs/qa/review-evidence/settings-about-desktop-1440x900.png` and `settings-about-mobile-375x812.png`.
+- Screenshot review found the four-tab Settings control overlapped on mobile because its two-row layout retained the shared fixed tab-bar height. Changed it to a content-height grid and added a Playwright assertion that the 375px tabs occupy exactly two rows. The route sweep passed after this correction.
+- `frontend`: `npm run test:run` **PASS, 8 files / 37 tests**; `npm run lint` **exit 0, five warnings** (4 Fast Refresh export-boundary warnings and 1 existing model-dialog set-state-in-effect warning); `npm run build` **PASS**; `npm audit --audit-level=moderate` **PASS, 0 vulnerabilities**.
+- `frontend`: `npm run test:e2e -- --workers=1 --timeout=120000` **PASS, 21 tests across Chromium, Firefox and WebKit**. The suite covers public landing, mobile navigation/reduced motion, login submission, authenticated workflows, desktop/mobile screenshots and overflow at 320, 375, 768, 1024 and 1440px. The first expanded run exposed a browser-specific CSS duration serialization assertion; parsing the duration and checking the semantic 10-microsecond limit made the check portable, and the full suite passed.
+- `backend`: `backend\\mvnw.cmd -B verify` with Temurin Java 21.0.13.1 and Docker Desktop 29.10.1, using disposable MongoDB 7 Testcontainers: **BUILD SUCCESS; 255 tests, 0 failures/errors/skips; all JaCoCo checks met**. An earlier concurrent verify invocation encountered a transient Mongo write conflict; the isolated sequential full rerun passed.
+- `git diff --check`: **PASS**. Dependency/license review remains documented in `docs/radar-atlas/TOOLING-AND-LICENSE-REVIEW.md`; no dependency was added for these changes.
+- Remaining release blockers: five lint warnings; no manual WCAG AA/contrast audit or real browser 200% zoom check; no full keyboard review of all dialogs/charts; Docker Scout findings in the prior release report need a fresh image scan; production provider-key migration/rotation, DNS rebinding defense at connection time, distributed rate limits and production deployment/secret-store checks remain unverified. Release status stays **BLOCKED** until these are resolved or valid evidence is recorded.

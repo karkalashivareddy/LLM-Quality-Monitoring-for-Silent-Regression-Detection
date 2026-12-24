@@ -92,7 +92,9 @@ test("reduces the user-triggered artwork transition when reduced motion is reque
   await page.goto("/");
   await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
   const duration = await page.locator(".radar-sweep-replay").evaluate((element) => getComputedStyle(element).animationDuration);
-  expect(duration).toBe("1e-05s");
+  const durationSeconds = Number.parseFloat(duration) * (duration.trim().endsWith("ms") ? 0.001 : 1);
+  expect(Number.isFinite(durationSeconds)).toBe(true);
+  expect(durationSeconds).toBeLessThanOrEqual(0.00001);
 });
 
 test("renders and replays the public landing without uncaught page errors", async ({ page }) => {

@@ -153,6 +153,22 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}/settings`);
   await expect(browser.getByText("ADMIN", { exact: true })).toBeVisible();
+  await browser.getByRole("tab", { name: "About" }).click();
+  await expect(browser.getByText("Karkala Shiva Reddy", { exact: true })).toBeVisible();
+  await browser.locator("[toast-close]").evaluateAll((buttons) => buttons.forEach((button) => (button as HTMLButtonElement).click()));
+  await browser.screenshot({ path: resolve(evidenceDirectory, "settings-about-desktop-1440x900.png"), fullPage: true });
+  await browser.setViewportSize({ width: 375, height: 812 });
+  await browser.waitForTimeout(250);
+  const aboutDimensions = await browser.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+  expect(aboutDimensions.document).toBeLessThanOrEqual(aboutDimensions.viewport);
+  const settingsTabRows = await browser.getByRole("tab").evaluateAll((tabs) => {
+    const rows = new Set(tabs.map((tab) => Math.round(tab.getBoundingClientRect().top)));
+    return rows.size;
+  });
+  expect(settingsTabRows).toBe(2);
+  await browser.screenshot({ path: resolve(evidenceDirectory, "settings-about-mobile-375x812.png"), fullPage: true });
+  await browser.setViewportSize({ width: 1440, height: 900 });
+  await browser.waitForTimeout(250);
 
   await browser.evaluate((route) => {
     window.history.pushState({}, "", route);

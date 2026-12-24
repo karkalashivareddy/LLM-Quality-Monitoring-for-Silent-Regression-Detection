@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Loader2, UserPlus, Trash2, Settings, AlertTriangle, Shield } from "lucide-react";
+import { Loader2, UserPlus, Trash2, Settings, AlertTriangle, Shield, Info } from "lucide-react";
 import { useProject, useProjectMembers, useAddMember, useRemoveMember, useUpdateMemberRole, useUpdateProject, useDeleteProject } from "@/api/hooks";
 import { useAuth } from "@/contexts/auth";
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,7 @@ export function SettingsPage() {
   const deleteProjectMutation = useDeleteProject();
   void membersLoading;
 
-  const [activeTab, setActiveTab] = useState<"general" | "members" | "danger">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "members" | "danger" | "about">("general");
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<Role>("Viewer");
@@ -137,11 +137,12 @@ export function SettingsPage() {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={(v) => { if (v==="general"||v==="members"||v==="danger") setActiveTab(v); }} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-3">
+      <Tabs value={activeTab} onValueChange={(v) => { if (v==="general"||v==="members"||v==="danger"||v==="about") setActiveTab(v); }} className="space-y-4">
+        <TabsList className="h-auto w-full grid grid-cols-2 gap-1 sm:grid-cols-4">
           <TabsTrigger value="general"><Settings className="mr-2 h-4 w-4" />General</TabsTrigger>
           <TabsTrigger value="members"><UserPlus className="mr-2 h-4 w-4" />Members</TabsTrigger>
           <TabsTrigger value="danger"><AlertTriangle className="mr-2 h-4 w-4" />Danger Zone</TabsTrigger>
+          <TabsTrigger value="about"><Info className="mr-2 h-4 w-4" />About</TabsTrigger>
         </TabsList>
 
         {/* General Tab */}
@@ -384,6 +385,32 @@ export function SettingsPage() {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="about">
+          <Card>
+            <CardHeader>
+              <CardTitle>About LLMQ</CardTitle>
+              <CardDescription>Project information and source attribution</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 text-sm">
+              <div>
+                <p className="font-medium">Project owner</p>
+                <p className="text-muted-foreground">Karkala Shiva Reddy</p>
+              </div>
+              <div>
+                <p className="font-medium">Source repository</p>
+                <a
+                  className="text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LLMQ source repository on GitHub (opens in a new tab)"
+                >
+                  GitHub · LLM Quality Monitoring for Silent Regression Detection
+                </a>
               </div>
             </CardContent>
           </Card>

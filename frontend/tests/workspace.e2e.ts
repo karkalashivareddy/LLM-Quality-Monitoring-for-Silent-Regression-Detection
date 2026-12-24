@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { expectNoAccessibilityViolations } from "./a11y";
 
 const evidenceDirectory = resolve(process.cwd(), "../docs/qa/review-evidence");
 const projectId = "project-qa-1";
@@ -14,7 +15,7 @@ const page = <T,>(content: T[]) => ({ content, number: 0, size: 20, totalElement
 test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 
 test("authenticates, renders dashboard evidence, and opens every project screen without browser errors", async ({ page: browser }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const errors: string[] = [];
   browser.on("pageerror", (error) => errors.push(error.name));
   browser.on("console", (message) => {
@@ -93,6 +94,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     }, route);
     await expect(browser.locator("main h1").first()).toBeVisible();
     await browser.waitForLoadState("networkidle");
+    await expectNoAccessibilityViolations(browser, route);
     if (route.endsWith("/runs/run-candidate")) {
       await expect(browser.getByText("Synthetic test prompt")).toBeVisible();
     }
@@ -159,6 +161,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await browser.screenshot({ path: resolve(evidenceDirectory, "settings-about-desktop-1440x900.png"), fullPage: true });
   await browser.setViewportSize({ width: 375, height: 812 });
   await browser.waitForTimeout(250);
+  await expectNoAccessibilityViolations(browser, "settings About at 375px");
   const aboutDimensions = await browser.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   expect(aboutDimensions.document).toBeLessThanOrEqual(aboutDimensions.viewport);
   const settingsTabRows = await browser.getByRole("tab").evaluateAll((tabs) => {

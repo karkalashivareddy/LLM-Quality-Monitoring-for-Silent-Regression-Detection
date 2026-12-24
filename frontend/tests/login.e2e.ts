@@ -1,6 +1,7 @@
 ﻿import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { expectNoAccessibilityViolations } from "./a11y";
 
 const evidenceDirectory = resolve(process.cwd(), "../docs/qa/review-evidence");
 
@@ -47,6 +48,7 @@ test("submits login by click or Enter through one form and presents a safe 401",
 
   const alert = page.getByRole("alert");
   await expect(alert).toHaveText("Email or password is incorrect.");
+  await expectNoAccessibilityViolations(page, "login error state", [".radar-figure"]);
   await expect(page.getByText("private account lookup diagnostic")).toHaveCount(0);
   expect(requestCount).toBe(1);
   expect(requestBodies).toEqual([{ email: "member@example.com", password: "not-a-real-password" }]);
@@ -57,6 +59,7 @@ test("submits login by click or Enter through one form and presents a safe 401",
   await expect(form).toBeVisible();
   const mobileWidth = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   expect(mobileWidth.document).toBeLessThanOrEqual(mobileWidth.viewport);
+  await expectNoAccessibilityViolations(page, "login at 375px", [".radar-figure"]);
   await page.screenshot({ path: resolve(evidenceDirectory, "login-final-mobile-375x812.png"), fullPage: true });
   await form.getByLabel("Email address").fill("member@example.com");
   await form.locator("#password").fill("not-a-real-password");

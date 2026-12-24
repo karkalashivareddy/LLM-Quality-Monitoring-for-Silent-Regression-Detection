@@ -121,7 +121,7 @@ export function RunListPage() {
                       <TableCell className="font-mono text-sm">{run.model_config_id.slice(0, 12)}...</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <Progress value={run.total_items > 0 ? (run.completed_items / run.total_items) * 100 : 0} className="flex-1 max-w-xs" />
+                          <Progress aria-label="Evaluation run completion" value={run.total_items > 0 ? (run.completed_items / run.total_items) * 100 : 0} className="flex-1 max-w-xs" />
                           <span className="text-sm text-muted-foreground font-mono">
                             {run.completed_items}/{run.total_items}
                           </span>
@@ -129,7 +129,7 @@ export function RunListPage() {
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">{formatDate(run.created_at)}</TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); navigate(`/projects/${projectId}/runs/${run.id}`); }}>
+                        <Button variant="ghost" size="icon" aria-label="View run details" onClick={(e) => { e.stopPropagation(); navigate(`/projects/${projectId}/runs/${run.id}`); }}>
                           <Eye className="h-4 w-4" />
                         </Button>
                       </TableCell>
@@ -622,6 +622,7 @@ export function RunPage() {
           <CardContent>
             <div className="flex items-center gap-2">
               <Progress
+                aria-label="Evaluation run completion"
                 value={run.total_items > 0 ? (run.completed_items / run.total_items) * 100 : 0}
                 className="flex-1"
               />

@@ -65,7 +65,7 @@ export function LandingPage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-border bg-background">
         <nav className="mx-auto flex min-h-[4.25rem] max-w-[86rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
-          <Link to="/" className="flex shrink-0 items-center gap-4" aria-label="LLMQ home">
+          <Link to="/" className="flex shrink-0 items-center gap-4">
             <span className="font-display text-3xl font-bold tracking-tight sm:text-4xl">LLMQ</span>
             <span className="hidden border-l border-muted-foreground/60 pl-4 font-display text-xs leading-tight sm:block md:text-sm">LLM Quality Monitoring for<br />Silent Regression Detection</span>
           </Link>

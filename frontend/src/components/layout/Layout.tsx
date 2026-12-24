@@ -103,7 +103,7 @@ export function Layout() {
 
         <div className="px-4 pt-5">
           <p className="editorial-kicker px-3 pb-2 text-[#c8d2bd]">Project</p>
-          <NavLink to="/projects" aria-label="Change project" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-between border border-[#90a18d]/65 bg-white/[0.04] px-3 py-2.5 hover:bg-white/10">
+          <NavLink to="/projects" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-between border border-[#90a18d]/65 bg-white/[0.04] px-3 py-2.5 hover:bg-white/10">
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-[#fbf8ef]">{project?.name ?? (projectId ? "Loading project" : "All projects")}</p>
               <p className="text-xs text-[#c8d2bd]">{projectId ? "Project workspace" : "Workspace overview"}</p>
@@ -123,12 +123,14 @@ export function Layout() {
                 to={disabledForNoProject ? "/projects" : target}
                 end={path === "overview" || path === "projects"}
                 onClick={() => setMobileMenuOpen(false)}
+                aria-disabled={disabledForNoProject || undefined}
+                tabIndex={disabledForNoProject ? -1 : undefined}
                 className={({ isActive }) => cn(
                   "group flex items-center gap-3 border-l-2 px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce7d5]",
                   isActive
                     ? "border-[#b6cd82] bg-[#31593d] text-white"
                     : "border-transparent text-[#d6ddce] hover:bg-white/10 hover:text-white",
-                  disabledForNoProject && "opacity-55",
+                  disabledForNoProject && "pointer-events-none cursor-not-allowed text-[#c8d2bd]",
                 )}
               >
                 <Icon className="size-[1.1rem] shrink-0" aria-hidden="true" />

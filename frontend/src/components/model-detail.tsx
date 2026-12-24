@@ -110,7 +110,7 @@ export function ModelDetail({ model, projectId }: ModelDetailProps) {
     <div className="space-y-6">
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Back to models">
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <div className="min-w-0">
@@ -170,9 +170,10 @@ export function ModelDetail({ model, projectId }: ModelDetailProps) {
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <Label className="text-xs text-muted-foreground">Encrypted Key</Label>
+              <Label htmlFor="stored-api-key" className="text-xs text-muted-foreground">Encrypted Key</Label>
               <div className="flex items-center gap-2">
                 <Input
+                  id="stored-api-key"
                   value={showKey ? "********" : maskApiKey(undefined)}
                   readOnly
                   className="flex-1 font-mono"
@@ -185,7 +186,7 @@ export function ModelDetail({ model, projectId }: ModelDetailProps) {
                 >
                   {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </Button>
-                <Button variant="ghost" size="icon" onClick={() => navigator.clipboard.writeText(maskApiKey(undefined))}>
+                <Button variant="ghost" size="icon" onClick={() => navigator.clipboard.writeText(maskApiKey(undefined))} aria-label="Copy masked API key">
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>

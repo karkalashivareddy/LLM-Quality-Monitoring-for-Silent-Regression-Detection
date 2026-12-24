@@ -56,7 +56,7 @@ function DateRangePickerControl({ from: initialFrom, to: initialTo, onChange, cl
 
   return (
     <Popover>
-      <PopoverTrigger className={cn("inline-flex h-10 items-center justify-start rounded-md border border-input bg-background px-3 text-sm font-normal", className)}>
+      <PopoverTrigger aria-label={label} className={cn("inline-flex h-10 items-center justify-start rounded-md border border-input bg-background px-3 text-sm font-normal", className)}>
         <CalendarIcon className="mr-2 h-4 w-4" />
         <span>{label}</span>
       </PopoverTrigger>

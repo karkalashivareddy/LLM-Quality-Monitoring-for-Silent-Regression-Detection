@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { expectNoAccessibilityViolations } from "./a11y";
 
 const evidenceDirectory = resolve(process.cwd(), "../docs/qa/review-evidence");
 
@@ -9,6 +10,7 @@ test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 test("shows an accessible, clearly labelled deterministic statistical sample", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await expectNoAccessibilityViolations(page, "landing page", [".radar-figure"]);
   await expect(page.getByRole("heading", { name: /Catch silent quality regressions/ })).toBeVisible();
   await expect(page.getByText("Illustrative sample result").first()).toBeVisible();
 

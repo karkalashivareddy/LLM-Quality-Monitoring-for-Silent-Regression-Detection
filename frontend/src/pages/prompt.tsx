@@ -317,7 +317,9 @@ function PromptEditor({
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            <Label htmlFor="prompt-template">Prompt template</Label>
             <Textarea
+              id="prompt-template"
               value={template}
               onChange={(e) => {
                 setTemplate(e.target.value);
@@ -330,8 +332,9 @@ function PromptEditor({
             />
             {templateError && <p role="alert" className="text-sm text-destructive">{templateError}</p>}
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label htmlFor="prompt-description">Description</Label>
               <Input
+                id="prompt-description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Optional description for this version"
@@ -350,20 +353,23 @@ function PromptEditor({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-3">
-              <Label>Sample Input</Label>
+              <Label htmlFor="preview-input">Sample Input</Label>
               <Textarea
+                id="preview-input"
                 value={previewData.input}
                 onChange={(e) => setPreviewData((prev) => ({ ...prev, input: e.target.value }))}
                 rows={3}
               />
-              <Label>Sample Expected Output</Label>
+              <Label htmlFor="preview-expected-output">Sample Expected Output</Label>
               <Textarea
+                id="preview-expected-output"
                 value={previewData.expected_output}
                 onChange={(e) => setPreviewData((prev) => ({ ...prev, expected_output: e.target.value }))}
                 rows={3}
               />
-              <Label>Sample Rubric</Label>
+              <Label htmlFor="preview-rubric">Sample Rubric</Label>
               <Textarea
+                id="preview-rubric"
                 value={previewData.rubric}
                 onChange={(e) => setPreviewData((prev) => ({ ...prev, rubric: e.target.value }))}
                 rows={3}
@@ -660,7 +666,7 @@ function PromptDetail({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Back to prompts">
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <div>

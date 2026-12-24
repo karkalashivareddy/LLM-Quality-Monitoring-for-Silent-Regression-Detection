@@ -227,12 +227,12 @@ export function AlertsPage() {
             <div className="space-y-4 pb-4 animate-in">
               <div className="grid gap-4 md:grid-cols-4">
                 <div>
-                  <Label className="text-sm font-medium mb-1 block">Acknowledged</Label>
+                  <Label htmlFor="alert-acknowledged-filter" className="text-sm font-medium mb-1 block">Acknowledged</Label>
                   <Select
                     value={localAcknowledgedFilter || "all"}
                     onValueChange={setLocalAcknowledgedFilter}
                   >
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger id="alert-acknowledged-filter" className="w-full">
                       <SelectValue placeholder="All" />
                     </SelectTrigger>
                     <SelectContent>
@@ -244,14 +244,14 @@ export function AlertsPage() {
                   </Select>
                 </div>
                 <div>
-                  <Label className="text-sm font-medium mb-1 block">Severity</Label>
+                  <Label htmlFor="alert-severity-filter" className="text-sm font-medium mb-1 block">Severity</Label>
                   <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
                     <PopoverTrigger asChild>
                       <Select
                         value={localSeverityFilter.join(",") || "all"}
                         onValueChange={(v) => setLocalSeverityFilter(v === "all" ? [] : v.split(","))}
                       >
-                        <SelectTrigger className="w-full">
+                        <SelectTrigger id="alert-severity-filter" className="w-full">
                           <SelectValue placeholder="All severities" />
                         </SelectTrigger>
                         <SelectContent>
@@ -406,7 +406,7 @@ export function AlertsPage() {
                           </div>
                           <div className="flex items-center gap-2">
                             <Select value={size.toString()} onValueChange={(v) => handleSizeChange(parseInt(v, 10))}>
-                              <SelectTrigger className="w-[100px]">
+                              <SelectTrigger id="alerts-per-page" aria-label={`${size} alerts per page`} className="w-[100px]">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -420,6 +420,7 @@ export function AlertsPage() {
                               <Button
                                 variant="outline"
                                 size="sm"
+                                aria-label="Previous alerts page"
                                 onClick={() => handlePageChange(page - 1)}
                                 disabled={page <= 1}
                               >
@@ -429,6 +430,7 @@ export function AlertsPage() {
                               <Button
                                 variant="outline"
                                 size="sm"
+                                aria-label="Next alerts page"
                                 onClick={() => handlePageChange(page + 1)}
                                 disabled={page >= totalPages}
                               >

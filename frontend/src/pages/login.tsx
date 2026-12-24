@@ -54,7 +54,7 @@ export function LoginPage() {
   return (
     <div className="min-h-screen bg-background px-4 text-foreground sm:px-7">
       <header className="mx-auto flex min-h-[5.5rem] max-w-[100rem] items-center justify-between border-b border-border">
-        <Link to="/" className="flex items-center gap-5" aria-label="LLMQ, return to product">
+        <Link to="/" className="flex items-center gap-5">
           <span className="font-display text-4xl font-bold tracking-tight">LLMQ</span>
           <span className="hidden border-l border-muted-foreground/60 pl-5 font-display text-sm leading-tight sm:block">LLM Quality Monitoring<br />for Silent Regression Detection</span>
         </Link>

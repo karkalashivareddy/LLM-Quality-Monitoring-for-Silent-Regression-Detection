@@ -407,7 +407,6 @@ export function SettingsPage() {
                   href="https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection"
                   target="_blank"
                   rel="noreferrer"
-                  aria-label="LLMQ source repository on GitHub (opens in a new tab)"
                 >
                   GitHub · LLM Quality Monitoring for Silent Regression Detection
                 </a>

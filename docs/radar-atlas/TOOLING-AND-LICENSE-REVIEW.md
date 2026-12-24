@@ -22,6 +22,12 @@ The project lockfiles and Maven wrapper remain the source of dependency versions
 
 `npm ci` reported zero vulnerabilities in the audited dependency tree. Existing lint completes with five warnings; these are the four Fast Refresh export-boundary warnings and the model-dialog state-update-in-effect warning. They were present in the baseline and were not suppressed.
 
+## Automated accessibility test dependency
+
+- Added `@axe-core/playwright` 4.14.1 as a development-only dependency for Playwright accessibility scans; it is not imported by application code or included in the production bundle.
+- License: MPL-2.0, verified from the npm package metadata. Source: `https://github.com/dequelabs/axe-core-npm`.
+- Runtime compatibility: package metadata requires Node.js >=22.12; this worktree uses Node.js 24.19.0. Its peer dependency accepts Playwright Core >=1.0; the project uses locked Playwright 1.65.2.
+
 ## Anthropic frontend-design skill
 
 - Source: `https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design`

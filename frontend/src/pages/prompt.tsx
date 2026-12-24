@@ -88,6 +88,7 @@ function PromptList({
   onCreatePrompt: () => void;
 }) {
   void _onCreatePrompt;
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [size] = useState(20);
   const { data, isLoading, refetch } = usePrompts(projectId, page, size);
@@ -142,12 +143,8 @@ function PromptList({
               </TableHeader>
               <TableBody>
                 {data?.items.map((prompt) => (
-                  <TableRow
-                    key={prompt.id}
-                    onClick={() => { window.location.assign(`/projects/${projectId}/prompts/${prompt.id}`); }}
-                    className="cursor-pointer hover:bg-muted/50"
-                  >
-                    <TableCell className="font-medium">{prompt.name}</TableCell>
+                  <TableRow key={prompt.id} className="hover:bg-muted/50">
+                    <TableCell className="font-medium"><button type="button" className="text-left underline decoration-border underline-offset-2" onClick={() => navigate(`/projects/${projectId}/prompts/${prompt.id}`)}>{prompt.name}</button></TableCell>
                     <TableCell>
                       <Badge variant="secondary">v{prompt.version}</Badge>
                     </TableCell>
@@ -161,11 +158,7 @@ function PromptList({
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          // Navigate to detail view
-                          window.location.href = `/projects/${projectId}/prompts/${prompt.id}`;
-                        }}
+                        onClick={() => navigate(`/projects/${projectId}/prompts/${prompt.id}`)}
                       >
                         View
                       </Button>

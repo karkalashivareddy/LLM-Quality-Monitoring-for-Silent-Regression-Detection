@@ -513,7 +513,7 @@ export function AlertsPage() {
                   </div>
                   <div>
                     <Label className="text-sm font-medium text-muted-foreground">Status</Label>
-                    <p className="mt-1">
+                      <div className="mt-1">
                       {selectedAlert.acknowledged ? (
                         <Badge variant="success" className="gap-1">
                           <Check className="h-3 w-3" />
@@ -525,7 +525,7 @@ export function AlertsPage() {
                           Unacknowledged
                         </Badge>
                       )}
-                    </p>
+                    </div>
                   </div>
                 </div>
 
@@ -672,7 +672,7 @@ export function AlertPage() {
             </div>
             <div>
               <Label className="text-sm font-medium text-muted-foreground">Status</Label>
-              <p className="mt-1">
+              <div className="mt-1">
                 {alert.acknowledged ? (
                   <Badge variant="success" className="gap-1">
                     <Check className="h-3 w-3" />
@@ -684,7 +684,7 @@ export function AlertPage() {
                     Unacknowledged
                   </Badge>
                 )}
-              </p>
+              </div>
             </div>
           </div>
 

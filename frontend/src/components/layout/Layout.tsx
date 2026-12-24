@@ -6,6 +6,7 @@ import {
   MessageSquareText, ShieldCheck, SlidersHorizontal, X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth";
+import { useProject } from "@/api/hooks";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getPageTitle, getWorkspaceHref } from "@/lib/navigation";
@@ -27,6 +28,7 @@ const sections = [
 export function Layout() {
   const { user, logout } = useAuth();
   const { projectId } = useParams<{ projectId: string }>();
+  const { data: project } = useProject(projectId ?? "");
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -101,13 +103,13 @@ export function Layout() {
 
         <div className="px-4 pt-5">
           <p className="editorial-kicker px-3 pb-2 text-[#c8d2bd]">Project</p>
-          <div className="flex items-center justify-between border border-[#90a18d]/65 bg-white/[0.04] px-3 py-2.5">
+          <NavLink to="/projects" aria-label="Change project" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-between border border-[#90a18d]/65 bg-white/[0.04] px-3 py-2.5 hover:bg-white/10">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-[#fbf8ef]">{projectId ? "Selected project" : "All projects"}</p>
+              <p className="truncate text-sm font-medium text-[#fbf8ef]">{project?.name ?? (projectId ? "Loading project" : "All projects")}</p>
               <p className="text-xs text-[#c8d2bd]">{projectId ? "Project workspace" : "Workspace overview"}</p>
             </div>
             <ChevronDown className="ml-2 size-4 shrink-0 text-[#c8d2bd]" aria-hidden="true" />
-          </div>
+          </NavLink>
         </div>
 
         <nav className="mt-5 flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Workspace">

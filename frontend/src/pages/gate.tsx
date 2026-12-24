@@ -624,7 +624,8 @@ export function GatePage() {
           <p className="text-muted-foreground">{gateData.description || "No description"}</p>
         </div>
         <div className="flex items-center gap-4">
-          <Badge variant={gateData.enabled ? "success" : "outline"}>
+          <Badge variant={gateData.enabled ? "success" : "outline"} className="gap-1">
+            {gateData.enabled ? <CircleCheck className="size-3" aria-hidden="true" /> : <TriangleAlert className="size-3" aria-hidden="true" />}
             {gateData.enabled ? "Enabled" : "Disabled"}
           </Badge>
         </div>
@@ -702,7 +703,7 @@ export function GatePage() {
                       </TableCell>
                       <TableCell>
                         {metric.higher_is_better ? (
-                          <Badge variant="success">Yes</Badge>
+                          <Badge variant="success" className="gap-1"><CircleCheck className="size-3" aria-hidden="true" />Yes</Badge>
                         ) : (
                           <Badge variant="outline">No</Badge>
                         )}

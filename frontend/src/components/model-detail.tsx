@@ -108,17 +108,17 @@ export function ModelDetail({ model, projectId }: ModelDetailProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <div>
-            <h1 className="text-3xl font-display font-bold">{model.name}</h1>
+          <div className="min-w-0">
+            <h1 className="break-words text-3xl font-display font-bold">{model.name}</h1>
             <p className="text-muted-foreground">{model.provider} · {model.model}</p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setEditDialogOpen(true)}>
             Update Config
           </Button>

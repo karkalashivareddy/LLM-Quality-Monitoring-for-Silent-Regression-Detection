@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
 import { useComparison, useComparisons } from "@/api/hooks";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { Loader2, ArrowUp, AlertTriangle, CheckCircle2, HelpCircle, Minus } from
 
 export function ComparisonsListPage() {
   const { projectId } = useParams<{ projectId: string }>();
+  const navigate = useNavigate();
   const [page, _setPage] = useState(1); void _setPage;
   const { data, isLoading } = useComparisons(projectId!, page, 20);
   if (isLoading) return <div className="flex items-center justify-center h-64"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -28,7 +29,7 @@ export function ComparisonsListPage() {
           ) : (
             <div className="space-y-2">
               {data.items.map((c) => (
-                <button key={c.id} className="w-full text-left p-3 border rounded-md hover:bg-muted/50" onClick={() => { window.location.assign(`/projects/${projectId}/comparisons/${c.id}`); }}>
+                <button key={c.id} className="w-full text-left p-3 border rounded-md hover:bg-muted/50" onClick={() => navigate(`/projects/${projectId}/comparisons/${c.id}`)}>
                   <div className="flex items-center justify-between gap-4">
                     <div>
                       <div className="font-medium">{c.id}</div>
@@ -103,7 +104,7 @@ export function ComparisonPage() {
       </div>
 
       <Tabs defaultValue="metrics" className="space-y-4">
-        <TabsList>
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
           <TabsTrigger value="metrics">Metrics ({comparison.metrics.length})</TabsTrigger>
           <TabsTrigger value="timeline">Regression Timeline</TabsTrigger>
           <TabsTrigger value="drilldown">Metric Drill-down</TabsTrigger>
@@ -133,7 +134,7 @@ export function ComparisonPage() {
                     </div>
                     <div className="col-span-2">
                       <div className="text-xs text-muted-foreground">Difference</div>
-                      <div className="text-2xl font-bold" style={{ color: metric.diff > 0 ? "hsl(var(--regression))" : metric.diff < 0 ? "hsl(var(--ok))" : "hsl(var(--muted-foreground))" }}>
+                      <div className="text-2xl font-bold" style={{ color: metric.decision === "REGRESSION" ? "hsl(var(--regression))" : metric.decision === "IMPROVEMENT" ? "hsl(var(--ok))" : "hsl(var(--foreground))" }}>
                         {metric.diff > 0 ? "+" : ""}{metric.diff.toFixed(4)}
                       </div>
                     </div>
@@ -150,16 +151,19 @@ export function ComparisonPage() {
                       <div className="text-lg font-mono">[{metric.ci_lower.toFixed(4)}, {metric.ci_upper.toFixed(4)}]</div>
                     </div>
                     <div className="col-span-2 flex items-center justify-center gap-2">
-                      {metric.significant ? (
-                        <Badge variant={metric.diff < 0 ? "destructive" : "success"}>
-                          {metric.diff < 0 ? "REGRESSION" : "IMPROVEMENT"}
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline">Not Significant</Badge>
-                      )}
+                      {metric.decision === "REGRESSION" ? <Badge variant="destructive" className="gap-1"><AlertTriangle className="size-3" aria-hidden="true" />REGRESSION</Badge>
+                        : metric.decision === "IMPROVEMENT" ? <Badge variant="success" className="gap-1"><ArrowUp className="size-3" aria-hidden="true" />IMPROVEMENT</Badge>
+                          : metric.decision === "PASS" ? <Badge variant="default" className="gap-1"><CheckCircle2 className="size-3" aria-hidden="true" />PASS</Badge>
+                            : <Badge variant="warning" className="gap-1"><HelpCircle className="size-3" aria-hidden="true" />INCONCLUSIVE</Badge>}
                       {metric.practically_significant && (
                         <Badge variant="secondary">Practically Significant</Badge>
                       )}
+                    </div>
+                    <div className="col-span-2 grid grid-cols-2 gap-2 border-t border-border pt-3 text-left text-xs sm:grid-cols-4">
+                      <div><span className="text-muted-foreground">Paired cases</span><div className="mt-1 font-mono font-semibold">{metric.sample_count ?? "Unavailable"}</div></div>
+                      <div><span className="text-muted-foreground">Tolerance</span><div className="mt-1 font-mono font-semibold">{metric.tolerance === undefined ? "Unavailable" : metric.tolerance.toFixed(4)}</div></div>
+                      <div><span className="text-muted-foreground">Direction</span><div className="mt-1 font-semibold">{metric.higher_is_better === undefined ? "Unavailable" : metric.higher_is_better ? "Higher is better" : "Lower is better"}</div></div>
+                      <div><span className="text-muted-foreground">Test</span><div className="mt-1 font-semibold">{metric.test_method ?? "Unavailable"}</div></div>
                     </div>
                     <div className="col-span-2 text-xs text-muted-foreground font-mono">{metric.details}</div>
                   </div>
@@ -214,7 +218,7 @@ export function ComparisonPage() {
                     </div>
                     <div className="p-3 bg-muted/50 rounded-lg">
                       <div className="text-xs text-muted-foreground">Diff</div>
-                      <div className="text-2xl font-bold" style={{ color: metric.diff > 0 ? "hsl(var(--regression))" : metric.diff < 0 ? "hsl(var(--ok))" : "hsl(var(--muted-foreground))" }}>
+                      <div className="text-2xl font-bold" style={{ color: metric.decision === "REGRESSION" ? "hsl(var(--regression))" : metric.decision === "IMPROVEMENT" ? "hsl(var(--ok))" : "hsl(var(--foreground))" }}>
                         {metric.diff > 0 ? "+" : ""}{metric.diff.toFixed(4)}
                       </div>
                     </div>

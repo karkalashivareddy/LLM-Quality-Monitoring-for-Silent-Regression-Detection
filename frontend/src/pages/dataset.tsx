@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableFooter } from "@/components/ui/table";
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 
 import { Pagination } from "@/components/ui/pagination";
 import { FileUpload, FilePreview } from "@/components/ui/file-upload";
@@ -326,7 +326,7 @@ export function DatasetPage() {
                     ))}
                   </TableBody>
                 </Table>
-                <TableFooter>
+                <div>
                   <Pagination
                     page={listPage}
                     pages={datasetsData?.pages || 1}
@@ -336,7 +336,7 @@ export function DatasetPage() {
                     onSizeChange={setListSize}
                     showSizeSelector
                   />
-                </TableFooter>
+                </div>
               </>
             )}
           </CardContent>
@@ -547,7 +547,7 @@ export function DatasetPage() {
                   ))}
                 </TableBody>
               </Table>
-              <TableFooter>
+              <div>
                 <Pagination
                   page={versionsPage}
                   pages={versionsData?.pages || 1}
@@ -557,7 +557,7 @@ export function DatasetPage() {
                   onSizeChange={setVersionsSize}
                   showSizeSelector
                 />
-              </TableFooter>
+              </div>
             </>
           )}
         </TabsContent>
@@ -622,7 +622,7 @@ export function DatasetPage() {
                   ))}
                 </TableBody>
               </Table>
-              <TableFooter>
+              <div>
                 <Pagination
                   page={itemsPage}
                   pages={itemsData?.pages || 1}
@@ -632,7 +632,7 @@ export function DatasetPage() {
                   onSizeChange={setItemsSize}
                   showSizeSelector
                 />
-              </TableFooter>
+              </div>
             </>
           )}
         </TabsContent>

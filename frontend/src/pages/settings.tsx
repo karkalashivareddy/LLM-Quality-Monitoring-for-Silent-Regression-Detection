@@ -44,7 +44,7 @@ function formatDate(dateString: string) {
 
 export function SettingsPage() {
   const { projectId } = useParams<{ projectId: string }>();
-  const _navigate = useNavigate(); void _navigate;
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { data: project, isLoading: projectLoading } = useProject(projectId!);
   const { data: members, isLoading: membersLoading } = useProjectMembers(projectId!);
@@ -122,7 +122,7 @@ export function SettingsPage() {
     try {
       await deleteProjectMutation.mutateAsync(projectId!);
       toast({ title: 'Project deleted', description: 'The project was deleted.' });
-      window.location.assign('/projects');
+      navigate('/projects');
     } catch (error: any) {
       toast({ title: 'Failed to delete project', description: error?.message || 'Unknown error', variant: 'destructive' });
     }

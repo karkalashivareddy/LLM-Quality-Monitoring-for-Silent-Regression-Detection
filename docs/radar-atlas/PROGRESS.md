@@ -9,8 +9,8 @@ The packaged application is the original source snapshot. Radar Atlas is a targe
 | 0 Baseline | Complete | `npm ci`; `npm run test:run` (7 files / 36 tests); `npm run lint` (exit 0, five baseline warnings); `npm run build`; `npx playwright test --workers=1 --timeout=60000` (6 passed); JDK 21 `mvnw verify` (220 tests, BUILD SUCCESS). Docker MongoDB 7 Testcontainers ran. Audit repro harness matched Holm, McNemar, power and single-pair findings. Details in this file and TOOLING-AND-LICENSE-REVIEW.md. |
 | 1 Statistical correctness | Complete | G1 methods and API evidence implemented; 71 targeted tests and full Java 21 `mvnw verify` pass (243 tests, JaCoCo checks pass). |
 | 2 Execution and security | Complete | Temurin Java 21 `mvnw -B verify`: 255 tests passed, JaCoCo checks passed; frontend 37 tests, lint exit 0 (five known warnings), production build passed. |
-| 3 Design foundation | In progress | Establish Radar Atlas visual tokens, original vector artwork and responsive shell against the supplied native-size references. | |
-| 4 Public and authentication | Pending | |
+| 3 Design foundation | Complete | Paper/forest palette, editorial serif/sans/mono type, textured surface tokens, forest sidebar, responsive workspace shell and keyboard-contained mobile navigation. `npm run test:run` 37 passed; `npm run lint` exit 0 with five established warnings; `npm run build` passed; Playwright 6 passed. | |
+| 4 Public and authentication | In progress | Match the landing artwork/layout and login surface to the reference, with responsive and reduced-motion behavior. | |
 | 5 Authenticated workspace | Pending | |
 | 6 Cross-system validation | Pending | |
 | 7 Handoff | Pending | |
@@ -51,3 +51,10 @@ Append dated entries with commands, results, relevant changed paths and unresolv
 - Added bounded project-aware request inputs, finite gate policy validation, model parameter allowlists, stable average rank ties, batched comparison scores and default-policy regression alerts. Rate limiting ignores spoofed forwarding headers and bounds process-local buckets. Authentication logout and account switches clear cached project data.
 - Updated BOLA test request fixture to be valid under new input limits. Full gate: Temurin Java 21 `backend\\mvnw.cmd -B verify` PASS, 255 tests, zero failures/errors/skips; JaCoCo checks passed. Frontend `npm run test:run` PASS (8 files / 37 tests), `npm run lint` exit 0 (five established warnings), `npm run build` PASS. Docker MongoDB 7 Testcontainers integration tests ran.
 - Operational limitations are documented in `EXECUTION-SECURITY-CONTRACT.md`: rate limits are per process, trusted reverse-proxy identity is not configured, key rotation requires snapshot re-signing, and crash recovery may repeat an in-flight provider call. These remain explicit deployment considerations.
+
+## 2026-12-24 â€” Phase 3 design foundation
+
+- Added the supplied paper, surface, ink, forest, emerald, vermilion, slate and rule palette; Georgia display, system sans and monospace roles; subtle noninteractive paper texture and reusable editorial labels/data utilities. Light mode is now the initial theme while explicit dark mode remains supported.
+- Rebuilt the authenticated shell around the reference's 248 px deep-forest navigation, project scope label, serif wordmark, ruled top bar and textured paper content canvas. Mobile navigation now has dialog semantics, Escape handling and a contained keyboard focus loop.
+- Compared the target composition against the native-size `reference.png` and `screens/03-dashboard.png` during implementation.
+- Verification: `npm run build` PASS; `npm run test:run` PASS (8 files / 37 tests); `npm run lint` exit 0 (five established warnings); `npm run test:e2e -- --workers=1 --timeout=60000` PASS (6 tests, including desktop/tablet/mobile landing and reduced-motion checks).

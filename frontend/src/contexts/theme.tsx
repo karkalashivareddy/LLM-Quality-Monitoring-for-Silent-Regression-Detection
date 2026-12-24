@@ -16,9 +16,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window !== "undefined") {
       const savedTheme = localStorage.getItem("theme");
-      return savedTheme === "light" || savedTheme === "dark" ? savedTheme : "dark";
+      return savedTheme === "light" || savedTheme === "dark" ? savedTheme : "light";
     }
-    return "dark";
+    return "light";
   });
 
   useEffect(() => {

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import {
-  Activity, Bell, Boxes, ChartNoAxesCombined, ChevronDown, CircleGauge,
+  Bell, Boxes, ChartNoAxesCombined, ChevronDown, CircleGauge,
   FlaskConical, FolderKanban, GitCompareArrows, Layers3, LogOut, Menu,
   MessageSquareText, ShieldCheck, SlidersHorizontal, X,
 } from "lucide-react";
@@ -29,39 +29,69 @@ export function Layout() {
   const { projectId } = useParams<{ projectId: string }>();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
   const title = getPageTitle(location.pathname);
   const userInitial = (user?.name || user?.email || "U").slice(0, 1).toUpperCase();
   const projectBase = projectId ? `/projects/${projectId}` : "/projects";
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const sidebar = sidebarRef.current;
+    const focusable = () => sidebar?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ) ?? [];
+    focusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = [...focusable()];
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       {mobileMenuOpen && (
         <button
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-[#102c20]/65 backdrop-blur-[2px] lg:hidden"
           aria-label="Close navigation"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
       <aside
+        ref={sidebarRef}
+        role={mobileMenuOpen ? "dialog" : undefined}
+        aria-modal={mobileMenuOpen ? true : undefined}
+        aria-label={mobileMenuOpen ? "Workspace navigation" : "Main navigation"}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[15.5rem] flex-col border-r border-border bg-surface text-foreground shadow-2xl shadow-black/20 transition-transform duration-200 ease-out lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-[15.5rem] flex-col border-r border-[#678171]/40 bg-[#102c20] text-[#f6f1e6] shadow-2xl shadow-black/20 transition-transform duration-200 ease-out",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
-        aria-label="Main navigation"
       >
-        <div className="flex h-16 items-center justify-between border-b border-border px-5">
+        <div className="flex min-h-[6.8rem] items-start justify-between border-b border-[#678171]/40 px-5 py-5">
           <NavLink to="/projects" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
-              <Activity className="size-5" aria-hidden="true" />
-            </span>
             <span className="leading-tight">
-              <span className="block font-display text-lg font-semibold tracking-tight">LLMQ</span>
-              <span className="text-xs text-muted-foreground">Quality Monitoring</span>
+              <span className="block font-display text-3xl font-bold tracking-tight">LLMQ</span>
+              <span className="mt-2 block max-w-36 font-mono text-[0.68rem] leading-[1.45] text-[#e0e5d7]">LLM Quality Monitoring for Silent Regression Detection</span>
             </span>
           </NavLink>
           <button
-            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+            className="rounded-sm p-2 text-[#e0e5d7] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Close menu"
           >
@@ -70,13 +100,13 @@ export function Layout() {
         </div>
 
         <div className="px-4 pt-5">
-          <p className="px-3 pb-2 text-xs font-semibold text-muted-foreground">Workspace</p>
-          <div className="flex items-center justify-between rounded-lg border border-border bg-background/60 px-3 py-2.5">
+          <p className="editorial-kicker px-3 pb-2 text-[#c8d2bd]">Project</p>
+          <div className="flex items-center justify-between border border-[#90a18d]/65 bg-white/[0.04] px-3 py-2.5">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{projectId ? "Selected project" : "All projects"}</p>
-              <p className="text-xs text-muted-foreground">{projectId ? "Project workspace" : "Workspace overview"}</p>
+              <p className="truncate text-sm font-medium text-[#fbf8ef]">{projectId ? "Selected project" : "All projects"}</p>
+              <p className="text-xs text-[#c8d2bd]">{projectId ? "Project workspace" : "Workspace overview"}</p>
             </div>
-            <ChevronDown className="ml-2 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <ChevronDown className="ml-2 size-4 shrink-0 text-[#c8d2bd]" aria-hidden="true" />
           </div>
         </div>
 
@@ -92,10 +122,10 @@ export function Layout() {
                 end={path === "overview" || path === "projects"}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) => cn(
-                  "group flex items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "group flex items-center gap-3 border-l-2 px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce7d5]",
                   isActive
-                    ? "border-primary bg-accent text-foreground"
-                    : "border-transparent text-muted-foreground hover:bg-accent/70 hover:text-foreground",
+                    ? "border-[#b6cd82] bg-[#31593d] text-white"
+                    : "border-transparent text-[#d6ddce] hover:bg-white/10 hover:text-white",
                   disabledForNoProject && "opacity-55",
                 )}
               >
@@ -106,19 +136,19 @@ export function Layout() {
           })}
         </nav>
 
-        <div className="border-t border-border p-3">
-          <div className="flex items-center gap-3 rounded-lg bg-background/60 p-2.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary/15 font-semibold text-primary">
+        <div className="border-t border-[#678171]/40 p-3">
+          <div className="flex items-center gap-3 bg-white/[0.05] p-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[#bacb9f]/50 bg-[#31593d] font-semibold text-white">
               {userInitial}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{user?.name || "Account"}</p>
-              <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
+              <p className="truncate text-sm font-medium text-white">{user?.name || "Account"}</p>
+              <p className="truncate text-xs text-[#c8d2bd]">{user?.email}</p>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              className="size-9 text-muted-foreground hover:text-foreground"
+              className="size-9 text-[#d6ddce] hover:bg-white/10 hover:text-white"
               onClick={() => void logout()}
               aria-label="Log out"
             >
@@ -129,10 +159,10 @@ export function Layout() {
       </aside>
 
       <main className="min-h-screen lg:pl-[15.5rem]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 px-4 backdrop-blur-xl sm:px-7">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#a9ad99] bg-[#f6f1e6]/95 px-4 backdrop-blur-xl sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
-              className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+              className="rounded-sm p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation"
               aria-expanded={mobileMenuOpen}
@@ -140,24 +170,24 @@ export function Layout() {
               <Menu className="size-5" />
             </button>
             <div>
-              <p className="text-xs text-muted-foreground">Quality engineering for generative AI</p>
-              <p className="truncate text-sm font-semibold text-foreground">{title}</p>
+              <p className="editorial-kicker text-muted-foreground">LLM Quality Monitoring</p>
+              <p className="truncate font-display text-lg font-bold text-foreground">{title}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <NavLink
               to={`${projectBase}/alerts`}
-              className="relative grid size-10 place-items-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="relative grid size-10 place-items-center border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="View alerts"
             >
               <Bell className="size-[1.1rem]" />
             </NavLink>
-            <span className="grid size-9 place-items-center rounded-full border border-primary/30 bg-primary/15 text-sm font-semibold text-primary">
+            <span className="grid size-9 place-items-center rounded-full border border-primary/30 bg-primary text-sm font-semibold text-primary-foreground">
               {userInitial}
             </span>
           </div>
         </header>
-        <div className="page-atmosphere min-h-[calc(100vh-4rem)] p-4 sm:p-6 xl:p-7">
+        <div className="page-atmosphere min-h-[calc(100vh-4rem)] p-4 sm:p-6 xl:p-8">
           <Outlet />
         </div>
       </main>

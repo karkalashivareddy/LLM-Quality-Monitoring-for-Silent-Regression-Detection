@@ -2,4 +2,4 @@ app:
   security:
     cookie-secure: ${COOKIE_SECURE:false}
   crypto:
-    master-key: dGVzdC1tYXN0ZXJrZXktdGhhdC1pcy0zMi1ieXRlcy1sb25nLQ==
+    master-key: ${CRYPTO_MASTER_KEY:}

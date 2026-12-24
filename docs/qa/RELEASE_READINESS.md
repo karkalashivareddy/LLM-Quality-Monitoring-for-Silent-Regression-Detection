@@ -46,6 +46,7 @@ Worktree verification after the earlier review has advanced the implementation a
 | Frontend unit/build | PASS | `npm run test:run`: 8 files / 37 tests; `npm run build`: PASS. |
 | Frontend lint | PASS WITH WARNINGS | `npm run lint`: exit 0, five warnings (four Fast Refresh export boundaries and one state update in effect). |
 | Dependency audit | PASS | `npm audit --audit-level=moderate`: 0 vulnerabilities. |
+| Current source secret scan | PASS | Gitleaks v8.24.2 directory scan: no leaks. The history scan reports three static values limited to backend test/CI and local-development master-key configuration; the current local profile now reads the key from `CRYPTO_MASTER_KEY`. No provider credential was found. |
 | Browser and responsive | PASS FOR TESTED FLOWS | `npm run test:e2e -- --workers=1 --timeout=120000`: 21 tests across Chromium, Firefox and WebKit; all passed. Authenticated route workflow checks widths 320, 375, 768, 1024 and 1440px. Actual screenshots are under `docs/qa/review-evidence/`. |
 | Screenshot inspection | PASS FOR CAPTURED SCREENS | Native-size landing, login, dashboard, comparison, gate, route and Settings About evidence reviewed. Settings mobile tabs were corrected after an overlap was found. |
 | Full manual WCAG AA and 200% zoom | NOT TESTED | Browser automation checks labels, some keyboard actions, reduced motion and mobile overflow; it does not replace complete contrast/keyboard/zoom review. |

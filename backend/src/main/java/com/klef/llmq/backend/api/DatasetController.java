@@ -47,8 +47,12 @@ public class DatasetController {
 
     public record CreateDatasetRequest(@NotBlank @Size(max = 200) String name, @Size(max = 2000) String description) {}
     public record DatasetResponse(String id, String name, String description, Instant createdAt) {}
-    public record DatasetVersionRequest(@NotBlank @Size(max = 2000) String description, @Valid List<DatasetItemRequest> items) {}
-    public record DatasetItemRequest(@NotBlank String input, String expectedOutput, String rubric, List<String> tags) {}
+    public record DatasetVersionRequest(@NotBlank @Size(max = 2000) String description,
+                                        @Size(min = 1, max = 5000) List<@Valid DatasetItemRequest> items) {}
+    public record DatasetItemRequest(@NotBlank @Size(max = 20000) String input,
+                                     @Size(max = 20000) String expectedOutput,
+                                     @Size(max = 10000) String rubric,
+                                     @Size(max = 32) List<@Size(max = 64) String> tags) {}
     public record DatasetVersionResponse(String id, int version, String description, int itemCount, Instant createdAt) {}
     public record DatasetItemResponse(String id, String input, String expectedOutput, String rubric, List<String> tags, Instant createdAt) {}
 

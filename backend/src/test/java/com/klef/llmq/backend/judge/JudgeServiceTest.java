@@ -93,6 +93,25 @@ class JudgeServiceTest {
     }
 
     @Test
+    void calibrationUsesAverageRanksForTiesAndMarksUndefinedCorrelationsNull() {
+        Judge tied = fixedJudge("tied", request -> new Judge.JudgeResult(
+                switch (request.actualOutput()) { case "a" -> 0.0; case "b", "c" -> 1.0; default -> 0.0; },
+                "reason", 0.8, Map.of()));
+        CalibrationFixture.CalibrationReport report = service.calibrate(tied, List.of(
+                fixture("a", "a", 0.0), fixture("b", "b", 0.0), fixture("c", "c", 1.0)));
+        assertEquals(0.5, report.spearmanCorrelation(), 1e-12);
+
+        CalibrationFixture.CalibrationReport single = service.calibrate(tied, List.of(fixture("one", "a", 0.0)));
+        assertNull(single.pearsonCorrelation());
+        assertNull(single.spearmanCorrelation());
+
+        Judge constant = fixedJudge("constant", request -> new Judge.JudgeResult(0.5, "reason", 0.8, Map.of()));
+        CalibrationFixture.CalibrationReport constantReport = service.calibrate(constant, List.of(
+                fixture("x", "x", 0.1), fixture("y", "y", 0.9)));
+        assertNull(constantReport.spearmanCorrelation());
+    }
+
+    @Test
     void calibrationSkipsJudgeFailuresAndRejectsWhenNoPointsSurvive() {
         AtomicInteger count = new AtomicInteger();
         Judge partiallyFailing = fixedJudge("partial", request -> {

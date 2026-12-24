@@ -79,6 +79,23 @@ class GatePolicyServiceTest {
         verify(policies, times(2)).save(existing);
     }
 
+    @Test
+    void rejectsInvalidStatisticalPolicyBoundsAndMetricFamilies() {
+        assertThatThrownBy(() -> service.create("p1", "bad", null, Double.NaN, 0.8,
+                List.of(new GatePolicyController.MetricConfigRequest("accuracy", true, 0.1, true))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.create("p1", "bad", null, 0.05, 1.0, List.of()))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.create("p1", "bad", null, 0.05, 0.8, List.of(
+                new GatePolicyController.MetricConfigRequest("accuracy", true, 0.1, true),
+                new GatePolicyController.MetricConfigRequest("accuracy", true, 0.2, true))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.create("p1", "bad", null, 0.05, 0.8,
+                List.of(new GatePolicyController.MetricConfigRequest("accuracy", true, 1.1, true))))
+                .isInstanceOf(IllegalArgumentException.class);
+        verify(policies, never()).save(any());
+    }
+
     private static GatePolicy policy(String id, String projectId) {
         return new GatePolicy(id, projectId, "old", "old", 0.05, 0.8, List.of(), Instant.EPOCH);
     }

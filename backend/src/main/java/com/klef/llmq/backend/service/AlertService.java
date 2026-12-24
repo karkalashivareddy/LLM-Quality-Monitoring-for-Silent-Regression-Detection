@@ -28,10 +28,6 @@ public class AlertService {
         }
 
         String gatePolicyId = report.getGatePolicyId();
-        if (gatePolicyId == null) {
-            return;
-        }
-
         String type = mapVerdictToType(verdict);
         if (type == null || alerts.findByComparisonReportIdAndGatePolicyIdAndType(report.getId(), gatePolicyId, type).isPresent()) return;
 

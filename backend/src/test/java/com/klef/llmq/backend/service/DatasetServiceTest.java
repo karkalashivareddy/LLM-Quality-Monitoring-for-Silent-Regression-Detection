@@ -63,6 +63,15 @@ class DatasetServiceTest {
     }
 
     @Test
+    void oversizedVersionIsRejectedBeforePersistence() {
+        List<DatasetItem> itemsList = java.util.Collections.nCopies(5_001, item("input", "expected", List.of()));
+        assertThatThrownBy(() -> service.createVersion("user-1", "project-1", "dataset-1", "large", itemsList))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("5,000");
+        verify(versions, never()).save(any(DatasetVersion.class));
+    }
+
+    @Test
     void versionLoadRejectsChangedContent() {
         Dataset dataset = dataset("dataset-1", "project-1");
         DatasetVersion version = new DatasetVersion("version-1", dataset.getId(), 1, "v1", 1,

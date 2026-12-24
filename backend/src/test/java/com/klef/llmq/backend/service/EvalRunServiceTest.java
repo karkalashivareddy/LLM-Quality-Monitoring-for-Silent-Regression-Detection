@@ -20,6 +20,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 
 class EvalRunServiceTest {
     private EvalRunRepository runs;
@@ -27,6 +31,7 @@ class EvalRunServiceTest {
     private ScoreRepository scores;
     private MetricRegistry registry;
     private EvalRunService service;
+    private MongoTemplate mongo;
 
     @BeforeEach
     void setUp() {
@@ -35,7 +40,8 @@ class EvalRunServiceTest {
         scores = mock(ScoreRepository.class);
         registry = new MetricRegistry();
         registry.registerDefaults();
-        service = new EvalRunService(runs, items, scores, registry);
+        mongo = mock(MongoTemplate.class);
+        service = new EvalRunService(runs, items, scores, registry, mongo);
     }
 
     @Test
@@ -65,7 +71,19 @@ class EvalRunServiceTest {
         assertEquals("PENDING", created.getStatus());
 
         when(runs.findById(created.getId())).thenReturn(Optional.of(created));
-        when(items.save(any(RunItem.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        List<RunItem> persistedItems = new java.util.ArrayList<>();
+        when(items.insert(any(RunItem.class))).thenAnswer(invocation -> {
+            RunItem item = invocation.getArgument(0);
+            persistedItems.add(item);
+            return item;
+        });
+        when(items.findByRunId(created.getId())).thenAnswer(invocation -> List.copyOf(persistedItems));
+        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(EvalRun.class)))
+                .thenAnswer(invocation -> {
+                    created.setStatus("RUNNING");
+                    created.setTotalItems(1);
+                    return created;
+                });
         List<RunItem> saved = service.materializeRunItems(created.getId(), "project-1", List.of(
                 new RunItem("input-1", created.getId(), "dataset-item-1", "question", "answer", "exact", Instant.now())));
 
@@ -75,7 +93,7 @@ class EvalRunServiceTest {
         assertEquals(1, saved.size());
         assertEquals("answer", saved.get(0).getExpectedOutput());
         assertEquals("exact", saved.get(0).getRubric());
-        verify(items).save(any(RunItem.class));
+        verify(items).insert(any(RunItem.class));
     }
 
     @Test
@@ -149,7 +167,7 @@ class EvalRunServiceTest {
         assertEquals("provider failed", item.getErrorMessage());
         service.failRun("run-1", "project-1");
         service.markCancelled("run-1", "project-1");
-        assertEquals("CANCELLED", run.getStatus());
+        assertEquals("FAILED", run.getStatus());
 
         run.setStatus("COMPLETED");
         run.setCompletedItems(1);

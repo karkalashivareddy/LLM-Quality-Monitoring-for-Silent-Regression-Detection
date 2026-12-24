@@ -56,6 +56,7 @@ public class DatasetService {
         if (itemsList == null || itemsList.isEmpty()) {
             throw new IllegalArgumentException("Dataset versions must contain at least one item");
         }
+        if (itemsList.size() > 5_000) throw new IllegalArgumentException("Dataset versions cannot exceed 5,000 items");
         Dataset dataset = getByIdAndProjectId(datasetId, projectId);
         long count = versions.countByDatasetId(datasetId);
         int version = (int) count + 1;

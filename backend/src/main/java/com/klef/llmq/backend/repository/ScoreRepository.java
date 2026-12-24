@@ -10,4 +10,5 @@ public interface ScoreRepository extends MongoRepository<Score, String> {
     Page<Score> findByRunItemId(String runItemId, Pageable pageable);
     Score findByRunItemIdAndMetricName(String runItemId, String metricName);
     List<Score> findByRunItemId(String runItemId);
+    List<Score> findByRunItemIdIn(List<String> runItemIds);
 }

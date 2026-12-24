@@ -12,13 +12,15 @@ import com.klef.llmq.backend.repository.EvalRunRepository;
 import com.klef.llmq.backend.repository.ModelConfigRepository;
 import com.klef.llmq.backend.repository.PromptVersionRepository;
 import com.klef.llmq.backend.repository.RunSnapshotRepository;
-import java.security.MessageDigest;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import java.time.Instant;
+import java.security.MessageDigest;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DuplicateKeyException;
 
 @Service
 public class RunSnapshotService {
@@ -28,22 +30,26 @@ public class RunSnapshotService {
     private final DatasetVersionRepository datasetVersions;
     private final ModelConfigRepository modelConfigs;
     private final MetricRegistry metricRegistry;
+    private final SnapshotIntegrityService integrity;
+    private final ObjectMapper canonicalMapper = new ObjectMapper()
+            .findAndRegisterModules().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
 
     public RunSnapshotService(RunSnapshotRepository snapshots,
                               EvalRunRepository runs,
                               PromptVersionRepository promptVersions,
                               DatasetVersionRepository datasetVersions,
                               ModelConfigRepository modelConfigs,
-                              MetricRegistry metricRegistry) {
+                              MetricRegistry metricRegistry,
+                              SnapshotIntegrityService integrity) {
         this.snapshots = snapshots;
         this.runs = runs;
         this.promptVersions = promptVersions;
         this.datasetVersions = datasetVersions;
         this.modelConfigs = modelConfigs;
         this.metricRegistry = metricRegistry;
+        this.integrity = integrity;
     }
 
-    @Transactional
     public RunSnapshot createSnapshot(String runId, String projectId) {
         EvalRun run = runs.findById(runId)
                 .orElseThrow(() -> new IllegalArgumentException("Eval run not found: " + runId));
@@ -82,6 +88,7 @@ public class RunSnapshotService {
 
         List<RunSnapshot.MetricDefinitionSnapshot> metricDefinitions = metricRegistry.getAll().stream()
                 .map(m -> new RunSnapshot.MetricDefinitionSnapshot(m.getName(), Map.of()))
+                .sorted(java.util.Comparator.comparing(RunSnapshot.MetricDefinitionSnapshot::getName))
                 .collect(Collectors.toList());
 
         Map<String, String> softwareVersions = Map.of(
@@ -95,7 +102,7 @@ public class RunSnapshotService {
                 run.getPromptVersionId(), run.getModelConfigId(),
                 promptVersion.getTemplate(), datasetVersion.getContentHash(),
                 modelConfigSnapshot, metricDefinitions, softwareVersions);
-        String snapshotHash = computeHash(snapshotContent);
+        String snapshotHash = integrity.sign(snapshotContent);
 
         RunSnapshot snapshot = new RunSnapshot(
                 RunSnapshot.newId(),
@@ -109,11 +116,19 @@ public class RunSnapshotService {
                 modelConfigSnapshot,
                 metricDefinitions,
                 softwareVersions,
-                snapshotHash,
+                snapshotHash, 2,
                 now
         );
 
-        return snapshots.save(snapshot);
+        try {
+            return snapshots.insert(snapshot);
+        } catch (DuplicateKeyException duplicateRunSnapshot) {
+            RunSnapshot winner = snapshots.findByRunIdAndProjectId(runId, projectId);
+            if (winner == null || !verifyIntegrity(runId, projectId)) {
+                throw new IllegalStateException("Concurrent run snapshot creation failed integrity verification", duplicateRunSnapshot);
+            }
+            return winner;
+        }
     }
 
     public RunSnapshot getByRunId(String runId, String projectId) {
@@ -140,8 +155,8 @@ public class RunSnapshotService {
                 snapshot.getSoftwareVersions()
         );
 
-        String computedHash = computeHash(snapshotContent);
-        return computedHash.equals(snapshot.getSnapshotHash());
+        if (snapshot.getSchemaVersion() >= 2) return integrity.verify(snapshotContent, snapshot.getSnapshotHash());
+        return computeLegacyHash(buildLegacySnapshotContent(snapshot)).equals(snapshot.getSnapshotHash());
     }
 
     private String buildSnapshotContent(String runId, String projectId, String datasetVersionId,
@@ -150,28 +165,43 @@ public class RunSnapshotService {
                                         RunSnapshot.ModelConfigSnapshot modelConfigSnapshot,
                                         List<RunSnapshot.MetricDefinitionSnapshot> metricDefinitions,
                                         Map<String, String> softwareVersions) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("runId:").append(runId).append('\n');
-        sb.append("projectId:").append(projectId).append('\n');
-        sb.append("datasetVersionId:").append(datasetVersionId).append('\n');
-        sb.append("promptVersionId:").append(promptVersionId).append('\n');
-        sb.append("modelConfigId:").append(modelConfigId).append('\n');
-        sb.append("promptTemplate:").append(promptTemplate == null ? "" : promptTemplate).append('\n');
-        sb.append("datasetHash:").append(datasetHash == null ? "" : datasetHash).append('\n');
-        sb.append("modelConfig:").append(modelConfigSnapshot.getProvider()).append('|')
-                .append(modelConfigSnapshot.getModel()).append('|')
-                .append(modelConfigSnapshot.getParameters() == null ? "" : modelConfigSnapshot.getParameters().toString()).append('\n');
-        for (RunSnapshot.MetricDefinitionSnapshot m : metricDefinitions) {
-            sb.append("metric:").append(m.getName()).append('|')
-                    .append(m.getConfig() == null ? "" : m.getConfig().toString()).append('\n');
+        try {
+            return canonicalMapper.writeValueAsString(new SnapshotContent(2, runId, projectId, datasetVersionId,
+                    promptVersionId, modelConfigId, promptTemplate, datasetHash, modelConfigSnapshot,
+                    metricDefinitions, softwareVersions));
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Could not serialize canonical run snapshot", e);
         }
-        for (Map.Entry<String, String> entry : softwareVersions.entrySet()) {
+    }
+
+    private record SnapshotContent(int schemaVersion, String runId, String projectId, String datasetVersionId,
+            String promptVersionId, String modelConfigId, String promptTemplate, String datasetHash,
+            RunSnapshot.ModelConfigSnapshot modelConfigSnapshot,
+            List<RunSnapshot.MetricDefinitionSnapshot> metricDefinitions, Map<String, String> softwareVersions) {}
+
+    private String buildLegacySnapshotContent(RunSnapshot snapshot) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("runId:").append(snapshot.getRunId()).append('\n');
+        sb.append("projectId:").append(snapshot.getProjectId()).append('\n');
+        sb.append("datasetVersionId:").append(snapshot.getDatasetVersionId()).append('\n');
+        sb.append("promptVersionId:").append(snapshot.getPromptVersionId()).append('\n');
+        sb.append("modelConfigId:").append(snapshot.getModelConfigId()).append('\n');
+        sb.append("promptTemplate:").append(snapshot.getPromptTemplate() == null ? "" : snapshot.getPromptTemplate()).append('\n');
+        sb.append("datasetHash:").append(snapshot.getDatasetHash() == null ? "" : snapshot.getDatasetHash()).append('\n');
+        RunSnapshot.ModelConfigSnapshot model = snapshot.getModelConfigSnapshot();
+        sb.append("modelConfig:").append(model.getProvider()).append('|').append(model.getModel()).append('|')
+                .append(model.getParameters() == null ? "" : model.getParameters().toString()).append('\n');
+        for (RunSnapshot.MetricDefinitionSnapshot metric : snapshot.getMetricDefinitions()) {
+            sb.append("metric:").append(metric.getName()).append('|')
+                    .append(metric.getConfig() == null ? "" : metric.getConfig().toString()).append('\n');
+        }
+        for (Map.Entry<String, String> entry : snapshot.getSoftwareVersions().entrySet()) {
             sb.append("software:").append(entry.getKey()).append('=').append(entry.getValue()).append('\n');
         }
         return sb.toString();
     }
 
-    private String computeHash(String input) {
+    private String computeLegacyHash(String input) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));

@@ -15,7 +15,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 
 @Service
 public class JudgeService {
@@ -182,11 +181,11 @@ public class JudgeService {
             if (humanPositive == judgePositive) correct++;
         }
 
-        double pearson = (varHuman > 0 && varJudge > 0) ? cov / Math.sqrt(varHuman * varJudge) : 0.0;
+        Double pearson = (n > 1 && varHuman > 0 && varJudge > 0) ? cov / Math.sqrt(varHuman * varJudge) : null;
 
-        List<Integer> humanRanks = rankTransform(humanScores);
-        List<Integer> judgeRanks = rankTransform(judgeScores);
-        double spearman = computeSpearman(humanRanks, judgeRanks);
+        List<Double> humanRanks = rankTransform(humanScores);
+        List<Double> judgeRanks = rankTransform(judgeScores);
+        Double spearman = computeSpearman(humanRanks, judgeRanks);
 
         double accuracy = (double) correct / n;
         double cohensKappa = computeCohensKappa(humanScores, judgeScores);
@@ -204,22 +203,36 @@ public class JudgeService {
         );
     }
 
-    private List<Integer> rankTransform(List<Double> scores) {
-        List<Double> sorted = new java.util.ArrayList<>(scores);
-        sorted.sort(Double::compareTo);
-        return scores.stream()
-            .map(s -> sorted.indexOf(s) + 1)
-            .collect(Collectors.toList());
+    private List<Double> rankTransform(List<Double> scores) {
+        List<Integer> order = java.util.stream.IntStream.range(0, scores.size()).boxed()
+                .sorted(java.util.Comparator.comparing(scores::get)).toList();
+        double[] ranks = new double[scores.size()];
+        int start = 0;
+        while (start < order.size()) {
+            int end = start + 1;
+            while (end < order.size() && Double.compare(scores.get(order.get(start)), scores.get(order.get(end))) == 0) end++;
+            double averageRank = ((start + 1) + end) / 2.0;
+            for (int index = start; index < end; index++) ranks[order.get(index)] = averageRank;
+            start = end;
+        }
+        return java.util.Arrays.stream(ranks).boxed().toList();
     }
 
-    private double computeSpearman(List<Integer> ranks1, List<Integer> ranks2) {
+    private Double computeSpearman(List<Double> ranks1, List<Double> ranks2) {
         int n = ranks1.size();
-        double sumD2 = 0.0;
+        if (n < 2) return null;
+        double mean1 = ranks1.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+        double mean2 = ranks2.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+        double covariance = 0, variance1 = 0, variance2 = 0;
         for (int i = 0; i < n; i++) {
-            double d = ranks1.get(i) - ranks2.get(i);
-            sumD2 += d * d;
+            double left = ranks1.get(i) - mean1;
+            double right = ranks2.get(i) - mean2;
+            covariance += left * right;
+            variance1 += left * left;
+            variance2 += right * right;
         }
-        return 1.0 - (6.0 * sumD2) / (n * (n * n - 1));
+        if (variance1 == 0 || variance2 == 0) return null;
+        return covariance / Math.sqrt(variance1 * variance2);
     }
 
     private double computeCohensKappa(List<Double> humanScores, List<Double> judgeScores) {

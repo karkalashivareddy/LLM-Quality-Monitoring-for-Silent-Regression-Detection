@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, setAccessToken, getAccessToken, refreshAccessToken } from "@/api/client";
+import { api, setAccessToken, getAccessToken, refreshAccessToken, clearSessionData } from "@/api/client";
 
 interface User {
   id: string;
@@ -68,15 +68,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await api.post<any>("/auth/login", { email, password });
     const token = data.accessToken ?? data.access_token;
     if (!token) throw new Error("No access token returned by login");
+    const nextUser = normalizeUser(data.user ?? data);
+    if (user && user.id !== nextUser.id) await clearSessionData();
     setAccessToken(token);
-    setUser(normalizeUser(data.user ?? data));
+    setUser(nextUser);
   };
 
   const logout = async () => {
     try {
       await api.post("/auth/logout", {});
     } finally {
-      setAccessToken(null);
+      await clearSessionData();
       setUser(null);
     }
   };

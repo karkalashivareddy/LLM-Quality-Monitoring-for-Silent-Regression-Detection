@@ -8,7 +8,6 @@ import com.klef.llmq.backend.repository.ProjectMemberRepository;
 import com.klef.llmq.backend.security.AuthPrincipal;
 import com.klef.llmq.backend.service.DatasetService;
 import com.klef.llmq.backend.service.EvalRunService;
-import com.klef.llmq.backend.service.PromptVersionService;
 import com.klef.llmq.backend.service.RunSnapshotService;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
@@ -31,17 +30,15 @@ public class JobRunnerController {
     private final ProjectMemberRepository members;
     private final EvalRunService runService;
     private final DatasetService datasetService;
-    private final PromptVersionService promptVersionService;
     private final RunSnapshotService snapshotService;
 
     public JobRunnerController(JobRunner jobRunner, ProjectMemberRepository members,
-                               EvalRunService runService, DatasetService datasetService, PromptVersionService promptVersionService,
+                               EvalRunService runService, DatasetService datasetService,
                                RunSnapshotService snapshotService) {
         this.jobRunner = jobRunner;
         this.members = members;
         this.runService = runService;
         this.datasetService = datasetService;
-        this.promptVersionService = promptVersionService;
         this.snapshotService = snapshotService;
     }
 
@@ -68,22 +65,22 @@ public class JobRunnerController {
 
         List<DatasetItem> datasetItems = datasetService.listItemsByVersionId(projectId, run.getDatasetVersionId());
         if (datasetItems.isEmpty()) throw new IllegalArgumentException("Cannot execute a run with an empty dataset version");
-        snapshotService.createSnapshot(runId, projectId);
-        var prompt = promptVersionService.getByIdAndProjectId(run.getPromptVersionId(), projectId);
+        var snapshot = snapshotService.createSnapshot(runId, projectId);
         List<RunItem> items = datasetItems.stream()
                 .map(di -> new RunItem(null, runId, di.getId(), di.getInput(), di.getExpectedOutput(), di.getRubric(), Instant.now()))
                 .toList();
         List<RunItem> materialized = runService.materializeRunItems(runId, projectId, items);
 
-        jobRunner.startRun(projectId, runId, userId, run.getModelConfigId(), materialized, prompt.getTemplate());
+        jobRunner.startRun(projectId, runId, userId, snapshot, materialized);
     }
 
     @PostMapping("/{runId}/cancel")
     public void cancel(@PathVariable String projectId, @PathVariable String runId,
                        HttpServletRequest http) {
         requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
-        jobRunner.cancelRun(runId);
-        runService.markCancelled(runId, projectId);
+        // Resolve project ownership before touching the in-memory worker flag.
+        runService.getByIdAndProjectId(runId, projectId);
+        if (runService.markCancelled(runId, projectId)) jobRunner.cancelRun(runId, projectId);
     }
 
     private void requireRole(String projectId, HttpServletRequest http, java.util.Set<Role> allowed) {

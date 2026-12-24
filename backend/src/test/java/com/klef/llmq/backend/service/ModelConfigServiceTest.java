@@ -1,6 +1,7 @@
 package com.klef.llmq.backend.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -50,5 +51,14 @@ class ModelConfigServiceTest {
 
         assertThat(updated.getEncryptedApiKey()).isEqualTo("already-encrypted");
         verify(encryption, never()).encrypt(any());
+    }
+
+    @Test
+    void rejectsUnrecognizedParametersThatCouldCarryCredentials() {
+        assertThatThrownBy(() -> service.create("project-1", "model", "openai", "gpt-test",
+                Map.of("apiKey", "plaintext-secret"), "plain-key"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Unsupported model parameter");
+        verify(models, never()).save(any());
     }
 }

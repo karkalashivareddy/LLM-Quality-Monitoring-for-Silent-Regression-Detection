@@ -3,6 +3,7 @@ package com.klef.llmq.backend.domain;
 import java.time.Instant;
 import java.util.UUID;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -30,6 +31,8 @@ public class EvalRun {
     private Instant startedAt;
     private Instant completedAt;
     private Instant createdAt;
+    @Version
+    private Long version;
 
     protected EvalRun() {}
 
@@ -66,4 +69,5 @@ public class EvalRun {
     public Instant getCompletedAt() { return completedAt; }
     public void setCompletedAt(Instant completedAt) { this.completedAt = completedAt; }
     public Instant getCreatedAt() { return createdAt; }
+    public Long getVersion() { return version; }
 }

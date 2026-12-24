@@ -3,6 +3,8 @@ package com.klef.llmq.backend.domain;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.UUID;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
@@ -30,6 +32,7 @@ public class RunSnapshot {
     private Map<String, String> softwareVersions;
 
     private String snapshotHash;
+    private int schemaVersion;
     private Instant createdAt;
 
     protected RunSnapshot() {}
@@ -39,6 +42,15 @@ public class RunSnapshot {
                        String datasetHash, ModelConfigSnapshot modelConfigSnapshot,
                        List<MetricDefinitionSnapshot> metricDefinitions,
                        Map<String, String> softwareVersions, String snapshotHash, Instant createdAt) {
+        this(id, runId, projectId, datasetVersionId, promptVersionId, modelConfigId, promptTemplate,
+                datasetHash, modelConfigSnapshot, metricDefinitions, softwareVersions, snapshotHash, 0, createdAt);
+    }
+
+    public RunSnapshot(String id, String runId, String projectId, String datasetVersionId,
+                       String promptVersionId, String modelConfigId, String promptTemplate,
+                       String datasetHash, ModelConfigSnapshot modelConfigSnapshot,
+                       List<MetricDefinitionSnapshot> metricDefinitions,
+                       Map<String, String> softwareVersions, String snapshotHash, int schemaVersion, Instant createdAt) {
         this.id = id;
         this.runId = runId;
         this.projectId = projectId;
@@ -48,9 +60,10 @@ public class RunSnapshot {
         this.promptTemplate = promptTemplate;
         this.datasetHash = datasetHash;
         this.modelConfigSnapshot = modelConfigSnapshot;
-        this.metricDefinitions = metricDefinitions;
-        this.softwareVersions = softwareVersions;
+        this.metricDefinitions = metricDefinitions == null ? List.of() : List.copyOf(metricDefinitions);
+        this.softwareVersions = softwareVersions == null ? Map.of() : Map.copyOf(softwareVersions);
         this.snapshotHash = snapshotHash;
+        this.schemaVersion = schemaVersion;
         this.createdAt = createdAt;
     }
 
@@ -67,6 +80,7 @@ public class RunSnapshot {
     public List<MetricDefinitionSnapshot> getMetricDefinitions() { return metricDefinitions; }
     public Map<String, String> getSoftwareVersions() { return softwareVersions; }
     public String getSnapshotHash() { return snapshotHash; }
+    public int getSchemaVersion() { return schemaVersion; }
     public Instant getCreatedAt() { return createdAt; }
 
     public static class ModelConfigSnapshot {
@@ -79,7 +93,7 @@ public class RunSnapshot {
         public ModelConfigSnapshot(String provider, String model, Map<String, Object> parameters) {
             this.provider = provider;
             this.model = model;
-            this.parameters = parameters;
+            this.parameters = parameters == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(parameters));
         }
 
         public String getProvider() { return provider; }
@@ -95,7 +109,7 @@ public class RunSnapshot {
 
         public MetricDefinitionSnapshot(String name, Map<String, Object> config) {
             this.name = name;
-            this.config = config;
+            this.config = config == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(config));
         }
 
         public String getName() { return name; }

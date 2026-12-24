@@ -89,6 +89,13 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
+export async function clearSessionData() {
+  await queryClient.cancelQueries();
+  queryClient.clear();
+  accessToken = null;
+  refreshPromise = null;
+}
+
 export async function refreshAccessToken(): Promise<string> {
   if (refreshPromise) return refreshPromise;
   

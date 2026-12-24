@@ -18,8 +18,8 @@ public final class CalibrationFixture {
     ) {}
 
     public record CalibrationReport(
-        double pearsonCorrelation,
-        double spearmanCorrelation,
+        Double pearsonCorrelation,
+        Double spearmanCorrelation,
         double accuracy,
         double cohensKappa,
         int sampleSize,

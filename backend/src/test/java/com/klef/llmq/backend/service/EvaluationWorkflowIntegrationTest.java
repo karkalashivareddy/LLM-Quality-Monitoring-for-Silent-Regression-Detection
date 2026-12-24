@@ -8,9 +8,11 @@ import com.klef.llmq.backend.domain.EvalRun;
 import com.klef.llmq.backend.domain.Project;
 import com.klef.llmq.backend.domain.ProjectMember;
 import com.klef.llmq.backend.domain.Role;
+import com.klef.llmq.backend.domain.RunItem;
 import com.klef.llmq.backend.domain.User;
 import com.klef.llmq.backend.domain.UserStatus;
 import com.klef.llmq.backend.provider.MockProvider;
+import com.klef.llmq.backend.executor.JobRunner;
 import com.klef.llmq.backend.repository.AlertRepository;
 import com.klef.llmq.backend.repository.ProjectRepository;
 import com.klef.llmq.backend.repository.ProjectMemberRepository;
@@ -54,6 +56,7 @@ class EvaluationWorkflowIntegrationTest extends AbstractIntegrationTest {
     @Autowired GatePolicyService gates;
     @Autowired AlertRepository alerts;
     @Autowired TrendPointRepository trends;
+    @Autowired JobRunner jobRunner;
 
     @AfterEach
     void restoreMockProvider() {
@@ -107,6 +110,60 @@ class EvaluationWorkflowIntegrationTest extends AbstractIntegrationTest {
             Thread.sleep(25);
         } while (System.nanoTime() < trendDeadline);
         assertThat(trendPoints).hasSize(4);
+    }
+
+    @Test
+    void interruptedRunResumesPendingItemsFromItsVerifiedSnapshot() throws Exception {
+        String projectId = UUID.randomUUID().toString();
+        var dataset = datasets.create(projectId, "recovery", "restart recovery test");
+        var version = datasets.createVersion("test-user", projectId, dataset.getId(), "v1", List.of(
+                new DatasetItem(null, null, "restart case", MOCK_OUTPUT, "match", List.of(), Instant.now())));
+        var prompt = prompts.create(projectId, "recovery prompt", "{{input}}", "recovery");
+        var model = models.create(projectId, "recovery mock", "mock", "mock-model", Map.of(), null);
+        EvalRun run = runs.create(projectId, version.getId(), prompt.getId(), model.getId());
+        snapshots.createSnapshot(run.getId(), projectId);
+        List<RunItem> items = List.of(new RunItem(null, run.getId(), "dataset-item-recovery", "restart case",
+                MOCK_OUTPUT, "match", Instant.now()));
+        runs.materializeRunItems(run.getId(), projectId, items);
+
+        jobRunner.recoverInterruptedRuns();
+
+        long deadline = System.nanoTime() + java.time.Duration.ofSeconds(5).toNanos();
+        EvalRun latest;
+        do {
+            latest = runs.getByIdAndProjectId(run.getId(), projectId);
+            if ("COMPLETED".equals(latest.getStatus()) || "FAILED".equals(latest.getStatus())) break;
+            Thread.sleep(20);
+        } while (System.nanoTime() < deadline);
+        assertThat(latest.getStatus()).isEqualTo("COMPLETED");
+        assertThat(runs.listItems(projectId, run.getId())).singleElement()
+                .extracting(RunItem::getStatus).isEqualTo("COMPLETED");
+    }
+
+    @Test
+    void simultaneousMaterializationCreatesOneSetOfRunItems() throws Exception {
+        String projectId = UUID.randomUUID().toString();
+        var dataset = datasets.create(projectId, "concurrent", "materialization race test");
+        var version = datasets.createVersion("test-user", projectId, dataset.getId(), "v1", List.of(
+                new DatasetItem(null, null, "case", "answer", "match", List.of(), Instant.now())));
+        EvalRun run = runs.create(projectId, version.getId(), "prompt-id", "model-id");
+        List<RunItem> proposed = List.of(new RunItem(null, run.getId(), "dataset-item-race", "case", "answer", "match", Instant.now()));
+        java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(2);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.ExecutorService callers = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var first = callers.submit(() -> { ready.countDown(); start.await(); return runs.materializeRunItems(run.getId(), projectId, proposed); });
+            var second = callers.submit(() -> { ready.countDown(); start.await(); return runs.materializeRunItems(run.getId(), projectId, proposed); });
+            assertThat(ready.await(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+            first.get(10, java.util.concurrent.TimeUnit.SECONDS);
+            second.get(10, java.util.concurrent.TimeUnit.SECONDS);
+        } finally {
+            callers.shutdownNow();
+        }
+        assertThat(runs.listItems(projectId, run.getId())).hasSize(1);
+        assertThat(runs.getByIdAndProjectId(run.getId(), projectId).getTotalItems()).isEqualTo(1);
+        runs.failRun(run.getId(), projectId);
     }
 
     private EvalRun executeRun(String projectId, String datasetVersionId, String promptId, String modelId,

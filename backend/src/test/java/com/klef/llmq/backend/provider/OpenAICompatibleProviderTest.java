@@ -5,12 +5,29 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import io.netty.util.concurrent.DefaultEventExecutor;
 
 class OpenAICompatibleProviderTest {
+    @Test
+    void connectionResolverRejectsAResolvedPrivateAddress() throws Exception {
+        DefaultEventExecutor executor = new DefaultEventExecutor();
+        try {
+            var resolver = new OpenAICompatibleProvider.ValidatedAddressResolverGroup(
+                    new com.klef.llmq.backend.crypto.SSRFGuard()).createResolver(executor);
+            var resolution = resolver.resolve(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 443));
+            resolution.awaitUninterruptibly();
+            assertFalse(resolution.isSuccess());
+            assertInstanceOf(com.klef.llmq.backend.crypto.SSRFGuard.SSRFException.class, resolution.cause());
+        } finally {
+            executor.shutdownGracefully().syncUninterruptibly();
+        }
+    }
+
     @Test
     void mapsCompletionRequestAndResponseThroughOpenAiCompatibleContract() throws Exception {
         AtomicInteger requests = new AtomicInteger();
@@ -41,7 +58,8 @@ class OpenAICompatibleProviderTest {
             assertEquals(3, response.getPromptTokens());
             assertEquals(2, response.getCompletionTokens());
             assertEquals("stop", response.getFinishReason());
-            assertTrue(response.getMetadata().containsKey("raw"));
+            assertTrue(response.getLatencyMs() >= 0);
+            assertTrue(response.getMetadata().isEmpty());
             assertEquals(1, requests.get());
         }
     }
@@ -61,6 +79,21 @@ class OpenAICompatibleProviderTest {
             assertThrows(OpenAICompatibleProvider.ProviderException.class,
                     () -> provider.complete(new LLMRequest("prompt", Map.of(), 10, 0.0)));
             assertEquals(0, redirectDestinationRequests.get(), "provider must not follow a redirect to another host");
+        }
+    }
+
+    @Test
+    void recordsElapsedProviderLatency() throws Exception {
+        try (LocalServer local = new LocalServer(exchange -> {
+            try { Thread.sleep(35); }
+            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+            respond(exchange, 200, """
+                    {"choices":[{"message":{"content":"done"},"finish_reason":"stop"}],"usage":{}}
+                    """);
+        })) {
+            OpenAICompatibleProvider provider = new OpenAICompatibleProvider("key", local.baseUrl(), "model");
+            LLMResponse response = provider.complete(new LLMRequest("prompt", Map.of(), 10, 0.0));
+            assertTrue(response.getLatencyMs() >= 25, "latency must include the delayed HTTP response");
         }
     }
 
@@ -85,7 +118,7 @@ class OpenAICompatibleProviderTest {
             OpenAICompatibleProvider.ProviderException failure = assertThrows(
                     OpenAICompatibleProvider.ProviderException.class,
                     () -> provider.complete(new LLMRequest("prompt", Map.of(), 10, 0.0)));
-            assertTrue(failure.getMessage().startsWith("Request failed:"));
+            assertEquals("Provider request failed", failure.getMessage());
         }
     }
 

@@ -1,4 +1,4 @@
-# Implementation progress
+﻿# Implementation progress
 
 Baseline revision 7beb27f376ec4bdd11b2d68bf031e09ee6012c5e.
 
@@ -8,8 +8,8 @@ The packaged application is the original source snapshot. Radar Atlas is a targe
 |---|---|---|
 | 0 Baseline | Complete | `npm ci`; `npm run test:run` (7 files / 36 tests); `npm run lint` (exit 0, five baseline warnings); `npm run build`; `npx playwright test --workers=1 --timeout=60000` (6 passed); JDK 21 `mvnw verify` (220 tests, BUILD SUCCESS). Docker MongoDB 7 Testcontainers ran. Audit repro harness matched Holm, McNemar, power and single-pair findings. Details in this file and TOOLING-AND-LICENSE-REVIEW.md. |
 | 1 Statistical correctness | Complete | G1 methods and API evidence implemented; 71 targeted tests and full Java 21 `mvnw verify` pass (243 tests, JaCoCo checks pass). |
-| 2 Execution and security | In progress | Review executor, authorization, snapshots, provider egress, persistence and ownership flows against BACKEND-REMEDIATION.md and the technical audit. |
-| 3 Design foundation | Pending | |
+| 2 Execution and security | Complete | Temurin Java 21 `mvnw -B verify`: 255 tests passed, JaCoCo checks passed; frontend 37 tests, lint exit 0 (five known warnings), production build passed. |
+| 3 Design foundation | In progress | Establish Radar Atlas visual tokens, original vector artwork and responsive shell against the supplied native-size references. | |
 | 4 Public and authentication | Pending | |
 | 5 Authenticated workspace | Pending | |
 | 6 Cross-system validation | Pending | |
@@ -17,7 +17,7 @@ The packaged application is the original source snapshot. Radar Atlas is a targe
 
 Append dated entries with commands, results, relevant changed paths and unresolved blockers. Never mark unexecuted tests as passed.
 
-## 2026-12-24 — Phase 0 isolated baseline
+## 2026-12-24 â€” Phase 0 isolated baseline
 
 - Created worktree `C:\Users\karka\LLMQ-Radar-Atlas-Implementation` on branch `codex/radar-atlas-implementation` at `7beb27f376ec4bdd11b2d68bf031e09ee6012c5e`, the baseline named by the kit. The original `main` worktree and its four untracked backend artifacts were left untouched.
 - Applied the kit's authored `AGENTS.md`, project skills and `docs/radar-atlas/` overlay after verifying that all non-AGENTS targets were absent. Preserved the original repository guidance as `docs/radar-atlas-upstream-AGENTS.md`.
@@ -30,7 +30,7 @@ Append dated entries with commands, results, relevant changed paths and unresolv
 - User requested unused Docker image cleanup. After Testcontainers finished, `docker image prune --all --force` reclaimed 9.188 GB. Images still referenced by containers and volumes were retained.
 - Phase 0 gate: PASS. Phase 1 begins with independent known-answer and boundary tests for the reproduced statistical defects. No production source code has yet been changed.
 
-## 2026-12-24 — Phase 1 statistical correctness
+## 2026-12-24 â€” Phase 1 statistical correctness
 
 - Corrected Holm step-down adjustment and input validation, exact two-sided McNemar calculations at large and near-balanced counts, paired binary power and normal-approximation tail handling, and paired bootstrap alpha/order-statistic validation.
 - Reworked detector decisions to require paired evidence, Holm-adjusted significance, practical tolerance, and familywise intervals. Underpowered and degenerate evidence remains `INCONCLUSIVE`; binary intervals use a distribution-free Hoeffding bound. Added explicit statistical method, sample count, direction, tolerance, correction and decision fields to metric comparison responses, with nullable defaults for old stored reports.
@@ -39,6 +39,15 @@ Append dated entries with commands, results, relevant changed paths and unresolv
 - Full backend verification regenerated committed visual-review screenshots in `docs/qa/review-evidence`; restored those generated files to the baseline afterwards. No screenshot is claimed as new design evidence.
 - Statistical contract: `STATISTICAL-DECISION-RULE.md`. Phase 1 gate: PASS. No unresolved statistical blocker recorded.
 
-## 2026-12-24 — Continuous implementation directive
+## 2026-12-24 â€” Continuous implementation directive
 
 - Owner instruction overrides the earlier stop-after-phase rule: continue through all remaining phases autonomously, run and fix phase gates, record evidence, commit locally, then continue. Stop only after complete verification or a genuine external blocker; continue all independent work while blocked. Do not push or deploy.
+
+## 2026-12-24 â€” Phase 2 execution and security
+
+- Pinned run snapshots to canonical, ordered JSON and schema-versioned HMAC-SHA256 integrity checks. Legacy SHA-256 snapshots retain exact-format verification. Concurrent snapshot creation uses unique insert and validates the winning record.
+- Reworked run materialization for concurrent requests with deterministic run-item identifiers and a versioned compare-and-set transition. Added an integration test proving concurrent requests materialize one set. Queue saturation persists FAILED; cancellation checks role and project ownership before touching active jobs; restart recovery verifies snapshots and resumes pending work with at-least-once provider-call semantics.
+- Evaluation execution now uses frozen snapshot prompts, provider, model and non-secret parameters. Credential lookup stays project scoped. Added resolved-address checks at socket connection, disabled redirects, removed raw model response persistence, and made latency measurement monotonic.
+- Added bounded project-aware request inputs, finite gate policy validation, model parameter allowlists, stable average rank ties, batched comparison scores and default-policy regression alerts. Rate limiting ignores spoofed forwarding headers and bounds process-local buckets. Authentication logout and account switches clear cached project data.
+- Updated BOLA test request fixture to be valid under new input limits. Full gate: Temurin Java 21 `backend\\mvnw.cmd -B verify` PASS, 255 tests, zero failures/errors/skips; JaCoCo checks passed. Frontend `npm run test:run` PASS (8 files / 37 tests), `npm run lint` exit 0 (five established warnings), `npm run build` PASS. Docker MongoDB 7 Testcontainers integration tests ran.
+- Operational limitations are documented in `EXECUTION-SECURITY-CONTRACT.md`: rate limits are per process, trusted reverse-proxy identity is not configured, key rotation requires snapshot re-signing, and crash recovery may repeat an in-flight provider call. These remain explicit deployment considerations.

@@ -3,6 +3,7 @@ package com.klef.llmq.backend.executor;
 import com.klef.llmq.backend.crypto.EncryptionService;
 import com.klef.llmq.backend.crypto.SSRFGuard;
 import com.klef.llmq.backend.domain.EvalRun;
+import com.klef.llmq.backend.domain.RunSnapshot;
 import com.klef.llmq.backend.domain.RunItem;
 import com.klef.llmq.backend.provider.LLMProvider;
 import com.klef.llmq.backend.provider.LLMRequest;
@@ -13,6 +14,7 @@ import com.klef.llmq.backend.provider.OpenAICompatibleProvider.ProviderException
 import com.klef.llmq.backend.repository.RunItemRepository;
 import com.klef.llmq.backend.service.EvalRunService;
 import com.klef.llmq.backend.service.ModelConfigService;
+import com.klef.llmq.backend.service.RunSnapshotService;
 import com.klef.llmq.backend.service.TrendService;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
@@ -22,6 +24,7 @@ import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -31,6 +34,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.context.event.EventListener;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @Service
@@ -45,6 +51,7 @@ public class JobRunner {
     private final EncryptionService encryptionService;
     private final SSRFGuard ssrfGuard;
     private final TrendService trendService;
+    private final RunSnapshotService snapshotService;
 
     private final Map<String, CachedProvider> providerCache = new ConcurrentHashMap<>();
     private final Map<String, JobContext> activeJobs = new ConcurrentHashMap<>();
@@ -57,7 +64,8 @@ public class JobRunner {
                      MockProvider mockProvider,
                      EncryptionService encryptionService,
                      SSRFGuard ssrfGuard,
-                     TrendService trendService) {
+                     TrendService trendService,
+                     RunSnapshotService snapshotService) {
         this.runService = runService;
         this.runItemRepository = runItemRepository;
         this.modelConfigService = modelConfigService;
@@ -65,6 +73,7 @@ public class JobRunner {
         this.encryptionService = encryptionService;
         this.ssrfGuard = ssrfGuard;
         this.trendService = trendService;
+        this.snapshotService = snapshotService;
 
         ThreadFactory factory = r -> {
             Thread t = new Thread(r, "eval-worker");
@@ -73,6 +82,38 @@ public class JobRunner {
         };
         this.executor = new ThreadPoolExecutor(poolSize, poolSize, 60L, TimeUnit.SECONDS,
                 new ArrayBlockingQueue<>(queueSize), factory, new ThreadPoolExecutor.AbortPolicy());
+    }
+
+    /** Resume pending items after a clean or unclean restart; provider calls are at-least-once. */
+    @EventListener(ApplicationReadyEvent.class)
+    public void recoverInterruptedRuns() {
+        var page = runService.findRunning(PageRequest.of(0, 100));
+        while (true) {
+            for (EvalRun run : page.getContent()) {
+                try {
+                    if (!snapshotService.verifyIntegrity(run.getId(), run.getProjectId())) {
+                        throw new IllegalStateException("Snapshot integrity check failed");
+                    }
+                    RunSnapshot snapshot = snapshotService.getByRunId(run.getId(), run.getProjectId());
+                    List<RunItem> pending = runService.listItems(run.getProjectId(), run.getId()).stream()
+                            .filter(item -> "PENDING".equals(item.getStatus())).toList();
+                    if (pending.isEmpty()) {
+                        runService.failRun(run.getId(), run.getProjectId());
+                        continue;
+                    }
+                    startRun(run.getProjectId(), run.getId(), "system-recovery", snapshot, pending);
+                } catch (Exception recoveryFailure) {
+                    log.error("Could not recover interrupted run runId={} errorType={}", run.getId(),
+                            recoveryFailure.getClass().getSimpleName());
+                    try { runService.failRun(run.getId(), run.getProjectId()); }
+                    catch (Exception persistenceFailure) {
+                        log.error("Could not persist interrupted run failure runId={}", run.getId(), persistenceFailure);
+                    }
+                }
+            }
+            if (page.isLast()) break;
+            page = runService.findRunning(page.nextPageable());
+        }
     }
 
     @PreDestroy
@@ -88,15 +129,26 @@ public class JobRunner {
         }
     }
 
-    public void startRun(String projectId, String runId, String userId, String modelConfigId, List<RunItem> items, String promptTemplate) {
+    public void startRun(String projectId, String runId, String userId, RunSnapshot snapshot, List<RunItem> items) {
+        EvalRun persisted = runService.getByIdAndProjectId(runId, projectId);
+        if (!"RUNNING".equals(persisted.getStatus())) return;
         JobContext context = activeJobs.compute(runId, (id, existing) -> {
-            if (existing == null) return new JobContext(runId, projectId, userId, modelConfigId, items, promptTemplate);
-            if (!existing.started.get()) existing.configure(projectId, userId, modelConfigId, items, promptTemplate);
+            if (existing == null) return new JobContext(runId, projectId, userId, snapshot, items);
+            if (!existing.started.get()) existing.configure(projectId, userId, snapshot, items);
             return existing;
         });
         // only submit execution once
         if (context.started.compareAndSet(false, true)) {
-            executor.submit(() -> executeRun(context));
+            try {
+                executor.execute(() -> executeRun(context));
+            } catch (RejectedExecutionException rejected) {
+                activeJobs.remove(runId, context);
+                context.started.set(false);
+                runService.failRun(runId, projectId);
+                emitProgress(context, "FAILED", 0, context.items.size(), context.items.size());
+                context.completeEmitters();
+                throw new IllegalStateException("Evaluation queue is full; run was marked failed", rejected);
+            }
         }
     }
 
@@ -123,11 +175,11 @@ public class JobRunner {
         return emitter;
     }
 
-    public void cancelRun(String runId) {
+    public boolean cancelRun(String runId, String projectId) {
         JobContext context = activeJobs.get(runId);
-        if (context != null) {
-            context.cancelled.set(true);
-        }
+        if (context == null || !java.util.Objects.equals(context.projectId, projectId)) return false;
+        context.cancelled.set(true);
+        return true;
     }
 
     private void executeRun(JobContext context) {
@@ -137,17 +189,15 @@ public class JobRunner {
             AtomicInteger completed = new AtomicInteger(0);
             AtomicInteger failed = new AtomicInteger(0);
 
-            LLMProvider provider = resolveProvider(context.modelConfigId, context.projectId);
+            LLMProvider provider = resolveProvider(context);
 
             for (RunItem item : context.items) {
                 if (context.cancelled.get()) {
-                    runService.failItem(runId, context.projectId, item.getId(), "Run cancelled");
-                    failed.incrementAndGet();
-                    emitProgress(context, "CANCELLED", completed.get(), context.items.size(), failed.get());
-                    continue;
+                    break;
                 }
                 try {
-                    Map<String, Object> parameters = modelParameters(context.modelConfigId, context.projectId);
+                    Map<String, Object> parameters = context.modelConfigSnapshot.getParameters() == null
+                            ? Map.of() : context.modelConfigSnapshot.getParameters();
                     double temperature = numericParameter(parameters, "temperature", 0.7);
                     int maxTokens = (int) numericParameter(parameters, "maxTokens", numericParameter(parameters, "max_tokens", 1000));
                     Map<String, Object> providerParameters = new java.util.HashMap<>();
@@ -167,11 +217,12 @@ public class JobRunner {
                 }
             }
 
-            if (!context.cancelled.get()) {
-                emitProgress(context, "COMPLETED", completed.get(), context.items.size(), failed.get());
+            EvalRun finalRun = runService.getByIdAndProjectId(runId, context.projectId);
+            String terminalStatus = context.cancelled.get() ? "CANCELLED" : finalRun.getStatus();
+            emitProgress(context, terminalStatus, finalRun.getCompletedItems(), finalRun.getTotalItems(), finalRun.getFailedItems());
+            if ("COMPLETED".equals(finalRun.getStatus())) {
                 try {
-                    EvalRun finalRun = runService.getByIdAndProjectId(runId, context.projectId);
-                    if ("COMPLETED".equals(finalRun.getStatus())) trendService.recordFromRun(runId, context.projectId);
+                    trendService.recordFromRun(runId, context.projectId);
                 } catch (Exception trendError) {
                     log.warn("Could not record trend points for completed runId={} errorType={}", runId,
                             trendError.getClass().getSimpleName());
@@ -189,33 +240,33 @@ public class JobRunner {
         }
     }
 
-    private LLMProvider resolveProvider(String modelConfigId, String projectId) {
-        if (modelConfigId == null || modelConfigId.isBlank()) {
+    private LLMProvider resolveProvider(JobContext context) {
+        String modelConfigId = context.modelConfigId;
+        String projectId = context.projectId;
+        RunSnapshot.ModelConfigSnapshot frozen = context.modelConfigSnapshot;
+        if (modelConfigId == null || modelConfigId.isBlank() || frozen == null) {
             throw new IllegalStateException("A model configuration is required for evaluation");
         }
-        var modelConfig = modelConfigService.getByIdAndProjectId(modelConfigId, projectId);
-        if (modelConfig.getProvider() != null && modelConfig.getProvider().equalsIgnoreCase("mock")) {
+        if (frozen.getProvider() != null && frozen.getProvider().equalsIgnoreCase("mock")) {
             return mockProvider;
         }
-        Map<String, Object> parameters = modelConfig.getParameters() == null ? Map.of() : modelConfig.getParameters();
-        String baseUrl = (String) parameters.getOrDefault("baseUrl", "https://api.openai.com/v1");
+        Map<String, Object> parameters = frozen.getParameters() == null ? Map.of() : frozen.getParameters();
+        String baseUrl = (String) parameters.getOrDefault("baseUrl", parameters.getOrDefault("base_url", "https://api.openai.com/v1"));
         ssrfGuard.validateUrl(baseUrl, false);
-        String cacheKey = modelConfigId + ":" + projectId;
+        // The secret remains a write-only model-config reference. All non-secret
+        // execution settings come from the immutable run snapshot.
+        var credential = modelConfigService.getByIdAndProjectId(modelConfigId, projectId);
+        String cacheKey = modelConfigId + ":" + projectId + ":" + context.snapshotHash;
         CachedProvider cached = providerCache.compute(cacheKey, (key, existing) -> {
-            if (existing != null && java.util.Objects.equals(existing.updatedAt(), modelConfig.getUpdatedAt())) return existing;
-            String apiKey = encryptionService.decrypt(modelConfig.getEncryptedApiKey());
+            if (existing != null && java.util.Objects.equals(existing.updatedAt(), credential.getUpdatedAt())) return existing;
+            String apiKey = encryptionService.decrypt(credential.getEncryptedApiKey());
             if (apiKey == null || apiKey.isBlank()) {
                 throw new IllegalStateException("Provider credential is missing; configure a credential or select Mock");
             }
-            return new CachedProvider(modelConfig.getUpdatedAt(),
-                    new OpenAICompatibleProvider(apiKey, baseUrl, modelConfig.getModel()));
+            return new CachedProvider(credential.getUpdatedAt(),
+                    new OpenAICompatibleProvider(apiKey, baseUrl, frozen.getModel(), ssrfGuard));
         });
         return cached.provider();
-    }
-
-    private Map<String, Object> modelParameters(String modelConfigId, String projectId) {
-        var model = modelConfigService.getByIdAndProjectId(modelConfigId, projectId);
-        return model.getParameters() == null ? Map.of() : model.getParameters();
     }
 
     private double numericParameter(Map<String, Object> parameters, String name, double defaultValue) {
@@ -277,6 +328,8 @@ public class JobRunner {
         volatile String projectId;
         volatile String userId;
         volatile String modelConfigId;
+        volatile RunSnapshot.ModelConfigSnapshot modelConfigSnapshot;
+        volatile String snapshotHash;
         volatile List<RunItem> items;
         volatile String promptTemplate;
         final AtomicBoolean cancelled = new AtomicBoolean(false);
@@ -293,13 +346,21 @@ public class JobRunner {
             this.promptTemplate = promptTemplate;
         }
 
-        synchronized void configure(String projectId, String userId, String modelConfigId, List<RunItem> items, String promptTemplate) {
+        JobContext(String runId, String projectId, String userId, RunSnapshot snapshot, List<RunItem> items) {
+            this(runId, projectId, userId, snapshot.getModelConfigId(), items, snapshot.getPromptTemplate());
+            this.modelConfigSnapshot = snapshot.getModelConfigSnapshot();
+            this.snapshotHash = snapshot.getSnapshotHash();
+        }
+
+        synchronized void configure(String projectId, String userId, RunSnapshot snapshot, List<RunItem> items) {
             if (started.get()) return;
             this.projectId = projectId;
             this.userId = userId;
-            this.modelConfigId = modelConfigId;
+            this.modelConfigId = snapshot.getModelConfigId();
+            this.modelConfigSnapshot = snapshot.getModelConfigSnapshot();
+            this.snapshotHash = snapshot.getSnapshotHash();
             this.items = items;
-            this.promptTemplate = promptTemplate;
+            this.promptTemplate = snapshot.getPromptTemplate();
         }
 
         void addEmitter(SseEmitter emitter) { emitters.put(emitter, Boolean.TRUE); }

@@ -20,6 +20,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.TreeSet;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,6 +68,9 @@ public class ComparisonService {
         List<RegressionDetector.MetricConfig> metricConfigs = policy.getMetrics().stream()
                 .map(m -> new RegressionDetector.MetricConfig(m.getName(), m.isBinary(), m.getTolerance(), m.isHigherIsBetter()))
                 .toList();
+        if (metricConfigs.isEmpty() || metricConfigs.size() > 64) {
+            throw new IllegalArgumentException("Comparison requires between 1 and 64 configured metrics");
+        }
         for (RegressionDetector.MetricConfig config : metricConfigs) {
             if (metricRegistry.get(config.name()) == null) {
                 throw new IllegalArgumentException("Configured metric is not registered: " + config.name());
@@ -79,6 +84,14 @@ public class ComparisonService {
             throw new IllegalArgumentException("Runs must contain the same dataset items; missing or extra pairs are not compared");
         }
         if (pairedItemIds.isEmpty()) throw new IllegalArgumentException("No paired dataset items are available");
+        if (pairedItemIds.size() > 5_000) throw new IllegalArgumentException("A comparison cannot exceed 5,000 paired items");
+
+        List<String> runItemIds = new ArrayList<>(baselineByDatasetItem.values().stream().map(RunItem::getId).toList());
+        runItemIds.addAll(candidateByDatasetItem.values().stream().map(RunItem::getId).toList());
+        Map<String, Score> scoresByItemAndMetric = scores.findByRunItemIdIn(runItemIds).stream()
+                .collect(Collectors.toMap(scoreKey(), Function.identity(), (first, duplicate) -> {
+                    throw new IllegalArgumentException("Duplicate metric score for a run item");
+                }));
 
         int binaryColumns = (int) metricConfigs.stream().filter(RegressionDetector.MetricConfig::isBinary).count();
         int continuousColumns = metricConfigs.size() - binaryColumns;
@@ -96,8 +109,8 @@ public class ComparisonService {
             int binaryIndex = 0;
             int continuousIndex = 0;
             for (RegressionDetector.MetricConfig config : metricConfigs) {
-                Score baselineScore = scores.findByRunItemIdAndMetricName(baselineItem.getId(), config.name());
-                Score candidateScore = scores.findByRunItemIdAndMetricName(candidateItem.getId(), config.name());
+                Score baselineScore = scoresByItemAndMetric.get(scoreKey(baselineItem.getId(), config.name()));
+                Score candidateScore = scoresByItemAndMetric.get(scoreKey(candidateItem.getId(), config.name()));
                 if (baselineScore == null || candidateScore == null) {
                     throw new IllegalArgumentException("Metric " + config.name() + " is missing a score for a paired item");
                 }
@@ -170,11 +183,14 @@ public class ComparisonService {
         return result;
     }
 
+    private Function<Score, String> scoreKey() { return score -> scoreKey(score.getRunItemId(), score.getMetricName()); }
+    private String scoreKey(String runItemId, String metricName) { return runItemId + "\u0000" + metricName; }
+
     private GatePolicy defaultPolicy(String projectId) {
         List<GatePolicy.MetricGateConfig> metrics = List.of(
                 metricConfig("exact_match", true, 0.05, true),
                 metricConfig("latency_ms", false, 100.0, false));
-        return new GatePolicy(GatePolicy.newId(), projectId, "default", "Default gate policy",
+        return new GatePolicy("system-default-v1", projectId, "Default", "Built-in default policy version 1",
                 0.05, 0.8, metrics, Instant.now());
     }
 

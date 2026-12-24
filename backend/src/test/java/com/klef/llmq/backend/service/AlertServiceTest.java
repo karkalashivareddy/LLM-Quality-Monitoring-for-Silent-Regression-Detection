@@ -51,11 +51,12 @@ class AlertServiceTest {
     }
 
     @Test
-    void passAndUnlinkedDefaultPolicyDoNotCreateAlerts() {
+    void passDoesNotCreateAlertAndBuiltInDefaultPolicyDoes() {
         service.generateFromComparison(report("PASS", "gate-1"));
         service.generateFromComparison(report("REGRESSION", null));
 
-        verify(alerts, never()).save(any());
+        verify(alerts).save(any());
+        verify(alerts).findByComparisonReportIdAndGatePolicyIdAndType("comparison-1", null, "REGRESSION_DETECTED");
     }
 
     private ComparisonReport report(String verdict, String policyId) {

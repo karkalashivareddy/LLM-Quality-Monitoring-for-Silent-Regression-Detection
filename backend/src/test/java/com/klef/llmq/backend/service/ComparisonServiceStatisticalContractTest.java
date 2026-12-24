@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -45,8 +46,10 @@ class ComparisonServiceStatisticalContractTest {
         registry.registerDefaults();
         service = new ComparisonService(runs, runItems, scores, policies, reports, registry, alerts);
         scoreRows = new HashMap<>();
-        when(scores.findByRunItemIdAndMetricName(anyString(), anyString())).thenAnswer(invocation ->
-                scoreRows.get(invocation.getArgument(0) + ":" + invocation.getArgument(1)));
+        when(scores.findByRunItemIdIn(anyList())).thenAnswer(invocation -> {
+            List<String> itemIds = invocation.getArgument(0);
+            return scoreRows.values().stream().filter(score -> itemIds.contains(score.getRunItemId())).toList();
+        });
         when(reports.save(any(ComparisonReport.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 

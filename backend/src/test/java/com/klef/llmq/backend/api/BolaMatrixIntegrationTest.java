@@ -90,7 +90,7 @@ class BolaMatrixIntegrationTest extends AbstractIntegrationTest {
         mvc.perform(post("/api/v1/projects/" + projectId + "/datasets/missing-dataset/versions")
                 .header("Authorization", "Bearer " + viewerToken)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"description\":\"viewer write attempt\",\"items\":[]}"))
+                .content("{\"description\":\"viewer write attempt\",\"items\":[{\"input\":\"valid item\",\"expectedOutput\":\"expected\",\"rubric\":\"check\",\"tags\":[]}]}"))
             .andExpect(status().isForbidden());
     }
 

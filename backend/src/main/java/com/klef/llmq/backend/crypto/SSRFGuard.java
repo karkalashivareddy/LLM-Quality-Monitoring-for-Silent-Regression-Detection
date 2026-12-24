@@ -95,6 +95,13 @@ public class SSRFGuard {
         return false;
     }
 
+    /** Called by the HTTP client's resolver on the exact addresses it will connect to. */
+    public void validateResolvedAddress(InetAddress address) {
+        if (address == null || isBlocked(address)) {
+            throw new SSRFException("Provider destination resolved to a private or reserved address");
+        }
+    }
+
     private boolean isInCidrs(int ipInt, int bits) {
         for (String cidr : BLOCKED_CIDRS) {
             if (cidr.contains("/")) {

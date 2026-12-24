@@ -12,8 +12,17 @@ import com.klef.llmq.backend.repository.ScoreRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,13 +32,15 @@ public class EvalRunService {
     private final RunItemRepository runItems;
     private final ScoreRepository scores;
     private final MetricRegistry metricRegistry;
+    private final MongoTemplate mongo;
 
     public EvalRunService(EvalRunRepository runs, RunItemRepository runItems, 
-                          ScoreRepository scores, MetricRegistry metricRegistry) {
+                          ScoreRepository scores, MetricRegistry metricRegistry, MongoTemplate mongo) {
         this.runs = runs;
         this.runItems = runItems;
         this.scores = scores;
         this.metricRegistry = metricRegistry;
+        this.mongo = mongo;
     }
 
     public Page<EvalRun> findByProjectId(String projectId, Pageable pageable) {
@@ -39,6 +50,8 @@ public class EvalRunService {
     public Page<EvalRun> findByProjectIdAndStatus(String projectId, String status, Pageable pageable) {
         return runs.findByProjectIdAndStatus(projectId, status, pageable);
     }
+
+    public Page<EvalRun> findRunning(Pageable pageable) { return runs.findByStatus("RUNNING", pageable); }
 
     public EvalRun getByIdAndProjectId(String id, String projectId) {
         EvalRun run = runs.findById(id).orElseThrow(() -> new IllegalArgumentException("Eval run not found"));
@@ -55,36 +68,51 @@ public class EvalRunService {
         return runs.save(run);
     }
 
-    @Transactional
     public List<RunItem> materializeRunItems(String runId, String projectId, List<RunItem> items) {
         EvalRun run = getByIdAndProjectId(runId, projectId);
-        // Idempotent: if already started, return existing items.
         if (!"PENDING".equals(run.getStatus()) && !"QUEUED".equals(run.getStatus())) {
             return runItems.findByRunId(runId);
         }
-        run.setStatus("RUNNING");
-        run.setStartedAt(Instant.now());
-        run.setTotalItems(items.size());
-        run.setCompletedItems(0);
-        run.setFailedItems(0);
-        runs.save(run);
-
-        Instant now = Instant.now();
-        List<RunItem> saved = new java.util.ArrayList<>();
-        for (RunItem item : items) {
-            RunItem toSave = new RunItem(RunItem.newId(), runId, item.getDatasetItemId(), item.getInput(),
-                    item.getExpectedOutput(), item.getRubric(), now);
-            saved.add(runItems.save(toSave));
+        if (items == null || items.isEmpty() || items.size() > 5_000) {
+            throw new IllegalArgumentException("Run materialization requires 1 to 5,000 items");
         }
-        return saved;
+        Set<String> datasetItemIds = new HashSet<>();
+        Instant now = Instant.now();
+        for (RunItem item : items) {
+            if (item.getDatasetItemId() == null || !datasetItemIds.add(item.getDatasetItemId())) {
+                throw new IllegalArgumentException("Run items require unique dataset item identities");
+            }
+            String stableId = java.util.UUID.nameUUIDFromBytes((runId + ":" + item.getDatasetItemId())
+                    .getBytes(StandardCharsets.UTF_8)).toString();
+            RunItem toSave = new RunItem(stableId, runId, item.getDatasetItemId(), item.getInput(),
+                    item.getExpectedOutput(), item.getRubric(), now);
+            try { runItems.insert(toSave); }
+            catch (DuplicateKeyException alreadyMaterialized) { /* deterministic identity makes retry idempotent */ }
+        }
+        Long currentVersion = run.getVersion();
+        long nextVersion = currentVersion == null ? 0 : currentVersion + 1;
+        Query claim = Query.query(Criteria.where("_id").is(runId).and("projectId").is(projectId)
+                .and("status").in("PENDING", "QUEUED").and("version").is(currentVersion));
+        Update update = new Update().set("status", "RUNNING").set("startedAt", now)
+                .set("totalItems", items.size()).set("completedItems", 0).set("failedItems", 0)
+                .set("version", nextVersion);
+        EvalRun claimed = mongo.findAndModify(claim, update, FindAndModifyOptions.options().returnNew(true), EvalRun.class);
+        if (claimed != null) return runItems.findByRunId(runId);
+
+        EvalRun latest = getByIdAndProjectId(runId, projectId);
+        if (!"PENDING".equals(latest.getStatus()) && !"QUEUED".equals(latest.getStatus())) {
+            return runItems.findByRunId(runId);
+        }
+        throw new IllegalStateException("Run could not be claimed for execution");
     }
     @Transactional
-    public void markCancelled(String runId, String projectId) {
+    public boolean markCancelled(String runId, String projectId) {
         EvalRun run = getByIdAndProjectId(runId, projectId);
-        if ("COMPLETED".equals(run.getStatus())) return;
+        if (List.of("COMPLETED", "FAILED", "CANCELLED").contains(run.getStatus())) return false;
         run.setStatus("CANCELLED");
         run.setCompletedAt(Instant.now());
         runs.save(run);
+        return true;
     }
 
     public List<RunItem> listItems(String projectId, String runId) {

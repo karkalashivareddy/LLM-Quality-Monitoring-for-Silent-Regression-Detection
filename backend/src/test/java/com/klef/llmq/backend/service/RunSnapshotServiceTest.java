@@ -20,6 +20,7 @@ import com.klef.llmq.backend.repository.ModelConfigRepository;
 import com.klef.llmq.backend.repository.PromptVersionRepository;
 import com.klef.llmq.backend.repository.RunSnapshotRepository;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,7 +47,8 @@ class RunSnapshotServiceTest {
         metricRegistry.register(new LatencyMetric());
 
         service = new RunSnapshotService(snapshotRepository, runRepository, promptRepository,
-                datasetVersionRepository, modelConfigRepository, metricRegistry);
+                datasetVersionRepository, modelConfigRepository, metricRegistry,
+                new SnapshotIntegrityService(java.util.Base64.getEncoder().encodeToString(new byte[32])));
     }
 
     @Test
@@ -72,7 +74,7 @@ class RunSnapshotServiceTest {
                 "openai", "gpt-4", Map.of("temperature", 0.7, "maxTokens", 1000), "", Instant.now());
         when(modelConfigRepository.findById(modelConfigId)).thenReturn(java.util.Optional.of(modelConfig));
 
-        when(snapshotRepository.save(any(RunSnapshot.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(snapshotRepository.insert(any(RunSnapshot.class))).thenAnswer(inv -> inv.getArgument(0));
 
         RunSnapshot snapshot = service.createSnapshot(runId, projectId);
 
@@ -83,6 +85,7 @@ class RunSnapshotServiceTest {
         assertThat(snapshot.getModelConfigId()).isEqualTo(modelConfigId);
         assertThat(snapshot.getPromptTemplate()).isEqualTo("Prompt template with {{input}}");
         assertThat(snapshot.getDatasetHash()).isEqualTo("dataset-hash-123");
+        assertThat(snapshot.getSchemaVersion()).isEqualTo(2);
         assertThat(snapshot.getModelConfigSnapshot().getProvider()).isEqualTo("openai");
         assertThat(snapshot.getModelConfigSnapshot().getModel()).isEqualTo("gpt-4");
         assertThat(snapshot.getModelConfigSnapshot().getParameters()).containsEntry("temperature", 0.7);
@@ -93,6 +96,34 @@ class RunSnapshotServiceTest {
         assertThat(snapshot.getSoftwareVersions()).containsKeys("java", "spring-boot");
         assertThat(snapshot.getSnapshotHash()).isNotBlank();
         assertThat(snapshot.getCreatedAt()).isNotNull();
+    }
+
+    @Test
+    void canonicalHashIgnoresParameterMapInsertionOrder() {
+        String projectId = "proj-1";
+        String runId = "run-canonical";
+        EvalRun run = new EvalRun(runId, projectId, "ds-canonical", "prompt-canonical", "model-canonical", Instant.EPOCH);
+        when(runRepository.findById(runId)).thenReturn(java.util.Optional.of(run));
+        when(promptRepository.findById("prompt-canonical")).thenReturn(java.util.Optional.of(new PromptVersion(
+                "prompt-canonical", projectId, "Prompt", "{{input}}", "", 1, Instant.EPOCH)));
+        when(datasetVersionRepository.findById("ds-canonical")).thenReturn(java.util.Optional.of(new DatasetVersion(
+                "ds-canonical", "dataset", 1, "", 1, "same-dataset-hash", Instant.EPOCH)));
+        LinkedHashMap<String, Object> firstOrder = new LinkedHashMap<>();
+        firstOrder.put("zeta", 2);
+        firstOrder.put("alpha", 1);
+        ModelConfig model = new ModelConfig("model-canonical", projectId, "Model", "openai", "model",
+                firstOrder, "", Instant.EPOCH);
+        when(modelConfigRepository.findById("model-canonical")).thenReturn(java.util.Optional.of(model));
+        when(snapshotRepository.insert(any(RunSnapshot.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        String firstHash = service.createSnapshot(runId, projectId).getSnapshotHash();
+        LinkedHashMap<String, Object> secondOrder = new LinkedHashMap<>();
+        secondOrder.put("alpha", 1);
+        secondOrder.put("zeta", 2);
+        model.setParameters(secondOrder);
+
+        String secondHash = service.createSnapshot(runId, projectId).getSnapshotHash();
+        assertThat(secondHash).isEqualTo(firstHash);
     }
 
     @Test
@@ -118,7 +149,7 @@ class RunSnapshotServiceTest {
                 "openai", "gpt-4", Map.of("temperature", 0.7), "", Instant.now());
         when(modelConfigRepository.findById(modelConfigId)).thenReturn(java.util.Optional.of(modelConfig));
 
-        when(snapshotRepository.save(any(RunSnapshot.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(snapshotRepository.insert(any(RunSnapshot.class))).thenAnswer(inv -> inv.getArgument(0));
 
         RunSnapshot snapshot = service.createSnapshot(runId, projectId);
 
@@ -152,7 +183,7 @@ class RunSnapshotServiceTest {
                 "openai", "gpt-4", Map.of("temperature", 0.7), "", Instant.now());
         when(modelConfigRepository.findById(modelConfigId)).thenReturn(java.util.Optional.of(modelConfig));
 
-        when(snapshotRepository.save(any(RunSnapshot.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(snapshotRepository.insert(any(RunSnapshot.class))).thenAnswer(inv -> inv.getArgument(0));
 
         RunSnapshot snapshot = service.createSnapshot(runId, projectId);
 

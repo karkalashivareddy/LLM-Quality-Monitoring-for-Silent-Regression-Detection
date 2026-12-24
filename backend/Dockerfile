@@ -16,6 +16,11 @@ FROM eclipse-temurin:21-jre-alpine
 
 WORKDIR /app
 
+# Move the Temurin runtime layer to the supported Alpine 3.25 repositories so
+# the final image receives its current musl and BusyBox security fixes.
+RUN sed -i 's@v3\.24@v3.25@g' /etc/apk/repositories \
+    && apk upgrade --available --no-cache
+
 RUN addgroup -g 1000 -S appgroup && adduser -u 1000 -S appuser -G appgroup
 
 COPY --from=build /app/target/*.jar app.jar

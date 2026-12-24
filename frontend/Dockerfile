@@ -10,17 +10,19 @@ COPY . .
 
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1-alpine-slim
+FROM alpine:3.25
 
-# Refresh Alpine packages at build time so the runtime layer includes available
-# security updates, then explicitly drop back to the image's unprivileged user.
-USER root
-RUN apk upgrade --no-cache
+# Alpine 3.25 carries the patched musl and BusyBox builds. Run nginx without
+# root privileges and keep its PID and cache paths writable by its service user.
+RUN apk add --no-cache nginx \
+    && sed -i '/^user nginx;/d; s|pid /run/nginx.pid;|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf \
+    && mkdir -p /var/cache/nginx /run/nginx /var/lib/nginx/tmp /var/log/nginx \
+    && chown -R nginx:nginx /var/cache/nginx /run/nginx /var/lib/nginx /var/log/nginx
 USER nginx
 
 COPY --from=build /app/dist /usr/share/nginx/html
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/http.d/default.conf
 
 EXPOSE 8080
 

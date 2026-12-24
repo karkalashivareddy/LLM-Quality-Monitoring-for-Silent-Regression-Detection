@@ -10,8 +10,8 @@ The packaged application is the original source snapshot. Radar Atlas is a targe
 | 1 Statistical correctness | Complete | G1 methods and API evidence implemented; 71 targeted tests and full Java 21 `mvnw verify` pass (243 tests, JaCoCo checks pass). |
 | 2 Execution and security | Complete | Temurin Java 21 `mvnw -B verify`: 255 tests passed, JaCoCo checks passed; frontend 37 tests, lint exit 0 (five known warnings), production build passed. |
 | 3 Design foundation | Complete | Paper/forest palette, editorial serif/sans/mono type, textured surface tokens, forest sidebar, responsive workspace shell and keyboard-contained mobile navigation. `npm run test:run` 37 passed; `npm run lint` exit 0 with five established warnings; `npm run build` passed; Playwright 6 passed. | |
-| 4 Public and authentication | In progress | Match the landing artwork/layout and login surface to the reference, with responsive and reduced-motion behavior. | |
-| 5 Authenticated workspace | Pending | |
+| 4 Public and authentication | Complete | Rebuilt reference-matching landing and login, added original accessible SVG radar/dish artwork, keyboard mobile menu and show/hide password. Playwright 6 passed; captured and inspected desktop/tablet/mobile screens down to 320 px. | |
+| 5 Authenticated workspace | In progress | Improve overview and all project pages, charts/tables, responsive behavior and end-to-end authenticated workflows. | |
 | 6 Cross-system validation | Pending | |
 | 7 Handoff | Pending | |
 
@@ -58,3 +58,10 @@ Append dated entries with commands, results, relevant changed paths and unresolv
 - Rebuilt the authenticated shell around the reference's 248 px deep-forest navigation, project scope label, serif wordmark, ruled top bar and textured paper content canvas. Mobile navigation now has dialog semantics, Escape handling and a contained keyboard focus loop.
 - Compared the target composition against the native-size `reference.png` and `screens/03-dashboard.png` during implementation.
 - Verification: `npm run build` PASS; `npm run test:run` PASS (8 files / 37 tests); `npm run lint` exit 0 (five established warnings); `npm run test:e2e -- --workers=1 --timeout=60000` PASS (6 tests, including desktop/tablet/mobile landing and reduced-motion checks).
+
+## 2026-12-24 â€” Phase 4 public and authentication
+
+- Replaced the generic public hero with the Radar Atlas masthead, editorial two-column hierarchy, original conceptual SVG radar instrument and engraved dish, anomaly label, replay affordance, numbered four-step evaluation workflow, three product capabilities and owner attribution. Retained the deterministic paired statistical sample with explicit synthetic-data and method limitations.
+- Rebuilt login with the same visual identity, return-to-product navigation, accessible labelled email/password fields, password visibility control, safe error copy, secure-access cue and the matching signal-instrument figure. No demo credentials or live provider data are shown.
+- Expanded Playwright checks for menu keyboard handling, reduced-motion artwork replay, safe login failures, password visibility, and no horizontal overflow at 320, 360, 375, 390, 768, 1024 and 1440 px. Captured screenshots in `docs/qa/review-evidence/` and inspected desktop and mobile results against the native references.
+- Verification: frontend `npm run build` PASS; `npm run test:run` PASS (8 files / 37 tests); `npm run lint` exit 0 with five established warnings; `npm run test:e2e -- --workers=1 --timeout=60000` PASS (6 tests).

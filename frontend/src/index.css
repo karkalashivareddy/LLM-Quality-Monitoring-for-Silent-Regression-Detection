@@ -202,6 +202,73 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  .radar-figure {
+    width: 100%;
+    max-width: 40rem;
+    justify-self: end;
+    margin: 0;
+    color: #17231e;
+  }
+
+  .radar-figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .radar-labels,
+  .radar-legend {
+    fill: #17231e;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+  }
+
+  .radar-red-label {
+    fill: #b42e20;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .radar-figure figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: -0.2rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+    font-style: italic;
+  }
+
+  .radar-figure figcaption span {
+    font-weight: 700;
+  }
+
+  .radar-figure figcaption button {
+    margin-left: 0.4rem;
+    border: 1px solid hsl(var(--border));
+    padding: 0 0.35rem;
+    font-family: var(--font-sans);
+    font-style: normal;
+    transition: transform 160ms ease, opacity 160ms ease;
+  }
+
+  .radar-figure figcaption button:hover {
+    transform: rotate(20deg);
+  }
+
+  .radar-sweep-replay {
+    transform-origin: 384px 190px;
+    animation: radar-replay 800ms ease-out both;
+  }
+}
+
+@keyframes radar-replay {
+  from { transform: rotate(-65deg); opacity: 0.2; }
+  to { transform: rotate(0); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

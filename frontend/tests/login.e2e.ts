@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+﻿import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -27,13 +27,19 @@ test("submits login by click or Enter through one form and presents a safe 401",
   const form = page.getByRole("form", { name: "Sign in" });
   const submit = form.getByRole("button", { name: "Sign in" });
   await expect(form).toBeVisible();
-  await expect(form.getByLabel("Email")).toHaveAttribute("autocomplete", "email");
-  await expect(form.getByLabel("Password")).toHaveAttribute("autocomplete", "current-password");
+  await expect(form.getByLabel("Email address")).toHaveAttribute("autocomplete", "email");
+  await expect(form.locator("#password")).toHaveAttribute("autocomplete", "current-password");
+  await form.locator("#password").fill("sensitive-value");
+  await form.getByRole("button", { name: "Show password" }).click();
+  await expect(form.locator("#password")).toHaveAttribute("type", "text");
+  await form.getByRole("button", { name: "Hide password" }).click();
+  await expect(form.locator("#password")).toHaveAttribute("type", "password");
+  await form.locator("#password").clear();
   await expect(page.getByText("Demo mode: use any email/password")).toHaveCount(0);
   await page.screenshot({ path: resolve(evidenceDirectory, "login-final-desktop-1440x900.png"), fullPage: true });
 
-  await form.getByLabel("Email").fill("member@example.com");
-  await form.getByLabel("Password").fill("not-a-real-password");
+  await form.getByLabel("Email address").fill("member@example.com");
+  await form.locator("#password").fill("not-a-real-password");
   const firstClick = submit.click();
   await expect(submit).toBeDisabled();
   await page.keyboard.press("Enter");
@@ -46,13 +52,16 @@ test("submits login by click or Enter through one form and presents a safe 401",
   expect(requestBodies).toEqual([{ email: "member@example.com", password: "not-a-real-password" }]);
   await page.screenshot({ path: resolve(evidenceDirectory, "login-final-401-1440x900.png"), fullPage: true });
 
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.reload();
   await expect(form).toBeVisible();
-  await page.screenshot({ path: resolve(evidenceDirectory, "login-final-mobile-390x844.png"), fullPage: true });
-  await form.getByLabel("Email").fill("member@example.com");
-  await form.getByLabel("Password").fill("not-a-real-password");
-  await form.getByLabel("Password").press("Enter");
+  const mobileWidth = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+  expect(mobileWidth.document).toBeLessThanOrEqual(mobileWidth.viewport);
+  await page.screenshot({ path: resolve(evidenceDirectory, "login-final-mobile-375x812.png"), fullPage: true });
+  await form.getByLabel("Email address").fill("member@example.com");
+  await form.locator("#password").fill("not-a-real-password");
+  await form.locator("#password").press("Enter");
   await expect(form.getByRole("alert")).toHaveText("Email or password is incorrect.");
   expect(requestCount).toBe(2);
 });
+

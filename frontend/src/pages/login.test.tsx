@@ -25,8 +25,8 @@ function renderLogin() {
 }
 
 async function fillCredentials(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByRole("textbox", { name: "Email" }), "member@example.com");
-  await user.type(screen.getByLabelText("Password"), "correct-horse-battery");
+  await user.type(screen.getByRole("textbox", { name: "Email address" }), "member@example.com");
+  await user.type(screen.getByLabelText("Password", { selector: "input" }), "correct-horse-battery");
 }
 
 afterEach(() => {
@@ -54,7 +54,7 @@ describe("LoginPage", () => {
     const user = userEvent.setup();
     renderLogin();
     await fillCredentials(user);
-    await user.click(screen.getByLabelText("Password"));
+    await user.click(screen.getByLabelText("Password", { selector: "input" }));
     await user.keyboard("{Enter}");
 
     await waitFor(() => expect(auth.login).toHaveBeenCalledExactlyOnceWith("member@example.com", "correct-horse-battery"));
@@ -111,7 +111,7 @@ describe("LoginPage", () => {
     expect(screen.getByRole("alert").textContent).not.toContain("mongo-secret-host");
 
     auth.login.mockRejectedValueOnce(new TypeError("Failed to fetch private endpoint"));
-    await user.click(screen.getByLabelText("Email"));
+    await user.click(screen.getByLabelText("Email address"));
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Unable to reach LLMQ.");
     expect(screen.getByRole("alert").textContent).not.toContain("private endpoint");

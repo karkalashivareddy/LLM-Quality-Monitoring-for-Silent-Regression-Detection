@@ -9,13 +9,13 @@ test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 test("shows an accessible, clearly labelled deterministic statistical sample", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Your AI changed.*Did its quality/ })).toBeVisible();
-  await expect(page.getByText("Illustrative sample data").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Catch silent quality regressions/ })).toBeVisible();
+  await expect(page.getByText("Illustrative sample result").first()).toBeVisible();
 
-  const artwork = page.getByRole("img", { name: "Paired baseline and candidate quality observations" });
+  const artwork = page.getByRole("img", { name: "Conceptual radar illustration" });
   await expect(artwork).toBeVisible();
-  await expect(artwork.locator("title")).toHaveText("Paired baseline and candidate quality observations");
-  await expect(artwork.locator("desc")).toContainText("24 illustrative baseline and candidate scores");
+  await expect(artwork.locator("title")).toHaveText("Conceptual radar illustration");
+  await expect(artwork.locator("desc")).toContainText("engraved satellite dish");
 
   const result = page.locator("#sample-analysis");
   await expect(result.getByRole("heading", { name: "REGRESSION" })).toBeVisible();
@@ -56,14 +56,16 @@ test("keeps the landing page within desktop, tablet and mobile viewports", async
     { name: "desktop-1440x900", width: 1440, height: 900 },
     { name: "tablet-1024x768", width: 1024, height: 768 },
     { name: "tablet-768x1024", width: 768, height: 1024 },
+    { name: "mobile-375x812", width: 375, height: 812 },
     { name: "mobile-390x844", width: 390, height: 844 },
     { name: "mobile-360x800", width: 360, height: 800 },
+    { name: "mobile-320x720", width: 320, height: 720 },
   ];
 
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Your AI changed.*Did its quality/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Catch silent quality regressions/ })).toBeVisible();
     await page.waitForTimeout(400);
     const dimensions = await page.evaluate(() => ({
       viewport: window.innerWidth,
@@ -76,13 +78,20 @@ test("keeps the landing page within desktop, tablet and mobile viewports", async
       style: "header { position: static !important; }",
     });
   }
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Open navigation" });
+  await menu.click();
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator('button[aria-controls="landing-menu"]')).toHaveAttribute("aria-expanded", "false");
 });
 
 test("reduces the user-triggered artwork transition when reduced motion is requested", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.locator("#sample-analysis").getByRole("button", { name: "Re-run sample calculation" }).click();
-  const duration = await page.locator("#sample-analysis > div").first().evaluate((element) => getComputedStyle(element).animationDuration);
+  await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
+  const duration = await page.locator(".radar-sweep-replay").evaluate((element) => getComputedStyle(element).animationDuration);
   expect(duration).toBe("1e-05s");
 });
 
@@ -90,7 +99,8 @@ test("renders and replays the public landing without uncaught page errors", asyn
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
+  await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
   await page.getByRole("button", { name: "Re-run sample calculation" }).click();
-  await expect(page.getByRole("heading", { name: "REGRESSION" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "REGRESSION", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });

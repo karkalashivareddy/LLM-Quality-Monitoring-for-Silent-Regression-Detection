@@ -2,12 +2,15 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/auth";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { Mail, Lock } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { RadarAtlasFigure } from "@/components/radar-atlas-figure";
+
+const repoUrl = "https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection";
 
 function safeLoginMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -26,6 +29,7 @@ export function LoginPage() {
   const submitting = useRef(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -48,72 +52,82 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
-      <Card className="w-full max-w-md border-border bg-card shadow-xl shadow-black/10">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 font-display text-sm font-bold tracking-tight text-primary" aria-hidden="true">
-            LLMQ
-          </div>
-          <CardTitle className="text-2xl">Welcome back</CardTitle>
-          <CardDescription>Sign in to your LLMQ account</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit} className="space-y-1" aria-label="Sign in" aria-busy={loading}>
-          <CardContent className="space-y-4">
+    <div className="min-h-screen bg-background px-4 text-foreground sm:px-7">
+      <header className="mx-auto flex min-h-[5.5rem] max-w-[100rem] items-center justify-between border-b border-border">
+        <Link to="/" className="flex items-center gap-5" aria-label="LLMQ, return to product">
+          <span className="font-display text-4xl font-bold tracking-tight">LLMQ</span>
+          <span className="hidden border-l border-muted-foreground/60 pl-5 font-display text-sm leading-tight sm:block">LLM Quality Monitoring<br />for Silent Regression Detection</span>
+        </Link>
+        <Link to="/" className="font-display text-lg font-bold hover:text-primary">← <span className="hidden sm:inline">Back to product</span><span className="sm:hidden">Back</span></Link>
+      </header>
+      <main className="mx-auto grid min-h-[calc(100vh-10.5rem)] max-w-[100rem] items-center gap-8 py-9 lg:grid-cols-[0.84fr_1.16fr] lg:gap-12">
+        <section className="mx-auto w-full max-w-[42rem] lg:mx-0" aria-labelledby="login-heading">
+          <p className="editorial-kicker mb-8 inline-block bg-[#d8dfc7] px-3 py-2 text-primary">Radar Atlas / Hybrid preview</p>
+          <h1 id="login-heading" className="font-display text-5xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-6xl">Sign in to LLMQ</h1>
+          <p className="mt-4 font-display text-xl sm:text-2xl">Access your quality monitoring workspace.</p>
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5" aria-label="Sign in" aria-busy={loading}>
             {error && (
-              <div id="sign-in-error" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+              <div id="sign-in-error" className="border border-destructive bg-destructive/10 p-3 text-sm text-destructive" role="alert">
                 {error}
               </div>
             )}
             <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium">Email</label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setError(null);
-                  }}
-                  className="pl-10"
-                  required
-                  autoComplete="email"
-                  disabled={loading}
-                  aria-describedby={error ? "sign-in-error" : undefined}
-                />
-              </div>
+              <label htmlFor="email" className="font-display text-lg font-bold">Email address</label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  setError(null);
+                }}
+                className="h-12 border-foreground bg-surface px-4 font-mono text-base placeholder:text-muted-foreground/80"
+                required
+                autoComplete="email"
+                disabled={loading}
+                aria-describedby={error ? "sign-in-error" : undefined}
+              />
             </div>
             <div className="space-y-2">
-              <label htmlFor="password" className="text-sm font-medium">Password</label>
+              <label htmlFor="password" className="font-display text-lg font-bold">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   value={password}
                   onChange={(event) => {
                     setPassword(event.target.value);
                     setError(null);
                   }}
-                  className="pl-10"
+                  className="h-12 border-foreground bg-surface px-4 pr-12 font-mono text-base placeholder:text-muted-foreground/80"
                   required
                   autoComplete="current-password"
                   disabled={loading}
                   aria-describedby={error ? "sign-in-error" : undefined}
                 />
+                <button type="button" className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted-foreground hover:text-foreground" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+                  {showPassword ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
+                </button>
               </div>
             </div>
-          </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full" size="lg" loading={loading}>
-              Sign in
+            <Button type="submit" className="h-14 w-full justify-center gap-3 font-display text-xl font-bold" loading={loading}>
+              Sign in <ArrowRight className="size-5" aria-hidden="true" />
             </Button>
-          </CardFooter>
-        </form>
-      </Card>
+          </form>
+          <p className="mt-6 flex items-center gap-3 font-display text-lg font-bold"><ShieldCheck className="size-7 text-primary" aria-hidden="true" />Secure workspace access</p>
+        </section>
+        <div className="hidden border-l border-border pl-5 lg:block">
+          <div className="max-w-[54rem]">
+            <RadarAtlasFigure figureNumber="02" caption="Signal instrument" />
+          </div>
+        </div>
+      </main>
+      <footer className="mx-auto flex max-w-[100rem] flex-wrap items-center justify-between gap-3 border-t border-border py-4 font-display text-sm">
+        <span className="font-bold">LLMQ <span className="ml-4 border-l border-border pl-4 font-normal">LLM Quality Monitoring for Silent Regression Detection</span></span>
+        <nav className="flex gap-4" aria-label="Footer"><span>Project owner · Karkala Shiva Reddy</span><a href={repoUrl} target="_blank" rel="noreferrer">GitHub ↗</a><Link to="/">Product</Link></nav>
+      </footer>
     </div>
   );
 }

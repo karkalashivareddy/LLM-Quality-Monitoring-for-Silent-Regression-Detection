@@ -1,10 +1,10 @@
-import { useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Activity, AlertTriangle, ArrowRight, BarChart3, Check, CircleHelp, FlaskConical,
-  GitCompareArrows, Layers3, LockKeyhole, Play, ShieldCheck,
+  Activity, AlertTriangle, ArrowRight, BarChart3, Bell, Check, CircleHelp, Database, FlaskConical,
+  Layers3, Menu, Play, ShieldCheck, X,
 } from "lucide-react";
-import { RegressionObservatory } from "@/components/regression-observatory";
+import { RadarAtlasFigure } from "@/components/radar-atlas-figure";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calculateObservatoryDemo } from "@/lib/observatory-demo";
@@ -13,26 +13,35 @@ const docsUrl = "https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for
 const repoUrl = "https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection";
 
 const capabilities = [
-  { icon: GitCompareArrows, title: "Paired comparisons", description: "Compare baseline and candidate results case by case so the analysis keeps each observation paired." },
-  { icon: BarChart3, title: "Uncertainty in view", description: "Inspect paired confidence intervals, adjusted p-values, practical thresholds and sample-size guidance." },
-  { icon: ShieldCheck, title: "Quality gate policies", description: "Set metric direction and tolerance, then review a verdict with the evidence behind it." },
-  { icon: FlaskConical, title: "Repeatable evaluations", description: "Run controlled datasets with versioned prompts and model configurations." },
-  { icon: Layers3, title: "Traceable inputs", description: "Keep dataset versions, prompt versions and evaluation results connected to a project." },
-  { icon: LockKeyhole, title: "Project-scoped access", description: "Keep project data behind authenticated, role-aware API access." },
+  { icon: ShieldCheck, title: "Quality gates", description: "Turn statistical results into clear release decisions with tolerance thresholds and confidence control." },
+  { icon: Bell, title: "Alerts", description: "Get notified when a significant regression is detected, with its paired estimate and interval." },
+  { icon: Layers3, title: "Architecture", description: "A modular pipeline for evaluation, statistical comparison and gated release." },
 ];
 
 const workflow = [
-  "Choose a baseline run",
-  "Choose a candidate run",
-  "Pair the same cases",
-  "Estimate uncertainty",
-  "Apply metric policy",
-  "Review the evidence",
+  { label: "Dataset", icon: Database, copy: "Prepare a paired evaluation dataset." },
+  { label: "Evaluate", icon: FlaskConical, copy: "Run baseline and candidate models." },
+  { label: "Compare", icon: BarChart3, copy: "Estimate paired differences and uncertainty." },
+  { label: "Gate", icon: ShieldCheck, copy: "Apply quality rules to guide release." },
 ];
 
 export function LandingPage() {
   const [analysis, setAnalysis] = useState(calculateObservatoryDemo);
   const [revision, setRevision] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const rerunSample = () => {
     setAnalysis(calculateObservatoryDemo());
@@ -54,79 +63,56 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-xl">
-        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-semibold tracking-tight" aria-label="LLMQ home">
-            <span className="grid size-8 place-items-center rounded-lg border border-primary/30 bg-primary/10 text-primary"><Activity className="size-4" aria-hidden="true" /></span>
-            LLMQ
+      <header className="border-b border-border bg-background">
+        <nav className="mx-auto flex min-h-[4.25rem] max-w-[86rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+          <Link to="/" className="flex shrink-0 items-center gap-4" aria-label="LLMQ home">
+            <span className="font-display text-3xl font-bold tracking-tight sm:text-4xl">LLMQ</span>
+            <span className="hidden border-l border-muted-foreground/60 pl-4 font-display text-xs leading-tight sm:block md:text-sm">LLM Quality Monitoring for<br />Silent Regression Detection</span>
           </Link>
-          <div className="hidden items-center gap-7 md:flex">
-            <a href="#method" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Method</a>
-            <a href="#capabilities" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Capabilities</a>
-            <a href="#sample-analysis" className="text-sm text-muted-foreground transition-colors hover:text-foreground">Sample analysis</a>
-            <a href={docsUrl} target="_blank" rel="noreferrer" className="text-sm text-muted-foreground transition-colors hover:text-foreground">API contract</a>
+          <div className="hidden items-center gap-5 lg:flex">
+            <a href="#method" className="font-display text-sm hover:text-primary">Product</a>
+            <a href="#sample-analysis" className="font-display text-sm hover:text-primary">Statistics</a>
+            <a href="#capabilities" className="font-display text-sm hover:text-primary">Architecture</a>
+            <a href={repoUrl} target="_blank" rel="noreferrer" className="font-display text-sm hover:text-primary">GitHub ↗</a>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link to="/login" className="inline-flex h-9 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Sign in</Link>
-            <Link to="/login" className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Open workspace</Link>
+          <div className="flex items-center gap-2">
+            <button ref={menuButtonRef} type="button" className="grid size-10 place-items-center border border-border lg:hidden" aria-expanded={menuOpen} aria-controls="landing-menu" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}</button>
+            <Link to="/login" className="hidden px-3 py-2 text-sm font-medium hover:bg-accent sm:inline-flex">Sign in</Link>
+            <Link to="/login" className="inline-flex items-center gap-2 bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 sm:px-4">Open workspace <ArrowRight className="size-4" aria-hidden="true" /></Link>
           </div>
         </nav>
+        {menuOpen && <nav id="landing-menu" className="grid gap-1 border-t border-border px-4 py-3 lg:hidden" aria-label="Mobile navigation"><a onClick={() => setMenuOpen(false)} className="px-2 py-2" href="#method">Product</a><a onClick={() => setMenuOpen(false)} className="px-2 py-2" href="#sample-analysis">Statistics</a><a onClick={() => setMenuOpen(false)} className="px-2 py-2" href="#capabilities">Architecture</a><a className="px-2 py-2" href={repoUrl} target="_blank" rel="noreferrer">GitHub ↗</a><Link className="px-2 py-2" to="/login">Sign in</Link></nav>}
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:px-8 lg:pb-24 lg:pt-20" aria-labelledby="hero-heading">
-          <div className="max-w-xl">
-            <p className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-primary"><span className="size-1.5 rounded-full bg-primary" /> Quality engineering for generative AI</p>
-            <h1 id="hero-heading" className="text-balance font-display text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              Your AI changed.<br />Did its quality?
+        <section className="mx-auto grid max-w-[86rem] items-center gap-3 px-4 pb-5 pt-8 sm:px-6 md:grid-cols-[1fr_1fr] md:gap-0 lg:px-8 lg:pb-6 lg:pt-8" aria-labelledby="hero-heading">
+          <div className="relative z-10 max-w-[38rem]">
+            <p className="editorial-kicker mb-6 inline-flex bg-[#d8dfc7] px-2 py-1.5 text-primary">Radar Atlas / Hybrid preview</p>
+            <h1 id="hero-heading" className="text-balance font-display text-[2.9rem] font-bold leading-[0.98] tracking-[-0.045em] sm:text-6xl lg:text-[4.1rem]">
+              Catch silent<br className="hidden sm:block" /> quality regressions
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Compare model and prompt versions with paired evaluation, statistical evidence and explainable quality gates.
+            <p className="mt-5 max-w-lg font-display text-lg leading-[1.35] sm:text-2xl">
+              Compare model outputs with paired statistical tests and release gates.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/login" className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-8 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">Open workspace <ArrowRight className="size-4" aria-hidden="true" /></Link>
-              <a href="#sample-analysis" className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-input bg-background px-8 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><Play className="size-4" aria-hidden="true" /> Inspect sample analysis</a>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/login" className="inline-flex h-12 items-center gap-3 bg-primary px-7 font-display text-base font-bold text-primary-foreground hover:bg-primary/90">Explore dashboard <ArrowRight className="size-4" aria-hidden="true" /></Link>
+              <a href="#sample-analysis" className="inline-flex h-12 items-center gap-2 border border-border px-5 text-sm font-medium hover:bg-accent"><Play className="size-4" aria-hidden="true" /> Inspect sample</a>
             </div>
-            <p className="mt-5 text-xs text-muted-foreground">The visualization uses fixed illustrative data. It is not connected to a model provider.</p>
+            <p className="mt-4 max-w-md text-xs text-muted-foreground">Illustrative instrument artwork. Sample values below are synthetic and are not connected to a model provider.</p>
           </div>
-          <RegressionObservatory analysis={analysis} revision={revision} />
-        </section>
-
-        <section className="border-y border-border bg-surface/60" aria-labelledby="problem-heading">
-          <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-2 md:gap-12 lg:px-8 lg:py-16">
-            <div>
-              <h2 id="problem-heading" className="max-w-md font-display text-2xl font-semibold tracking-tight sm:text-3xl">Healthy infrastructure can still return weaker answers.</h2>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted-foreground sm:text-base">Availability and latency tell you whether a service is responding. They do not tell you whether a model update changed answer quality on the cases that matter.</p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-border bg-card p-4">
-                <p className="text-sm font-semibold">Operational signals</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Uptime, errors and response time.</p>
-              </div>
-              <div className="rounded-lg border border-primary/30 bg-primary/[0.06] p-4">
-                <p className="text-sm font-semibold text-foreground">Quality evidence</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Paired score changes, uncertainty and configured tolerance.</p>
-              </div>
-            </div>
-          </div>
+          <RadarAtlasFigure />
         </section>
 
         <section id="method" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8 lg:py-20" aria-labelledby="method-heading">
-          <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
-            <div>
-              <p className="mb-3 text-sm font-medium text-primary">How comparison works</p>
-              <h2 id="method-heading" className="font-display text-3xl font-semibold tracking-tight">Keep the cases paired. Make uncertainty visible.</h2>
-              <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">A comparison uses corresponding observations from baseline and candidate runs. Statistical evidence and practical tolerance both inform the quality-gate verdict.</p>
-            </div>
-            <ol className="grid gap-3 sm:grid-cols-2">
-              {workflow.map((step, index) => (
-                <li key={step} className="flex items-start gap-3 rounded-lg border border-border bg-card p-4">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-md bg-secondary text-xs font-semibold text-secondary-foreground">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="pt-0.5 text-sm font-medium">{step}</span>
+          <p className="editorial-kicker border-t border-border pt-4">Evaluation workflow</p>
+          <ol className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {workflow.map(({ label, icon: Icon, copy }, index) => (
+                <li key={label} className="flex items-start gap-3 border-r border-border pr-4 last:border-0">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#d8dfc7] font-mono text-xs font-bold">{String(index + 1).padStart(2, "0")}</span>
+                  <div><h3 className="font-display text-xl font-bold">{label}</h3><p className="mt-2 flex gap-2 text-sm leading-relaxed text-muted-foreground"><Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{copy}</p></div>
                 </li>
               ))}
-            </ol>
-          </div>
+          </ol>
         </section>
 
         <section id="capabilities" className="border-y border-border bg-surface/50" aria-labelledby="capabilities-heading">
@@ -180,7 +166,7 @@ export function LandingPage() {
             <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
               <h3 className="text-sm font-semibold">Method and limits</h3>
               <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
-                <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span>Paired sign-flip test: {analysis.permutations.toLocaleString()} permutations, seed {analysis.seed}, two-sided α = 0.05.</span></li>
+                <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span>Paired sign-flip test: {analysis.permutations.toLocaleString()} permutations, seed {analysis.seed}, two-sided Î± = 0.05.</span></li>
                 <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span>Paired percentile bootstrap: {analysis.bootstrapResamples.toLocaleString()} resamples, same seed; interval is for candidate minus baseline.</span></li>
                 <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><span>Configured illustrative tolerance: ±{analysis.tolerance.toFixed(2)} score points; higher scores are better.</span></li>
               </ul>
@@ -215,8 +201,9 @@ export function LandingPage() {
             </ul>
           </nav>
         </div>
-        <div className="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">LLMQ · LLM quality monitoring</div>
+        <div className="flex flex-wrap justify-between gap-2 border-t border-border px-4 py-4 text-xs text-muted-foreground"><span>Project owner · Karkala Shiva Reddy</span><span>LLMQ · LLM quality monitoring</span></div>
       </footer>
     </div>
   );
 }
+

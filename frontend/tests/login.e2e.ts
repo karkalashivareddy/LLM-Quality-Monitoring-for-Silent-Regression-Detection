@@ -7,7 +7,7 @@ const evidenceDirectory = resolve(process.cwd(), "../docs/qa/final-visual-review
 
 test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 
-test("submits login by click or Enter through one form and presents a safe 401", async ({ page }) => {
+test("submits login by click or Enter through one form and presents a safe 401", async ({ page, browserName }) => {
   let requestCount = 0;
   const requestBodies: unknown[] = [];
 
@@ -37,7 +37,9 @@ test("submits login by click or Enter through one form and presents a safe 401",
   await expect(form.locator("#password")).toHaveAttribute("type", "password");
   await form.locator("#password").clear();
   await expect(page.getByText("Demo mode: use any email/password")).toHaveCount(0);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.screenshot({ path: resolve(evidenceDirectory, "login-final-desktop-1440x900.png"), fullPage: true });
+  if (browserName === "chromium") await expect(page).toHaveScreenshot("radar-atlas-login-desktop.png", { fullPage: true, animations: "disabled", caret: "hide" });
 
   await form.getByLabel("Email address").fill("member@example.com");
   await form.locator("#password").fill("not-a-real-password");
@@ -61,6 +63,7 @@ test("submits login by click or Enter through one form and presents a safe 401",
   expect(mobileWidth.document).toBeLessThanOrEqual(mobileWidth.viewport);
   await expectNoAccessibilityViolations(page, "login at 375px", [".radar-figure"]);
   await page.screenshot({ path: resolve(evidenceDirectory, "login-final-mobile-375x812.png"), fullPage: true });
+  if (browserName === "chromium") await expect(page).toHaveScreenshot("radar-atlas-login-mobile.png", { fullPage: true, animations: "disabled", caret: "hide" });
   await form.getByLabel("Email address").fill("member@example.com");
   await form.locator("#password").fill("not-a-real-password");
   await form.locator("#password").press("Enter");

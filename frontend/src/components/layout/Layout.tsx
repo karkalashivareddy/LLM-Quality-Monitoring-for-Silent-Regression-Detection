@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/use-auth";
 import { useProject } from "@/api/hooks";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getPageTitle, getWorkspaceHref } from "@/lib/navigation";
+import { getWorkspaceHref } from "@/lib/navigation";
 
 const sections = [
   { label: "Overview", icon: CircleGauge, path: "overview" },
@@ -34,7 +34,6 @@ export function Layout() {
   const sidebarRef = useRef<HTMLElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const menuWasOpenRef = useRef(false);
-  const title = getPageTitle(location.pathname);
   const userInitial = (user?.name || user?.email || "U").slice(0, 1).toUpperCase();
   const projectBase = projectId ? `/projects/${projectId}` : "/projects";
 
@@ -88,7 +87,7 @@ export function Layout() {
         aria-modal={mobileMenuOpen ? true : undefined}
         aria-label={mobileMenuOpen ? "Workspace navigation" : "Main navigation"}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[15.5rem] flex-col border-r border-[#678171]/40 bg-[#102c20] text-[#f6f1e6] shadow-2xl shadow-black/20 transition-transform duration-200 ease-out",
+          "fixed inset-y-0 left-0 z-50 flex w-[11.5rem] flex-col border-r border-[#678171]/40 bg-[#102c20] text-[#f6f1e6] shadow-2xl shadow-black/20 transition-transform duration-200 ease-out motion-reduce:transition-none",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
@@ -122,7 +121,7 @@ export function Layout() {
         <nav className="mt-5 flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Workspace">
           {sections.map(({ label, icon: Icon, path }) => {
             const target = getWorkspaceHref(projectId, path);
-            const disabledForNoProject = !projectId && path !== "projects" && path !== "overview";
+            const disabledForNoProject = !projectId && path !== "projects";
 
             return (
               <NavLink
@@ -134,7 +133,7 @@ export function Layout() {
                 tabIndex={disabledForNoProject ? -1 : undefined}
                 className={({ isActive }) => cn(
                   "group flex items-center gap-3 border-l-2 px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce7d5]",
-                  isActive
+                  isActive && !disabledForNoProject
                     ? "border-[#b6cd82] bg-[#31593d] text-white"
                     : "border-transparent text-[#d6ddce] hover:bg-white/10 hover:text-white",
                   disabledForNoProject && "pointer-events-none cursor-not-allowed text-[#c8d2bd]",
@@ -169,7 +168,7 @@ export function Layout() {
         </div>
       </aside>
 
-      <main className="min-h-screen lg:pl-[15.5rem]">
+      <main className="min-h-screen lg:pl-[11.5rem]">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#a9ad99] bg-[#f6f1e6]/95 px-4 backdrop-blur-xl sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -183,7 +182,7 @@ export function Layout() {
             </button>
             <div>
               <p className="editorial-kicker text-muted-foreground">LLM Quality Monitoring</p>
-              <p className="truncate font-display text-lg font-bold text-foreground">{title}</p>
+              <p className="truncate font-display text-lg font-bold text-foreground">{projectId ? project?.name ?? "Loading project" : "All projects"}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
@@ -199,8 +198,8 @@ export function Layout() {
             </span>
           </div>
         </header>
-        <div className="page-atmosphere min-h-[calc(100vh-4rem)] p-4 sm:p-6 xl:p-8">
-          <Outlet />
+        <div className="page-atmosphere min-h-[calc(100vh-4rem)] p-4 sm:p-5 xl:p-6">
+          <div key={location.pathname} className="observatory-reveal"><Outlet /></div>
         </div>
       </main>
     </div>

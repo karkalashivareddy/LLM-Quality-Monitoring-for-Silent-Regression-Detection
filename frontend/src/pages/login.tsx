@@ -60,12 +60,12 @@ export function LoginPage() {
         </Link>
         <Link to="/" className="font-display text-lg font-bold hover:text-primary">← <span className="hidden sm:inline">Back to product</span><span className="sm:hidden">Back</span></Link>
       </header>
-      <main className="mx-auto grid min-h-[calc(100vh-10.5rem)] max-w-[100rem] items-center gap-8 py-9 lg:grid-cols-[0.84fr_1.16fr] lg:gap-12">
+      <main className="mx-auto grid min-h-[calc(100vh-10.5rem)] max-w-[100rem] content-start items-start gap-8 py-8 lg:grid-cols-[0.84fr_1.16fr] lg:items-center lg:gap-12 lg:py-7">
         <section className="mx-auto w-full max-w-[42rem] lg:mx-0" aria-labelledby="login-heading">
-          <p className="editorial-kicker mb-8 inline-block bg-[#d8dfc7] px-3 py-2 text-primary">Radar Atlas / Hybrid preview</p>
+          <p className="editorial-kicker mb-5 inline-block bg-[#d8dfc7] px-3 py-2 text-primary">Radar Atlas / Hybrid preview</p>
           <h1 id="login-heading" className="font-display text-5xl font-bold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-6xl">Sign in to LLMQ</h1>
           <p className="mt-4 font-display text-xl sm:text-2xl">Access your quality monitoring workspace.</p>
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5" aria-label="Sign in" aria-busy={loading}>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4" aria-label="Sign in" aria-busy={loading}>
             {error && (
               <div id="sign-in-error" className="border border-destructive bg-destructive/10 p-3 text-sm text-destructive" role="alert">
                 {error}
@@ -120,7 +120,7 @@ export function LoginPage() {
         </section>
         <div className="hidden border-l border-border pl-5 lg:block">
           <div className="max-w-[54rem]">
-            <RadarAtlasFigure figureNumber="02" caption="Signal instrument" />
+            <RadarAtlasFigure figureNumber="02" caption="Signal instrument" className="max-w-[48rem]" />
           </div>
         </div>
       </main>

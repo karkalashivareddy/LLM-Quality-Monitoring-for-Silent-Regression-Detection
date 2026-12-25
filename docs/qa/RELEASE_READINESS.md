@@ -34,6 +34,26 @@ npm run test:e2e -- --workers=2 --reporter=line
 
 Container integration used the committed Compose configuration plus a session-only ignored override for a fixed local port and isolated networks. See the evidence notes in `docs/qa/final-visual-review/README.md`; do not reuse test credentials.
 
+## Visual and browser follow-up — 2026-12-25, starting from 1748cff
+
+This follow-up records the local frontend design pass. It does not supersede historical backend/Compose evidence and does not clear the visual or manual acceptance blockers. The implementation review reused already installed, licensed project-local skills and existing pinned browser tooling; no dependencies or upstream skill files were imported.
+
+| Gate | Result | Current evidence |
+|---|---|---|
+| G1 Backend | PASS, unchanged | No backend sources or dependencies changed in this follow-up. Retain the current Boot 4.2.1 / Java 21 `mvnw -B verify` result of 272 passing tests and JaCoCo checks from this worktree's prior handoff. |
+| G2 Frontend | PASS | `npm run lint` exit 0; `npm test -- --run` 37/37; `npm run build` TypeScript + Vite exit 0; `npm audit --audit-level=low` 0 findings. |
+| G3 Browser | PASS for covered workflows | Final `npm run test:e2e -- --workers=1`: 21/21 across Chromium, Firefox and WebKit. The workspace case visits all listed route patterns, runs axe checks, tests mobile navigation Escape/focus return and captures desktop/mobile evidence. Chromium screenshot expectations cover landing, login, dashboard, comparison and mobile variants. |
+| G4 Visual | FAIL | Reviewed references alongside current screenshots. Landing identity/artwork is recognizable, but the implementation is taller and includes additional real sign-in and sample-disclosure content. Dashboard composition/density remains different; comparison chart has a single returned matched item while the report aggregate is n=24, explicitly labeled incomplete. The Quality Gates page's hard-coded violet/rounded/shadowed theme was corrected to the forest/paper/rule system. Human visual acceptance is still required. |
+| G5 Security | PASS for scanned local artifacts | Gitleaks 8.30.1 current source-tree scan: no leaks (6.35 MB); history scan is to be rerun after this local commit. Docker Scout 1.28.0 scanned frontend `sha256:f4c0f0dcc2b5fbb5c5e9ec7a4193c4c5650007ef7606ee64d9d4a00739cdb3d2`, linux/amd64, 22 packages, 0 findings. Report and SPDX SBOM: `docs/qa/docker-scout-frontend-radar-review-20261225.md`, `docs/qa/llmq-frontend-radar-review-20261225.spdx.json`. Backend source was unchanged; retain its prior final Boot 4 scan evidence and digest above. |
+| G6 Accessibility | BLOCKED for full manual acceptance | Axe checks, route and keyboard workflows pass in the final browser suite; reduced-motion behavior is asserted. Native browser 200% zoom and complete human screen-reader, focus, and rendered-state contrast review are not evidenced here. Use the operator checklist. |
+| G7 Containers | PASS locally, with scope noted | Prior integrated Compose/browser, Mongo replica-set, health, DNS recovery/restart and backup/restore rehearsal evidence remains applicable; this pass did not repeat the whole Compose workflow. The final frontend image was rebuilt and separately smoke-tested as non-root `nginx`, HTTP 200 on an isolated `--network none` container, then scanned as above. |
+| G8 Operations | BLOCKED for production | No production secrets, data, ingress, KMS/vault, backup store or deployment were accessed. Synthetic/local operational evidence remains distinct from staging/production acceptance. |
+| G9 Documentation | PASS for local evidence | This ledger, progress, screenshot inventory and issue register include the latest visual review and exact remaining limits. |
+
+**Release verdict remains BLOCKED.** The code-level frontend/browser/security checks pass, but G4 visual acceptance and G6 manual/native-zoom acceptance remain open, as does production-only G8. No push or deployment occurred.
+
+The screenshot directory contains 62 latest actual desktop/mobile/tablet PNG captures. Reproducible Playwright comparison baselines are kept separately under `frontend/tests/*-snapshots/`; they are regression baselines, not replacements for the approved source images. Earlier captures in `docs/qa/review-evidence/` and current captures in `docs/qa/final-visual-review/` provide before/after review material.
+
 ## Decision: BLOCKED
 
 The backend coverage gate now passes and the mock-backed workflow and isolated Compose deployment are verified. The repository is still not ready for production: the frontend image scan reports two high-severity vulnerabilities, the backend image scan did not complete, and browser/accessibility review plus production key migration/rotation remain unverified.

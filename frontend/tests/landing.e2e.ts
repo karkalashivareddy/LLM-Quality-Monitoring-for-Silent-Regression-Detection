@@ -7,7 +7,7 @@ const evidenceDirectory = resolve(process.cwd(), "../docs/qa/final-visual-review
 
 test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 
-test("shows an accessible, clearly labelled deterministic statistical sample", async ({ page }) => {
+test("shows an accessible, clearly labelled deterministic statistical sample", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await page.waitForTimeout(400);
@@ -20,6 +20,7 @@ test("shows an accessible, clearly labelled deterministic statistical sample", a
   await expect(artwork.locator("desc")).toContainText("engraved satellite dish");
 
   await page.screenshot({ path: resolve(evidenceDirectory, "landing-final-desktop-1440x900.png"), fullPage: true });
+  if (browserName === "chromium") await expect(page).toHaveScreenshot("radar-atlas-landing-desktop.png", { fullPage: true, animations: "disabled", caret: "hide" });
   await artwork.screenshot({ path: resolve(evidenceDirectory, "landing-observatory-1440x900.png") });
 
   await page.locator("#sample-analysis summary").click();
@@ -56,7 +57,7 @@ test("has no placeholder footer links or unsupported numeric and webhook claims"
   await expect(page).toHaveURL(/#sample-analysis$/);
 });
 
-test("keeps the landing page within desktop, tablet and mobile viewports", async ({ page }) => {
+test("keeps the landing page within desktop, tablet and mobile viewports", async ({ page, browserName }) => {
   const viewports = [
     { name: "desktop-1440x900", width: 1440, height: 900 },
     { name: "desktop-1366x900", width: 1366, height: 900 },
@@ -84,6 +85,9 @@ test("keeps the landing page within desktop, tablet and mobile viewports", async
       fullPage: true,
       style: "header { position: static !important; }",
     });
+    if (browserName === "chromium" && viewport.name === "mobile-375x812") {
+      await expect(page).toHaveScreenshot("radar-atlas-landing-mobile.png", { fullPage: true, animations: "disabled", caret: "hide" });
+    }
   }
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");

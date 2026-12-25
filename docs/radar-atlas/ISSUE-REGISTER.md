@@ -27,3 +27,11 @@ Review date: 2026-12-25. Worktree: `C:\Users\karka\LLMQ-Radar-Atlas-Implementati
 | A11Y-01 | Native 200% zoom and full manual accessibility checks are unavailable in headless automation. | High | BLOCKED: no native zoom or complete human screen-reader/focus/contrast evidence. Operator checklist remains. |
 | OPS-01 | Production secret store, ingress/proxy, backup/restore and rollback are not accessible or authorized. | High | Local synthetic key/config tests and disposable Mongo archive/restore passed. Production checks remain BLOCKED. |
 | DOC-01 | Setup and evidence docs contained stale stack/result claims. | Medium | README/DEV_SETUP and authoritative release ledger updated to current Boot 4.2.1 and actual commands/results. |
+
+## Follow-up findings — 2026-12-25, starting at 1748cff
+
+| ID | Severity | Evidence and confirmed root cause | Affected area | Disposition / verification |
+|---|---|---|---|---|
+| VIS-04 | Medium | Quality Gates still had literal violet token classes, 2xl corners, shadows and oversized statistic tiles; these diverged from the current Radar Atlas paper/forest/rule treatment. | `frontend/src/pages/gate.tsx` | Replaced with semantic muted/border/primary/status tokens and square geometry. Inspected the refreshed screenshot in `docs/qa/final-visual-review/workspace-gates-desktop-1440x900.png`; final 21/21 E2E pass includes route/axe coverage. |
+| VIS-05 | High | Shared cards, controls, dashboard/sidebar spacing and route headers still carried spacing/geometry inconsistencies; the dashboard artwork could read as measured data. | Shared UI components, layout, dashboard | Tightened shared component geometry and motion, aligned sidebar/main content, made project context explicit, and labeled instrument data conceptual. Final browser/screenshot run passes. Overall visual gate remains FAIL because dashboard/comparison density and landing proportions still differ from references. |
+| A11Y-02 | High | A visually muted tab token tested just below WCAG contrast under a route opacity interpolation. | Shared tabs and route reveal | Tabs use foreground text and route reveal now moves without opacity blending. Axe checks pass in the final cross-browser E2E; manual rendered-state, screen-reader and native 200% zoom evidence remains open under A11Y-01. |

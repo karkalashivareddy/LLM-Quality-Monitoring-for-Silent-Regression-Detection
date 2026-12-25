@@ -46,7 +46,7 @@ try {
     assert.equal(projectResponse.status(), 201, "synthetic project creation");
     projectStatus = "created (HTTP " + projectResponse.status() + ")";
   }
-  await page.getByRole("heading", { name: "Quality overview" }).waitFor();
+  await page.getByRole("heading", { name: "Project overview" }).waitFor();
   await page.screenshot({ path: resolve(evidence, "container-dashboard-desktop-1440x900.png"), fullPage: true });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: resolve(evidence, "container-dashboard-mobile-375x812.png"), fullPage: true });

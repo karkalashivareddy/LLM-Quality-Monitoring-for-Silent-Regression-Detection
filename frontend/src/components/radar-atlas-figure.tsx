@@ -6,13 +6,13 @@ const marks = [
   [291, 228], [324, 245], [352, 227], [387, 247], [422, 236], [455, 164],
 ];
 
-export function RadarAtlasFigure({ figureNumber = "01", caption = "Regression signal" }: { figureNumber?: string; caption?: string }) {
+export function RadarAtlasFigure({ figureNumber = "01", caption = "Regression signal", conceptualOnly = false, className }: { figureNumber?: string; caption?: string; conceptualOnly?: boolean; className?: string }) {
   const [replay, setReplay] = useState(0);
   return (
-    <figure className="radar-figure" aria-labelledby="radar-caption">
-      <svg viewBox="0 0 620 430" role="img" aria-labelledby="radar-title radar-description">
+    <figure className={`radar-figure ${className ?? ""}`} aria-labelledby="radar-caption">
+      <svg viewBox="0 0 650 430" role="img" aria-labelledby="radar-title radar-description">
         <title id="radar-title">Conceptual radar illustration</title>
-        <desc id="radar-description">An engraved satellite dish beneath a circular instrument grid with paired quality observations and one labeled illustrative anomaly.</desc>
+        <desc id="radar-description">An engraved satellite dish beneath a circular instrument grid. {conceptualOnly ? "All marks are conceptual and do not show project measurements." : "It shows illustrative paired observations and an example anomaly."}</desc>
         <defs>
           <linearGradient id="scan-wedge" x1="0" x2="1" y1="1" y2="0">
             <stop offset="0" stopColor="#286345" stopOpacity=".02" />
@@ -36,14 +36,14 @@ export function RadarAtlasFigure({ figureNumber = "01", caption = "Regression si
         <circle cx="403" cy="276" r="5" fill="#b42e20" />
         <path d="M403 276l18 20" stroke="#b42e20" strokeWidth="1.5" />
         <rect x="414" y="291" width="77" height="29" fill="#fcf8ef" stroke="#b42e20" />
-        <text x="452" y="311" textAnchor="middle" className="radar-red-label">−7 pp</text>
+        <text x="452" y="311" textAnchor="middle" className="radar-red-label">{conceptualOnly ? "Example" : "−7 pp"}</text>
         <g className="radar-labels">
           <text x="399" y="61">+15 pp</text><text x="399" y="89">+10 pp</text><text x="399" y="117">+5 pp</text>
           <text x="399" y="145">0 pp</text><text x="399" y="173">−5 pp</text><text x="399" y="201">−10 pp</text><text x="399" y="229">−15 pp</text>
         </g>
         <g className="radar-legend">
-          <circle cx="548" cy="108" r="5" fill="#286345" /><text x="561" y="111">Observation</text><text x="561" y="126">(Δ quality)</text>
-          <circle cx="548" cy="154" r="5" fill="#b42e20" /><text x="561" y="157">Anomaly</text><text x="561" y="172">(−7 pp)</text>
+          <circle cx="548" cy="108" r="5" fill="#286345" /><text x="561" y="111">{conceptualOnly ? "Illustration" : "Observation"}</text><text x="561" y="126">{conceptualOnly ? "(not measured)" : "(Δ quality)"}</text>
+          <circle cx="548" cy="154" r="5" fill="#b42e20" /><text x="561" y="157">{conceptualOnly ? "Example signal" : "Anomaly"}</text><text x="561" y="172">{conceptualOnly ? "(conceptual)" : "(−7 pp)"}</text>
           <path d="M541 195h15" stroke="#526158" strokeDasharray="3 3" /><text x="561" y="198">Tolerance</text><text x="561" y="213">ring</text>
           <rect x="542" y="231" width="12" height="12" fill="#286345" fillOpacity=".32" /><text x="561" y="242">Radar scan</text><text x="561" y="257">(conceptual)</text>
         </g>

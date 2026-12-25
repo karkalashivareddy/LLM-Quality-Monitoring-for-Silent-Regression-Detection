@@ -14,7 +14,7 @@ const page = <T,>(content: T[]) => ({ content, number: 0, size: 20, totalElement
 
 test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 
-test("authenticates, renders dashboard evidence, and opens every project screen without browser errors", async ({ page: browser }) => {
+test("authenticates, renders dashboard evidence, and opens every project screen without browser errors", async ({ page: browser, browserName }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
   browser.on("pageerror", (error) => errors.push(error.name));
@@ -71,7 +71,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.history.pushState({}, "", route);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}`);
-  await expect(browser.getByRole("heading", { name: "Quality overview" })).toBeVisible();
+  await expect(browser.getByRole("heading", { name: "Project overview" })).toBeVisible();
   await expect(browser.getByText("REGRESSION", { exact: true }).first()).toBeVisible();
   await expect(browser.getByRole("heading", { name: "Historical quality" })).toBeVisible();
   await browser.setViewportSize({ width: 375, height: 812 });
@@ -84,6 +84,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await expect.poll(() => browser.locator("aside[aria-label='Main navigation']").evaluate((element) =>
     Math.round(element.getBoundingClientRect().left))).toBe(0);
   await browser.screenshot({ path: resolve(evidenceDirectory, "dashboard-final-desktop-1440x900.png"), fullPage: true });
+  if (browserName === "chromium") await expect(browser).toHaveScreenshot("radar-atlas-dashboard-desktop.png", { fullPage: true, animations: "disabled", caret: "hide" });
 
   const routes = [
     "/projects",
@@ -206,11 +207,13 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await expect(intervals).toHaveCount(1);
   await expect(intervals).toBeVisible();
   await browser.screenshot({ path: resolve(evidenceDirectory, "comparison-final-desktop-1440x900.png"), fullPage: true });
+  if (browserName === "chromium") await expect(browser).toHaveScreenshot("radar-atlas-comparison-desktop.png", { fullPage: true, animations: "disabled", caret: "hide" });
   await browser.setViewportSize({ width: 375, height: 812 });
   await browser.waitForTimeout(250);
   const sidebarLeft = await browser.locator("aside[aria-label='Main navigation']").evaluate((element) => element.getBoundingClientRect().left);
-  expect(sidebarLeft).toBeLessThanOrEqual(-247);
+  expect(sidebarLeft).toBeLessThanOrEqual(-183);
   await browser.screenshot({ path: resolve(evidenceDirectory, "comparison-final-mobile-375x812.png"), fullPage: true });
+  if (browserName === "chromium") await expect(browser).toHaveScreenshot("radar-atlas-comparison-mobile.png", { fullPage: true, animations: "disabled", caret: "hide" });
   await browser.setViewportSize({ width: 1440, height: 900 });
   await browser.waitForTimeout(250);
   await browser.evaluate((route) => {
@@ -229,11 +232,12 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.history.pushState({}, "", route);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}`);
-  await expect(browser.getByRole("heading", { name: "Quality overview" })).toBeVisible();
-  await expect.poll(() => browser.evaluate(() => Math.round(document.querySelector("aside[aria-label='Main navigation']")?.getBoundingClientRect().left ?? NaN))).toBeLessThanOrEqual(-247);
+  await expect(browser.getByRole("heading", { name: "Project overview" })).toBeVisible();
+  await expect.poll(() => browser.evaluate(() => Math.round(document.querySelector("aside[aria-label='Main navigation']")?.getBoundingClientRect().left ?? NaN))).toBeLessThanOrEqual(-183);
   const dimensions = await browser.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
   await browser.screenshot({ path: resolve(evidenceDirectory, "dashboard-final-mobile-375x812.png"), fullPage: true });
+  if (browserName === "chromium") await expect(browser).toHaveScreenshot("radar-atlas-dashboard-mobile.png", { fullPage: true, animations: "disabled", caret: "hide" });
   expect(errors).toEqual([]);
 
   await browser.evaluate((route) => {
@@ -245,7 +249,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await browser.getByLabel("Description").fill("Created in browser workflow test");
   await browser.getByRole("button", { name: "Create Project" }).click();
   await expect(browser).toHaveURL(/\/projects\/project-created$/);
-  await expect(browser.getByRole("heading", { name: "Quality overview" })).toBeVisible();
+  await expect(browser.getByRole("heading", { name: "Project overview" })).toBeVisible();
   await expect(browser.getByRole("link", { name: "Release monitor Project workspace" })).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -46,7 +46,7 @@ class OpenAICompatibleProviderTest {
                      "usage":{"prompt_tokens":3,"completion_tokens":2}}
                     """);
         })) {
-            OpenAICompatibleProvider provider = new OpenAICompatibleProvider(
+            OpenAICompatibleProvider provider = OpenAICompatibleProvider.forTest(
                     "test-key", local.baseUrl(), "gpt-test");
             LLMResponse response = provider.complete(new LLMRequest("Say hello", Map.of("temperature", 0.2, "max_tokens", 17), 17, 0.2));
 
@@ -74,7 +74,7 @@ class OpenAICompatibleProviderTest {
             exchange.getResponseHeaders().add("Location", destination.baseUrl() + "/chat/completions");
             respond(exchange, 302, "redirect");
         })) {
-            OpenAICompatibleProvider provider = new OpenAICompatibleProvider("key", source.baseUrl(), "model");
+            OpenAICompatibleProvider provider = OpenAICompatibleProvider.forTest("key", source.baseUrl(), "model");
 
             assertThrows(OpenAICompatibleProvider.ProviderException.class,
                     () -> provider.complete(new LLMRequest("prompt", Map.of(), 10, 0.0)));
@@ -91,7 +91,7 @@ class OpenAICompatibleProviderTest {
                     {"choices":[{"message":{"content":"done"},"finish_reason":"stop"}],"usage":{}}
                     """);
         })) {
-            OpenAICompatibleProvider provider = new OpenAICompatibleProvider("key", local.baseUrl(), "model");
+            OpenAICompatibleProvider provider = OpenAICompatibleProvider.forTest("key", local.baseUrl(), "model");
             LLMResponse response = provider.complete(new LLMRequest("prompt", Map.of(), 10, 0.0));
             assertTrue(response.getLatencyMs() >= 25, "latency must include the delayed HTTP response");
         }
@@ -100,7 +100,7 @@ class OpenAICompatibleProviderTest {
     @Test
     void doesNotExposeProviderErrorBody() throws Exception {
         try (LocalServer local = new LocalServer(exchange -> respond(exchange, 500, "echoed-secret-token"))) {
-            OpenAICompatibleProvider provider = new OpenAICompatibleProvider("key", local.baseUrl(), "model");
+            OpenAICompatibleProvider provider = OpenAICompatibleProvider.forTest("key", local.baseUrl(), "model");
             OpenAICompatibleProvider.ProviderException failure = assertThrows(
                     OpenAICompatibleProvider.ProviderException.class,
                     () -> provider.complete(new LLMRequest("prompt", Map.of(), 10, 0.0)));
@@ -114,7 +114,7 @@ class OpenAICompatibleProviderTest {
     @Test
     void wrapsInvalidProviderJsonAsProviderException() throws Exception {
         try (LocalServer local = new LocalServer(exchange -> respond(exchange, 200, "not-json"))) {
-            OpenAICompatibleProvider provider = new OpenAICompatibleProvider("key", local.baseUrl(), "model");
+            OpenAICompatibleProvider provider = OpenAICompatibleProvider.forTest("key", local.baseUrl(), "model");
             OpenAICompatibleProvider.ProviderException failure = assertThrows(
                     OpenAICompatibleProvider.ProviderException.class,
                     () -> provider.complete(new LLMRequest("prompt", Map.of(), 10, 0.0)));

@@ -9,7 +9,7 @@ import { LoginPage } from "@/pages/login";
 
 const auth = vi.hoisted(() => ({ login: vi.fn() }));
 
-vi.mock("@/contexts/auth", () => ({
+vi.mock("@/contexts/use-auth", () => ({
   useAuth: () => ({ login: auth.login }),
 }));
 

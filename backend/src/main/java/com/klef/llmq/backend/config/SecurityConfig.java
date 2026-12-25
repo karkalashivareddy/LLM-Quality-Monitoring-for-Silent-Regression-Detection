@@ -83,8 +83,10 @@ public class SecurityConfig {
             @Value("${app.security.rate-limit.execute-max:10}") int executeMax,
             @Value("${app.security.rate-limit.compare-max:30}") int compareMax,
             @Value("${app.security.rate-limit.default-max:100}") int defaultMax,
-            @Value("${app.security.rate-limit.window-ms:60000}") long windowMs) {
-        return new RateLimitFilter(loginMax, authMax, executeMax, compareMax, defaultMax, windowMs);
+            @Value("${app.security.rate-limit.window-ms:60000}") long windowMs,
+            @Value("${app.security.rate-limit.hmac-secret:${JWT_SECRET:}}") String hmacSecret,
+            com.klef.llmq.backend.security.RateLimitCounter counter) {
+        return new RateLimitFilter(loginMax, authMax, executeMax, compareMax, defaultMax, windowMs, hmacSecret, counter);
     }
 
     @Bean

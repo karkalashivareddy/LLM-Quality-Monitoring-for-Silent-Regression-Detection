@@ -1,0 +1,15 @@
+spring:
+  config:
+    import: "configtree:${SECRETS_DIR:/run/secrets/}"
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:}
+    cookie-secure: true
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+    login:
+      hmac-secret: ${LOGIN_THROTTLE_HMAC_SECRET:}
+    rate-limit:
+      hmac-secret: ${RATE_LIMIT_HMAC_SECRET:}
+  crypto:
+    master-key: ${CRYPTO_MASTER_KEY:}
+    legacy-key: ${CRYPTO_LEGACY_KEY:${CRYPTO_MASTER_KEY:}}

@@ -73,6 +73,15 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await expect(browser.getByRole("heading", { name: "Support AI synthetic" })).toBeVisible();
   await expect(browser.getByText("REGRESSION", { exact: true }).first()).toBeVisible();
   await expect(browser.getByRole("heading", { name: "Historical quality" })).toBeVisible();
+  await browser.setViewportSize({ width: 375, height: 812 });
+  const navigationTrigger = browser.getByRole("button", { name: "Open navigation" });
+  await navigationTrigger.click();
+  await expect(browser.getByRole("dialog", { name: "Workspace navigation" })).toBeVisible();
+  await browser.keyboard.press("Escape");
+  await expect(navigationTrigger).toBeFocused();
+  await browser.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(() => browser.locator("aside[aria-label='Main navigation']").evaluate((element) =>
+    Math.round(element.getBoundingClientRect().left))).toBe(0);
   await browser.screenshot({ path: resolve(evidenceDirectory, "dashboard-final-desktop-1440x900.png"), fullPage: true });
 
   const routes = [
@@ -178,6 +187,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}/comparisons/comparison-qa-1`);
   await expect(browser.getByRole("heading", { name: "Comparison comparison-qa-1" })).toBeVisible();
+  await expect(browser.getByRole("img", { name: /95 percent confidence interval for Answer quality/ })).toBeVisible();
   await browser.screenshot({ path: resolve(evidenceDirectory, "comparison-final-desktop-1440x900.png"), fullPage: true });
   await browser.setViewportSize({ width: 375, height: 812 });
   await browser.waitForTimeout(250);
@@ -194,12 +204,16 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await browser.screenshot({ path: resolve(evidenceDirectory, "gate-final-desktop-1440x900.png"), fullPage: true });
   await browser.setViewportSize({ width: 375, height: 812 });
   await browser.waitForTimeout(250);
+  await expect(browser.getByText("Higher is Better", { exact: true }).last()).toBeVisible();
+  await expect(browser.getByText("Tolerance", { exact: true }).last()).toBeVisible();
+  await expect(browser.getByText("0.03", { exact: true }).last()).toBeVisible();
   await browser.screenshot({ path: resolve(evidenceDirectory, "gate-final-mobile-375x812.png"), fullPage: true });
   await browser.evaluate((route) => {
     window.history.pushState({}, "", route);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}`);
   await expect(browser.getByRole("heading", { name: "Support AI synthetic" })).toBeVisible();
+  await expect.poll(() => browser.evaluate(() => Math.round(document.querySelector("aside[aria-label='Main navigation']")?.getBoundingClientRect().left ?? NaN))).toBeLessThanOrEqual(-247);
   const dimensions = await browser.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
   await browser.screenshot({ path: resolve(evidenceDirectory, "dashboard-final-mobile-375x812.png"), fullPage: true });

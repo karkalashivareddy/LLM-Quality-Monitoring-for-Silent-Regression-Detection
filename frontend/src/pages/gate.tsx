@@ -683,36 +683,68 @@ export function GatePage() {
               <CardTitle>Metrics Configuration</CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Higher is Better</TableHead>
-                    <TableHead>Tolerance</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {gateData.metrics.map((metric) => (
-                    <TableRow key={metric.name}>
-                      <TableCell className="font-medium">{metric.name}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className={metric.binary ? "bg-primary/10 text-primary" : ""}>
-                          {metric.binary ? "Binary" : "Continuous"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Higher is Better</TableHead>
+                      <TableHead>Tolerance</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {gateData.metrics.map((metric) => (
+                      <TableRow key={metric.name}>
+                        <TableCell className="font-medium">{metric.name}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={metric.binary ? "bg-primary/10 text-primary" : ""}>
+                            {metric.binary ? "Binary" : "Continuous"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {metric.higher_is_better ? (
+                            <Badge variant="success" className="gap-1"><CircleCheck className="size-3" aria-hidden="true" />Yes</Badge>
+                          ) : (
+                            <Badge variant="outline">No</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell>{metric.tolerance}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              <div className="space-y-3 md:hidden">
+                {gateData.metrics.map((metric) => (
+                  <dl key={metric.name} className="grid grid-cols-2 gap-4 rounded-md border bg-card p-4">
+                    <div className="min-w-0">
+                      <dt className="text-sm text-muted-foreground">Name</dt>
+                      <dd className="mt-1 break-words font-medium">{metric.name}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-sm text-muted-foreground">Type</dt>
+                      <dd className="mt-1">
+                        <Badge variant="outline">{metric.binary ? "Binary" : "Continuous"}</Badge>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-sm text-muted-foreground">Higher is Better</dt>
+                      <dd className="mt-1">
                         {metric.higher_is_better ? (
                           <Badge variant="success" className="gap-1"><CircleCheck className="size-3" aria-hidden="true" />Yes</Badge>
                         ) : (
                           <Badge variant="outline">No</Badge>
                         )}
-                      </TableCell>
-                      <TableCell>{metric.tolerance}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-sm text-muted-foreground">Tolerance</dt>
+                      <dd className="mt-1 font-mono">{metric.tolerance}</dd>
+                    </div>
+                  </dl>
+                ))}
+              </div>
             </CardContent>
           </Card>
         </TabsContent>

@@ -12,7 +12,9 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class RateLimitFilterTest {
     @Test
     void ignoresUntrustedForwardingHeadersAndGroupsDynamicRunPaths() throws Exception {
-        TestFilter filter = new TestFilter();
+        java.util.Map<String, Long> shared = new java.util.HashMap<>();
+        RateLimitCounter counter = (key, start, expires) -> shared.merge(key, 1L, Long::sum);
+        TestFilter filter = new TestFilter(counter);
         AtomicInteger passed = new AtomicInteger();
         FilterChain chain = (request, response) -> passed.incrementAndGet();
 
@@ -35,7 +37,7 @@ class RateLimitFilterTest {
     @Test
     void rejectsInvalidLimitConfiguration() {
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-                () -> new RateLimitFilter(1, 1, 0, 1, 1, 1000));
+                () -> new RateLimitFilter(1, 1, 0, 1, 1, 1000, "test-profile-route-throttle-hmac-key-with-at-least-thirty-two-bytes", (k,s,e) -> 1));
     }
 
     private static MockHttpServletRequest request(String path, String remoteAddress) {
@@ -45,7 +47,8 @@ class RateLimitFilterTest {
     }
 
     private static final class TestFilter extends RateLimitFilter {
-        TestFilter() { super(1, 2, 1, 3, 4, 60_000); }
+        TestFilter(RateLimitCounter counter) { super(1, 2, 1, 3, 4, 60_000,
+                "test-profile-route-throttle-hmac-key-with-at-least-thirty-two-bytes", counter); }
         void apply(MockHttpServletRequest request, MockHttpServletResponse response, FilterChain chain) throws Exception {
             doFilterInternal(request, response, chain);
         }

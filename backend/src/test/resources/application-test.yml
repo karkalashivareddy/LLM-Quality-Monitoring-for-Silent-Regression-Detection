@@ -5,6 +5,7 @@
     login:
       hmac-secret: test-profile-throttle-hmac-key-with-at-least-thirty-two-bytes
     rate-limit:
+      hmac-secret: test-profile-route-throttle-hmac-key-with-at-least-thirty-two-bytes
       login-max: 1000
       auth-max: 1000
       execute-max: 1000

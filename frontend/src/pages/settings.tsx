@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Loader2, UserPlus, Trash2, Settings, AlertTriangle, Shield, Info } from "lucide-react";
 import { useProject, useProjectMembers, useAddMember, useRemoveMember, useUpdateMemberRole, useUpdateProject, useDeleteProject } from "@/api/hooks";
-import { useAuth } from "@/contexts/auth";
+import { useAuth } from "@/contexts/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";

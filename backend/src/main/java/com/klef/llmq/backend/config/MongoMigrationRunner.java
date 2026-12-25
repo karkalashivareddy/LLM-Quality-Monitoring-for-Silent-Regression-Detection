@@ -27,7 +27,8 @@ public class MongoMigrationRunner implements ApplicationRunner {
         this.migrations = List.of(
             new Migration(1, this::migrateLegacyFieldsAndCreateIndexes),
             new Migration(2, this::createEvalCollectionsAndIndexes),
-            new Migration(3, this::createEvidenceIndexes)
+            new Migration(3, this::createEvidenceIndexes),
+            new Migration(4, this::createRateLimitIndexes)
         );
     }
 
@@ -143,6 +144,11 @@ public class MongoMigrationRunner implements ApplicationRunner {
             new Index().on("comparisonReportId", Sort.Direction.ASC)
                 .on("gatePolicyId", Sort.Direction.ASC).on("type", Sort.Direction.ASC)
                 .unique().named("uk_alert_comparison_gate_type"));
+    }
+
+    private void createRateLimitIndexes() {
+        mongo.indexOps("rate_limit_windows").ensureIndex(
+            new Index().on("expiresAt", Sort.Direction.ASC).expire(0).named("ttl_rate_limit_windows"));
     }
 
     private record Migration(int version, Runnable action) implements Comparable<Migration> {

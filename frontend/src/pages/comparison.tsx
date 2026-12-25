@@ -56,6 +56,9 @@ export function ComparisonPage() {
   }
 
   if (!comparison) return null;
+  const evidenceRange = Math.max(0.01, ...comparison.metrics.flatMap((metric) => [
+    Math.abs(metric.ci_lower), Math.abs(metric.ci_upper), Math.abs(metric.diff),
+  ])) * 1.15;
 
   const getVerdictIcon = (verdict: string) => {
     switch (verdict) {
@@ -112,7 +115,7 @@ export function ComparisonPage() {
         </TabsList>
 
         <TabsContent value="metrics">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4">
             {comparison.metrics.map((metric) => (
               <Card key={metric.name}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -149,6 +152,15 @@ export function ComparisonPage() {
                     <div className="col-span-2">
                       <div className="text-xs text-muted-foreground">95% CI</div>
                       <div className="text-lg font-mono">[{metric.ci_lower.toFixed(4)}, {metric.ci_upper.toFixed(4)}]</div>
+                      <div className="relative mx-auto mt-3 h-8 max-w-3xl" role="img" aria-label={`95 percent confidence interval for ${metric.name}: ${metric.ci_lower.toFixed(4)} to ${metric.ci_upper.toFixed(4)}, estimate ${metric.diff.toFixed(4)}, zero at center`}>
+                        <div className="absolute inset-x-0 top-1/2 h-px bg-border" />
+                        <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-muted-foreground/70" />
+                        <div className="absolute top-1/2 h-1 -translate-y-1/2 rounded bg-primary" style={{ left: `${((metric.ci_lower + evidenceRange) / (2 * evidenceRange)) * 100}%`, width: `${((metric.ci_upper - metric.ci_lower) / (2 * evidenceRange)) * 100}%` }} />
+                        <div className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-primary" style={{ left: `${((metric.diff + evidenceRange) / (2 * evidenceRange)) * 100}%` }} />
+                        <span className="absolute bottom-0 left-0 text-[0.65rem] text-muted-foreground">−{evidenceRange.toFixed(2)}</span>
+                        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 text-[0.65rem] text-muted-foreground">0</span>
+                        <span className="absolute bottom-0 right-0 text-[0.65rem] text-muted-foreground">+{evidenceRange.toFixed(2)}</span>
+                      </div>
                     </div>
                     <div className="col-span-2 flex items-center justify-center gap-2">
                       {metric.decision === "REGRESSION" ? <Badge variant="destructive" className="gap-1"><AlertTriangle className="size-3" aria-hidden="true" />REGRESSION</Badge>

@@ -55,3 +55,24 @@ Worktree verification after the earlier review has advanced the implementation a
 | Production security operations | NOT TESTED | Provider-key migration/rotation, production DNS rebinding and connection-time egress enforcement, distributed rate limits, secret-store and deployment validation require production-like infrastructure. |
 
 No production credentials were accessed and nothing was pushed or deployed. Continue from the latest local worktree commit and resolve remaining release evidence before changing the blocked decision.
+
+## 2026-12-25 — Current release gate status (supersedes earlier table)
+
+| Gate | Current status | Evidence |
+|---|---|---|
+| Backend compile, tests and coverage | PASS | Temurin 21.0.13.1; `backend\\mvnw.cmd -B verify`; 264 tests, 0 failures/errors/skips; all JaCoCo checks met. Disposable MongoDB 7 Testcontainers only. |
+| Frontend unit, typecheck, build, lint, audit | PASS | 37/37 unit tests; `npm run build`; `npm run lint` exit 0 with no warnings; `npm audit --audit-level=low` 0 vulnerabilities. |
+| Playwright | PASS | Final UI run: 21/21 across Chromium, Firefox and WebKit after the responsive gate fix. Focused workspace recapture also passed 3/3; dashboard screenshot waits for the sidebar transition and the 375px gate view displays all metric fields. |
+| Responsive / route evidence | PASS FOR TESTED VIEWPORTS | Authenticated route patterns and workflows at 320, 375, 768, 1024 and 1440 CSS pixels; refreshed genuine screenshots in `docs/qa/review-evidence/`. |
+| Automated accessibility and reviewed contrast | PASS WITH LIMITS | axe WCAG 2.0/2.1/2.2 A/AA passes Chromium and WebKit. Reviewed token contrast pairs range 5.43:1 to 17.65:1. Firefox axe crashes during routed login evaluation. |
+| Keyboard focus return | PASS IN BROWSER WORKFLOW | Mobile workspace navigation closes on Escape and returns focus to its trigger in Playwright. A complete screen-reader audit was not performed. |
+| Real 200% browser zoom | BLOCKED / UNVERIFIED | Playwright shortcut left zoom unchanged; installed Chrome CDP does not expose `Browser.setZoomSettings`. Emulation was not substituted. |
+| Frontend image Scout | PASS | Digest `sha256:b9520e4f5da5afc7b6e291b71c3aa0ecf3cca075b40f439c3225090c4318226d`; zero findings. |
+| Backend image Scout | FAIL RELEASE POLICY | Digest `sha256:0b76a0ba8b9f8e14fc976e3dc2119a5c1374bcefa3394370b958cb8be7ea9a49`; 7 critical, 4 high across 7 packages. See the current advisory disposition in `docs/radar-atlas/TOOLING-AND-LICENSE-REVIEW.md` and full scan in `docs/qa/docker-scout-backend-20261225.md`. |
+| DNS rebinding / provider SSRF | PASS IN ISOLATED CODE TESTS; DEPLOYMENT UNVERIFIED | Resolver validates every DNS result and connects to the validated resolved address; redirects disabled. Production DNS and proxy topology not available. |
+| Distributed rate limit | PASS IN TEST INFRASTRUCTURE | Atomic Mongo-backed counters and TTL migration tested with disposable MongoDB. No local permissive fallback. Production edge client-address behavior remains to verify. |
+| Key migration / secret store | PASS IN SYNTHETIC TESTS; PRODUCTION OPERATIONS UNVERIFIED | Legacy decryption, versioned key rotation, config-tree mounts and startup validation tested with synthetic values. No production credentials/database accessed. |
+
+**Decision: BLOCKED.** Do not represent the backend image, native 200% zoom, or production-only operational checks as release-ready. No production secret was accessed; no push or deploy occurred.
+
+The focused dashboard/gate recapture and full Playwright rerun both passed after the mobile table fix. The current mobile gate screenshot shows Name, Type, Higher is Better and Tolerance without clipping. Release decision remains BLOCKED by the fresh backend Scout findings, unavailable real-browser 200% zoom evidence, and production-only DNS/proxy and secret/key operations.

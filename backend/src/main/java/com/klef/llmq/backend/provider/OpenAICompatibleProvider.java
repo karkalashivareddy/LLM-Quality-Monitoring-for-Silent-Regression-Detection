@@ -31,23 +31,29 @@ public class OpenAICompatibleProvider implements LLMProvider {
     private final String baseUrl;
     private final String model;
 
-    public OpenAICompatibleProvider(String apiKey, String baseUrl, String model) {
-        this(apiKey, baseUrl, model, null);
+    public OpenAICompatibleProvider(String apiKey, String baseUrl, String model, SSRFGuard ssrfGuard) {
+        this(apiKey, baseUrl, model, java.util.Objects.requireNonNull(ssrfGuard, "ssrfGuard"), false);
     }
 
-    public OpenAICompatibleProvider(String apiKey, String baseUrl, String model, SSRFGuard ssrfGuard) {
+    private OpenAICompatibleProvider(String apiKey, String baseUrl, String model, SSRFGuard ssrfGuard,
+                                     boolean testWithoutResolver) {
         this.apiKey = apiKey;
         this.baseUrl = baseUrl != null ? baseUrl : "https://api.openai.com/v1";
         this.model = model;
         this.objectMapper = new ObjectMapper();
         HttpClient client = HttpClient.create().followRedirect(false).responseTimeout(Duration.ofSeconds(30));
-        if (ssrfGuard != null) client = client.resolver(new ValidatedAddressResolverGroup(ssrfGuard));
+        if (!testWithoutResolver) client = client.resolver(new ValidatedAddressResolverGroup(ssrfGuard));
         this.webClient = WebClient.builder()
                 .clientConnector(new ReactorClientHttpConnector(client))
                 .baseUrl(this.baseUrl)
                 .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .build();
+    }
+
+    /** Local HTTP fixture helper. Production constructors always require connection-time SSRF validation. */
+    static OpenAICompatibleProvider forTest(String apiKey, String baseUrl, String model) {
+        return new OpenAICompatibleProvider(apiKey, baseUrl, model, null, true);
     }
 
     @Override

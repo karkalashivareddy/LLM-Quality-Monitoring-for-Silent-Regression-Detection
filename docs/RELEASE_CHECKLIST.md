@@ -98,3 +98,9 @@ This table reflects the latest recorded QA/security evidence; owners and ETAs ar
 - [ ] Verify in-app alert creation and acknowledgment. External delivery is out of scope until implemented.
 - [ ] Check migration, backup, retention and key-management health.
 - [ ] Update documentation when production behavior differs from the verified release candidate.
+
+## Current verification addendum — 2026-12-25
+
+The current local verification supersedes historical gate rows above. The backend gate passes 264 tests with coverage thresholds met; frontend unit/build/lint/audit pass; the clean E2E run passes 21/21 across three browsers. The frontend container scan is clear. The backend Scout scan still reports 7 critical / 4 high; advisory conditions, source-path review, compatible upgrades, mitigations and unsupported Boot/JJWT fixes are recorded in `docs/radar-atlas/TOOLING-AND-LICENSE-REVIEW.md`. Release remains blocked pending public dependency fixes or a supported stack decision, genuine 200% browser zoom evidence, and production DNS/proxy plus secret/key operational checks. See `docs/qa/RELEASE_READINESS.md` for current gate statuses and `docs/PROGRESS.md` for command evidence. No finding was suppressed and no production secret was accessed.
+
+Final UI evidence update: the mobile gate metric table clipping found during refreshed screenshot review was replaced by labelled mobile cards. The focused Chromium/Firefox/WebKit workspace sweep passed 3/3 and the complete final UI suite passed 21/21. Latest mobile gate evidence is `docs/qa/review-evidence/gate-final-mobile-375x812.png`. Native 200% browser zoom and backend Scout release policy remain open blockers.

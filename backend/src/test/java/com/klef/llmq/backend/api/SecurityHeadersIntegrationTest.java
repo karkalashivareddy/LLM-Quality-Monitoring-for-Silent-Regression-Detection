@@ -27,4 +27,13 @@ class SecurityHeadersIntegrationTest extends AbstractIntegrationTest {
             .andExpect(header().string("Strict-Transport-Security",
                 org.hamcrest.Matchers.containsString("max-age=")));
     }
+
+    @Test
+    void trailingSlashHealthPathDoesNotExposeOtherActuatorEndpoints() throws Exception {
+        var slashHealth = mvc.perform(get("/actuator/health/").secure(true)).andReturn().getResponse().getStatus();
+        org.junit.jupiter.api.Assertions.assertTrue(slashHealth == 200 || slashHealth == 404,
+            "health trailing slash may resolve health or be absent, but must not expose a protected endpoint");
+        mvc.perform(get("/actuator/env/").secure(true))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().is4xxClientError());
+    }
 }

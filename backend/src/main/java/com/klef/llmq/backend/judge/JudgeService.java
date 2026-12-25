@@ -77,7 +77,7 @@ public class JudgeService {
         ssrfGuard.validateUrl(baseUrl, false);
         String model = config.getModel();
 
-        return new OpenAICompatibleProvider(apiKey, baseUrl, model);
+        return new OpenAICompatibleProvider(apiKey, baseUrl, model, ssrfGuard);
     }
 
     public CalibrationFixture.CalibrationReport calibrate(Judge judge, List<CalibrationFixture.Fixture> fixtures) {

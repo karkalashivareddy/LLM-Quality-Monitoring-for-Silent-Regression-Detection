@@ -46,6 +46,14 @@ app:
     refresh-token-days: ${REFRESH_TOKEN_DAYS:14}
     cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
     cookie-secure: ${COOKIE_SECURE:true}
+    rate-limit:
+      login-max: ${RATE_LIMIT_LOGIN_MAX:5}
+      auth-max: ${RATE_LIMIT_AUTH_MAX:20}
+      execute-max: ${RATE_LIMIT_EXECUTE_MAX:10}
+      compare-max: ${RATE_LIMIT_COMPARE_MAX:30}
+      default-max: ${RATE_LIMIT_DEFAULT_MAX:100}
+      window-ms: ${RATE_LIMIT_WINDOW_MS:60000}
+      hmac-secret: ${RATE_LIMIT_HMAC_SECRET:${JWT_SECRET:}}
     login:
       max-failures: ${LOGIN_MAX_FAILURES:5}
       window-seconds: ${LOGIN_WINDOW_SECONDS:300}
@@ -58,3 +66,7 @@ app:
     queue-size: ${EXECUTOR_QUEUE_SIZE:100}
   crypto:
     master-key: ${CRYPTO_MASTER_KEY:}
+    current-key-id: ${CRYPTO_CURRENT_KEY_ID:primary}
+    previous-keys: ${CRYPTO_PREVIOUS_KEYS:}
+    legacy-key: ${CRYPTO_LEGACY_KEY:${app.crypto.master-key}}
+    rotate-on-startup: ${CRYPTO_ROTATE_ON_STARTUP:false}

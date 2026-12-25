@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.CompressionCodecs;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 
 class JwtServiceTest {
@@ -23,6 +27,17 @@ class JwtServiceTest {
         String token = jwt.createAccessToken("u1", "a@example.com", "ADMIN");
         String bad = token.substring(0, token.length() - 2) + "aa";
         assertThatThrownBy(() -> jwt.parse(bad)).isInstanceOf(Exception.class);
+    }
+
+    @Test
+    void rejectsCompressedSignedTokensBecauseTheApplicationDoesNotNeedJwtCompression() {
+        var key = Keys.hmacShaKeyFor("unit-test-signing-key-with-at-least-thirty-two-bytes"
+            .getBytes(StandardCharsets.UTF_8));
+        String compressed = Jwts.builder().subject("u1").compressWith(CompressionCodecs.DEFLATE)
+            .signWith(key).compact();
+
+        assertThatThrownBy(() -> jwt.parse(compressed))
+            .isInstanceOf(io.jsonwebtoken.UnsupportedJwtException.class);
     }
 
     @Test

@@ -5,7 +5,7 @@ import {
   FlaskConical, FolderKanban, GitCompareArrows, Layers3, LogOut, Menu,
   MessageSquareText, ShieldCheck, SlidersHorizontal, X,
 } from "lucide-react";
-import { useAuth } from "@/contexts/auth";
+import { useAuth } from "@/contexts/use-auth";
 import { useProject } from "@/api/hooks";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -32,12 +32,19 @@ export function Layout() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const menuWasOpenRef = useRef(false);
   const title = getPageTitle(location.pathname);
   const userInitial = (user?.name || user?.email || "U").slice(0, 1).toUpperCase();
   const projectBase = projectId ? `/projects/${projectId}` : "/projects";
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen) {
+      if (menuWasOpenRef.current) menuTriggerRef.current?.focus();
+      menuWasOpenRef.current = false;
+      return;
+    }
+    menuWasOpenRef.current = true;
     const sidebar = sidebarRef.current;
     const focusable = () => sidebar?.querySelectorAll<HTMLElement>(
       'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -166,6 +173,7 @@ export function Layout() {
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#a9ad99] bg-[#f6f1e6]/95 px-4 backdrop-blur-xl sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button
+              ref={menuTriggerRef}
               className="rounded-sm p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation"

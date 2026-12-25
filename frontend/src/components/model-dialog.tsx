@@ -52,6 +52,15 @@ const PROVIDER_MODELS: Record<string, string[]> = {
 
 export function ModelDialog({
   open,
+  editingModel,
+  ...props
+}: ModelDialogProps) {
+  const key = `${open ? "open" : "closed"}:${editingModel?.id ?? "new"}`;
+  return <ModelDialogForm key={key} open={open} editingModel={editingModel} {...props} />;
+}
+
+function ModelDialogForm({
+  open,
   onOpenChange,
   onSubmit,
   onUpdate,
@@ -59,36 +68,14 @@ export function ModelDialog({
   isLoading,
 }: ModelDialogProps) {
   const isEditing = !!editingModel;
-  const [name, setName] = useState("");
-  const [provider, setProvider] = useState("openai");
-  const [model, setModel] = useState("");
-  const [temperature, setTemperature] = useState(0.7);
-  const [maxTokens, setMaxTokens] = useState(4096);
-  const [baseUrl, setBaseUrl] = useState("");
+  const [name, setName] = useState(() => editingModel?.name ?? "");
+  const [provider, setProvider] = useState(() => editingModel?.provider ?? "openai");
+  const [model, setModel] = useState(() => editingModel?.model ?? "");
+  const [temperature, setTemperature] = useState(() => editingModel?.parameters?.temperature ?? 0.7);
+  const [maxTokens, setMaxTokens] = useState(() => editingModel?.parameters?.max_tokens ?? 4096);
+  const [baseUrl, setBaseUrl] = useState(() => editingModel?.parameters?.base_url ?? "");
   const [apiKey, setApiKey] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  React.useEffect(() => {
-    if (editingModel) {
-      setName(editingModel.name);
-      setProvider(editingModel.provider);
-      setModel(editingModel.model);
-      setTemperature(editingModel.parameters?.temperature ?? 0.7);
-      setMaxTokens(editingModel.parameters?.max_tokens ?? 4096);
-      setBaseUrl(editingModel.parameters?.base_url ?? "");
-      setApiKey(""); // Never populate the API key
-      setErrors({});
-    } else {
-      setName("");
-      setProvider("openai");
-      setModel("");
-      setTemperature(0.7);
-      setMaxTokens(4096);
-      setBaseUrl("");
-      setApiKey("");
-      setErrors({});
-    }
-  }, [editingModel, open]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};

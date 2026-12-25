@@ -3,6 +3,17 @@
 > Truthful phase status only. Update after each phase gate with real command results and commit hashes.
 > Continue implementation through all remaining phases without routine approval pauses. At every milestone, run relevant gates, fix demonstrated failures, record exact evidence and blockers, commit verified local work, and immediately continue. Stop only after mandatory requirements pass or genuine external blockers remain; keep doing independent work while blocked. Never push or deploy without authorization.
 
+## 2026-12-25 — route-context, evidence fixture, and final local verification follow-up
+
+- Reproduced the route bug: workspace link `/projects/alerts` let `alerts` be interpreted as a project ID; project-scoped children then returned authorization errors while the header remained in loading state. Added an explicit workspace-segment guard and validated project context before rendering scoped children. Invalid IDs and unavailable services now have bounded, actionable states; default API waits time out after 15 seconds.
+- Added navigation regression coverage for visible sidebar links, selected project/API response, no-project and reserved-name routes, forbidden IDs, expired sessions, 503/retry, mobile drawer keyboard/focus behavior, project switching and back/forward. The full Playwright suite passed 36/36 across Chromium, Firefox and WebKit.
+- Corrected the E2E comparison fixture inconsistency: aggregate n=24 previously had only one returned item because the mocked item endpoint supplied one row. The fixture now supplies 24 stable pairs, and the UI asserts “Showing 10 of 24”; no production data was fabricated or changed.
+- A rapid project switch exposed cached project data briefly crossing route IDs in the shell header. The shell now requires `projectQuery.data.id === projectId` and holds scoped children until that matches; project switching, URL, heading and API checks pass in the final Chromium/Firefox/WebKit suite. The comparison panels also now align to their content instead of stretching a single interval across the scatter panel height.
+- Final Java 21.0.13.1 `backend\\mvnw.cmd -B verify`: 272/272 tests pass, zero failures/errors/skips, JaCoCo checks met. Frontend `npm run lint`, `npm test -- --run` (38/38), `npm run build`, and `npm audit --audit-level=low` (0 vulnerabilities) pass.
+- Final frontend image digest `sha256:f7ae325cde77ca8f112c30c4baea747083cec252ca51ce4c19db82bacbd7cda6`; Docker Scout 1.28.0 full scan reported no vulnerable packages (frontend 22, backend 238). Integrated rebuilt-container Chromium smoke passed synthetic login, project create, visible Alerts navigation/API 200, refresh 200 and logout; zero page errors. Playwright captured 62 visual-review PNGs and a user-triggered radar replay video.
+- Release remains BLOCKED: material reference composition differences remain (G4); native 200% zoom and full manual assistive-technology/contrast/focus review remain (G6); staging/production vault, ingress, backups and rollback require an operator (G8). Current release ledger and issue register hold the detailed evidence and limits.
+- Verified local changes are being committed on `codex/radar-atlas-implementation`; no push/deploy or production access.
+
 ## Phase Status
 
 | Phase | Status | Started | Completed | Gate result | Notes |

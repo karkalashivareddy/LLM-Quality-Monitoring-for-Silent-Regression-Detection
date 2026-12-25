@@ -17,8 +17,9 @@ export function ModelsListPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
+        <h1 className="font-display text-3xl font-bold">Models</h1>
         <div>
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} className="h-8 w-8">
+          <Button variant="ghost" size="icon" aria-label="Back to project overview" onClick={() => navigate(-1)} className="h-8 w-8">
             <ChevronLeft className="h-4 w-4" />
           </Button>
         </div>

@@ -1,0 +1,1965 @@
+{
+  "source": {
+    "type": "image",
+    "image": {
+      "name": "llmq-local-auth-20261225-frontend",
+      "digest": "sha256:f7ae325cde77ca8f112c30c4baea747083cec252ca51ce4c19db82bacbd7cda6",
+      "tags": [
+        "latest"
+      ],
+      "manifest": {
+        "schemaVersion": 2,
+        "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "size": 2201,
+          "digest": "sha256:e3812dfd16705354431a278f30a22c9ec13b1e313317f933a369455bd1f8f3dc"
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "size": 3873817,
+            "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1"
+          },
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "size": 896706,
+            "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f"
+          },
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "size": 1366850,
+            "digest": "sha256:616143d878569326661e13c7b251580558ce2b6d58361c3e7ba3187d90720d98"
+          },
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "size": 1071,
+            "digest": "sha256:1e4ab7b3e2d18a310ed6d56134c863b84c876a17dde3332f3b1e104d4249dd06"
+          }
+        ]
+      },
+      "config": {
+        "architecture": "amd64",
+        "created": "2026-12-25T12:37:29.180235554Z",
+        "history": [
+          {
+            "created": "2026-12-16T01:13:48.182679512Z",
+            "created_by": "ADD alpine-minirootfs-3.25.1-x86_64.tar.gz / # buildkit",
+            "comment": "buildkit.dockerfile.v0"
+          },
+          {
+            "created": "2026-12-16T01:13:48.182679512Z",
+            "created_by": "CMD [\"/bin/sh\"]",
+            "comment": "buildkit.dockerfile.v0",
+            "empty_layer": true
+          },
+          {
+            "created": "2026-12-25T08:48:51.907081447Z",
+            "created_by": "RUN /bin/sh -c apk add --no-cache nginx     && sed -i '/^user nginx;/d; s|pid /run/nginx.pid;|pid /tmp/nginx.pid;|' /etc/nginx/nginx.conf     && mkdir -p /var/cache/nginx /run/nginx /var/lib/nginx/tmp /var/log/nginx     && chown -R nginx:nginx /var/cache/nginx /run/nginx /var/lib/nginx /var/log/nginx # buildkit",
+            "comment": "buildkit.dockerfile.v0"
+          },
+          {
+            "created": "2026-12-25T12:37:29.111855414Z",
+            "created_by": "USER nginx",
+            "comment": "buildkit.dockerfile.v0",
+            "empty_layer": true
+          },
+          {
+            "created": "2026-12-25T12:37:29.111855414Z",
+            "created_by": "COPY /app/dist /usr/share/nginx/html # buildkit",
+            "comment": "buildkit.dockerfile.v0"
+          },
+          {
+            "created": "2026-12-25T12:37:29.180235554Z",
+            "created_by": "COPY nginx.conf /etc/nginx/http.d/default.conf # buildkit",
+            "comment": "buildkit.dockerfile.v0"
+          },
+          {
+            "created": "2026-12-25T12:37:29.180235554Z",
+            "created_by": "EXPOSE 8080/tcp",
+            "comment": "buildkit.dockerfile.v0",
+            "empty_layer": true
+          },
+          {
+            "created": "2026-12-25T12:37:29.180235554Z",
+            "created_by": "CMD [\"nginx\" \"-g\" \"daemon off;\"]",
+            "comment": "buildkit.dockerfile.v0",
+            "empty_layer": true
+          }
+        ],
+        "os": "linux",
+        "rootfs": {
+          "type": "layers",
+          "diff_ids": [
+            "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+            "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+            "sha256:533de4410df80ffdd23917265f43025b56df7fd6524e30d8266a86fb2fd2ee7c",
+            "sha256:34e37e733097ff9b552262c3c5a94eaf838729f2d5ee699104c978a9826bbfd1"
+          ]
+        },
+        "config": {
+          "Cmd": [
+            "nginx",
+            "-g",
+            "daemon off;"
+          ],
+          "Env": [
+            "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          ],
+          "Labels": {
+            "com.docker.compose.project": "llmq-local-auth-20261225",
+            "com.docker.compose.service": "frontend",
+            "com.docker.compose.version": "5.8.1"
+          },
+          "User": "nginx",
+          "WorkingDir": "/",
+          "ExposedPorts": {
+            "8080/tcp": {}
+          },
+          "ArgsEscaped": true
+        }
+      },
+      "raw_manifest": "eyJzY2hlbWFWZXJzaW9uIjoyLCJtZWRpYVR5cGUiOiJhcHBsaWNhdGlvbi92bmQuZG9ja2VyLmRpc3RyaWJ1dGlvbi5tYW5pZmVzdC52Mitqc29uIiwiY29uZmlnIjp7Im1lZGlhVHlwZSI6ImFwcGxpY2F0aW9uL3ZuZC5kb2NrZXIuY29udGFpbmVyLmltYWdlLnYxK2pzb24iLCJzaXplIjoyMjAxLCJkaWdlc3QiOiJzaGEyNTY6ZTM4MTJkZmQxNjcwNTM1NDQzMWEyNzhmMzBhMjJjOWVjMTNiMWUzMTMzMTdmOTMzYTM2OTQ1NWJkMWY4ZjNkYyJ9LCJsYXllcnMiOlt7Im1lZGlhVHlwZSI6ImFwcGxpY2F0aW9uL3ZuZC5kb2NrZXIuaW1hZ2Uucm9vdGZzLmRpZmYudGFyLmd6aXAiLCJzaXplIjozODczODE3LCJkaWdlc3QiOiJzaGEyNTY6ZGEwYTFjOThlMjk1YjE5YmY5MGM1ODQwNDMxZTY1OWIwMGI3YjgxNGEzNGZiMGYxNTRiMzgwNDAxMzFjZjJhMSJ9LHsibWVkaWFUeXBlIjoiYXBwbGljYXRpb24vdm5kLmRvY2tlci5pbWFnZS5yb290ZnMuZGlmZi50YXIuZ3ppcCIsInNpemUiOjg5NjcwNiwiZGlnZXN0Ijoic2hhMjU2OjUzYTMzOGIyNTdhNzQ0MjU1N2Y4NDk1ZDMxMzlmMThhZTA0Y2NlMzZmNDZjYzQyMjI1MjVkZDdhMzU2ZTNjMmYifSx7Im1lZGlhVHlwZSI6ImFwcGxpY2F0aW9uL3ZuZC5kb2NrZXIuaW1hZ2Uucm9vdGZzLmRpZmYudGFyLmd6aXAiLCJzaXplIjoxMzY2ODUwLCJkaWdlc3QiOiJzaGEyNTY6NjE2MTQzZDg3ODU2OTMyNjY2MWUxM2M3YjI1MTU4MDU1OGNlMmI2ZDU4MzYxYzNlN2JhMzE4N2Q5MDcyMGQ5OCJ9LHsibWVkaWFUeXBlIjoiYXBwbGljYXRpb24vdm5kLmRvY2tlci5pbWFnZS5yb290ZnMuZGlmZi50YXIuZ3ppcCIsInNpemUiOjEwNzEsImRpZ2VzdCI6InNoYTI1NjoxZTRhYjdiM2UyZDE4YTMxMGVkNmQ1NjEzNGM4NjNiODRjODc2YTE3ZGRlMzMzMmYzYjFlMTA0ZDQyNDlkZDA2In1dfQ==",
+      "raw_config": "eyJhcmNoaXRlY3R1cmUiOiJhbWQ2NCIsImNvbmZpZyI6eyJVc2VyIjoibmdpbngiLCJFeHBvc2VkUG9ydHMiOnsiODA4MC90Y3AiOnt9fSwiRW52IjpbIlBBVEg9L3Vzci9sb2NhbC9zYmluOi91c3IvbG9jYWwvYmluOi91c3Ivc2JpbjovdXNyL2Jpbjovc2JpbjovYmluIl0sIkNtZCI6WyJuZ2lueCIsIi1nIiwiZGFlbW9uIG9mZjsiXSwiV29ya2luZ0RpciI6Ii8iLCJMYWJlbHMiOnsiY29tLmRvY2tlci5jb21wb3NlLnByb2plY3QiOiJsbG1xLWxvY2FsLWF1dGgtMjAyNjEyMjUiLCJjb20uZG9ja2VyLmNvbXBvc2Uuc2VydmljZSI6ImZyb250ZW5kIiwiY29tLmRvY2tlci5jb21wb3NlLnZlcnNpb24iOiI1LjguMSJ9LCJBcmdzRXNjYXBlZCI6dHJ1ZX0sImNyZWF0ZWQiOiIyMDI2LTEyLTI1VDEyOjM3OjI5LjE4MDIzNTU1NFoiLCJoaXN0b3J5IjpbeyJjcmVhdGVkIjoiMjAyNi0xMi0xNlQwMToxMzo0OC4xODI2Nzk1MTJaIiwiY3JlYXRlZF9ieSI6IkFERCBhbHBpbmUtbWluaXJvb3Rmcy0zLjI1LjEteDg2XzY0LnRhci5neiAvICMgYnVpbGRraXQiLCJjb21tZW50IjoiYnVpbGRraXQuZG9ja2VyZmlsZS52MCJ9LHsiY3JlYXRlZCI6IjIwMjYtMTItMTZUMDE6MTM6NDguMTgyNjc5NTEyWiIsImNyZWF0ZWRfYnkiOiJDTUQgW1wiL2Jpbi9zaFwiXSIsImNvbW1lbnQiOiJidWlsZGtpdC5kb2NrZXJmaWxlLnYwIiwiZW1wdHlfbGF5ZXIiOnRydWV9LHsiY3JlYXRlZCI6IjIwMjYtMTItMjVUMDg6NDg6NTEuOTA3MDgxNDQ3WiIsImNyZWF0ZWRfYnkiOiJSVU4gL2Jpbi9zaCAtYyBhcGsgYWRkIC0tbm8tY2FjaGUgbmdpbnggICAgIFx1MDAyNlx1MDAyNiBzZWQgLWkgJy9edXNlciBuZ2lueDsvZDsgc3xwaWQgL3J1bi9uZ2lueC5waWQ7fHBpZCAvdG1wL25naW54LnBpZDt8JyAvZXRjL25naW54L25naW54LmNvbmYgICAgIFx1MDAyNlx1MDAyNiBta2RpciAtcCAvdmFyL2NhY2hlL25naW54IC9ydW4vbmdpbnggL3Zhci9saWIvbmdpbngvdG1wIC92YXIvbG9nL25naW54ICAgICBcdTAwMjZcdTAwMjYgY2hvd24gLVIgbmdpbng6bmdpbnggL3Zhci9jYWNoZS9uZ2lueCAvcnVuL25naW54IC92YXIvbGliL25naW54IC92YXIvbG9nL25naW54ICMgYnVpbGRraXQiLCJjb21tZW50IjoiYnVpbGRraXQuZG9ja2VyZmlsZS52MCJ9LHsiY3JlYXRlZCI6IjIwMjYtMTItMjVUMTI6Mzc6MjkuMTExODU1NDE0WiIsImNyZWF0ZWRfYnkiOiJVU0VSIG5naW54IiwiY29tbWVudCI6ImJ1aWxka2l0LmRvY2tlcmZpbGUudjAiLCJlbXB0eV9sYXllciI6dHJ1ZX0seyJjcmVhdGVkIjoiMjAyNi0xMi0yNVQxMjozNzoyOS4xMTE4NTU0MTRaIiwiY3JlYXRlZF9ieSI6IkNPUFkgL2FwcC9kaXN0IC91c3Ivc2hhcmUvbmdpbngvaHRtbCAjIGJ1aWxka2l0IiwiY29tbWVudCI6ImJ1aWxka2l0LmRvY2tlcmZpbGUudjAifSx7ImNyZWF0ZWQiOiIyMDI2LTEyLTI1VDEyOjM3OjI5LjE4MDIzNTU1NFoiLCJjcmVhdGVkX2J5IjoiQ09QWSBuZ2lueC5jb25mIC9ldGMvbmdpbngvaHR0cC5kL2RlZmF1bHQuY29uZiAjIGJ1aWxka2l0IiwiY29tbWVudCI6ImJ1aWxka2l0LmRvY2tlcmZpbGUudjAifSx7ImNyZWF0ZWQiOiIyMDI2LTEyLTI1VDEyOjM3OjI5LjE4MDIzNTU1NFoiLCJjcmVhdGVkX2J5IjoiRVhQT1NFIDgwODAvdGNwIiwiY29tbWVudCI6ImJ1aWxka2l0LmRvY2tlcmZpbGUudjAiLCJlbXB0eV9sYXllciI6dHJ1ZX0seyJjcmVhdGVkIjoiMjAyNi0xMi0yNVQxMjozNzoyOS4xODAyMzU1NTRaIiwiY3JlYXRlZF9ieSI6IkNNRCBbXCJuZ2lueFwiIFwiLWdcIiBcImRhZW1vbiBvZmY7XCJdIiwiY29tbWVudCI6ImJ1aWxka2l0LmRvY2tlcmZpbGUudjAiLCJlbXB0eV9sYXllciI6dHJ1ZX1dLCJvcyI6ImxpbnV4Iiwicm9vdGZzIjp7InR5cGUiOiJsYXllcnMiLCJkaWZmX2lkcyI6WyJzaGEyNTY6MTkyZWY3MmYyZDc3YmExYWIyZWNmMTI5ZTQ4MzI2MTIyMzk4YjUzYTNiNjdmOGI1MzAxZTk3YzgwN2EwMmViMyIsInNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwic2hhMjU2OjUzM2RlNDQxMGRmODBmZmRkMjM5MTcyNjVmNDMwMjViNTZkZjdmZDY1MjRlMzBkODI2NmE4NmZiMmZkMmVlN2MiLCJzaGEyNTY6MzRlMzdlNzMzMDk3ZmY5YjU1MjI2MmMzYzVhOTRlYWY4Mzg3MjlmMmQ1ZWU2OTkxMDRjOTc4YTk4MjZiYmZkMSJdfX0=",
+      "distro": {
+        "os_name": "alpine",
+        "os_version": "3.25"
+      },
+      "platform": {
+        "os": "linux",
+        "architecture": "amd64"
+      },
+      "size": 6138444
+    }
+  },
+  "attestations": [],
+  "artifacts": [
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "alpine-base",
+      "version": "3.25.1-r0",
+      "purl": "pkg:apk/alpine/alpine-base@3.25.1-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Alpine release data",
+      "licenses": [
+        "MIT"
+      ],
+      "url": "https://alpinelinux.org",
+      "size": 2090,
+      "installed_size": 343,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/alpine-release",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "9505dd7b7e30f6bdd0945b3f4c1d57ad19107343",
+            "SHA256": "969db38cec39234976bc9534050e775072dbbea72485690a61eca63fe4983d39"
+          }
+        },
+        {
+          "path": "/etc/issue",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "cc2ca3327c0a5ba1b664a5c3f79b67db7d5e1443",
+            "SHA256": "38067b456a5325d51af3925baf2254ec4b7ea1ae0b450a4879885746c105839f"
+          }
+        },
+        {
+          "path": "/etc/secfixes.d/alpine",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "0211efdf6111d0e79e12a75a7488f8fd1556d408",
+            "SHA256": "3eb9285b1106cdcdc69b35165cefcc614918a4347937f96d80c53d7a79648200"
+          }
+        },
+        {
+          "path": "/usr/lib/os-release",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "dbd7bd75b02654cfe9c2b4b37f7fe2225c243ad0",
+            "SHA256": "9807b0d3a19b68c1530429f9d31cba7bd34f0ef399472bd555e2fad3b3772ff2"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "alpine-baselayout-data",
+      "version": "3.8.0-r0",
+      "purl": "pkg:apk/alpine/alpine-baselayout-data@3.8.0-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Alpine base dir structure and init scripts",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+      "size": 10799,
+      "installed_size": 19047,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/fstab",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d50ee135ef10a434b9df582ea8276b5c1ce803fa",
+            "SHA256": "a3efca2e8d62785c87517283092b4c800d88612b6f3f06b80a4c2f39d8e68841"
+          }
+        },
+        {
+          "path": "/etc/group",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "5a86a5ef9baa43e93ac1cec9951ae5966a3d2880",
+            "SHA256": "dd491d14509516d0c90c349c76d66e4e4d759854cb15dbd2e42f0663781179c1"
+          }
+        },
+        {
+          "path": "/etc/hostname",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "ea75706155cffed0a1bd43ddba4543da27d73a67",
+            "SHA256": "d906aecb61d076a967d9ffe8821c7b04b063f72df9d9e35b33ef36b1c0d98f16"
+          }
+        },
+        {
+          "path": "/etc/hosts",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "043eb324a653456caa1a73e2e2d49f77792bb0c5",
+            "SHA256": "e3998dbe02b51dada33de87ae43d18a93ab6915b9e34f5a751bf2b9b25a55492"
+          }
+        },
+        {
+          "path": "/etc/inittab",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "ce9586d2acf1d9462765259a21ccc4f96a402151",
+            "SHA256": "7326d8ad56bf5fea63b1ca516a747ff6e6723e25ae84a93c31620b03de6c001d"
+          }
+        },
+        {
+          "path": "/etc/modules",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "b68a208d48a91c670c8040a03c95fae12c144f53",
+            "SHA256": "2c881de75a5409c35d2433a24f180b8b02ba478ef2c1c60ea3434a35bcbc335d"
+          }
+        },
+        {
+          "path": "/etc/nsswitch.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "f4306c327bf44767da8da4e3a13bf40bdd4d3aaa",
+            "SHA256": "0afd94c183d30a348b45057f6bf468e121aa448a7641109addb5bb8e282f514d"
+          }
+        },
+        {
+          "path": "/etc/passwd",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "b550ae2a9cc9b2b97140a0a8231b93f76eeb44b8",
+            "SHA256": "a3a4d9829e4049b6606215a8da7a39a731f724b8978d0bbb858c24e2fb21a3c3"
+          }
+        },
+        {
+          "path": "/etc/profile",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "54dd1d99ac0383798113f96307ee9b52b0bb0f37",
+            "SHA256": "87e8643d3ce156de0c09370d4d39446f30bd00d264bea248abc191c4d7b9df3e"
+          }
+        },
+        {
+          "path": "/etc/protocols",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d5f9654539089b96f1b1956848d783527da6fb47",
+            "SHA256": "4959498abbadaa1e50894a266f8d0d94500101cfe5b5f09dcad82e9d5bdfab46"
+          }
+        },
+        {
+          "path": "/etc/services",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a0d7a229bf049f7fe17e8445226236e4024535d0",
+            "SHA256": "f6183055fd949f9c53d49ee620f85d0150123ea691d25ed1bba0c641b4ee2f48"
+          }
+        },
+        {
+          "path": "/etc/shadow",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "bac951c3f5da40008ec7fa4c2296292a58023eb4",
+            "SHA256": "ab6fbfe77d263b8cb1d1ba98e81f292886a95f9b59a9686c62843220d55d9806"
+          }
+        },
+        {
+          "path": "/etc/shells",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a239b661da4227a07f6a9183699fd275bdb12640",
+            "SHA256": "24be6ceb236610df45684c83b06c918ae45635be55f69975e43676b7595bbc5f"
+          }
+        },
+        {
+          "path": "/etc/sysctl.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "e2ea73ded7e7371664204b148569fb5e88b0f7a8",
+            "SHA256": "8bba47da45bc8715c69ac904a60410eabffaa7bbbef640f9c1368ab9c48493d0"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/alpine-baselayout@3.8.0-r0?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "alpine-baselayout",
+      "version": "3.8.0-r0",
+      "purl": "pkg:apk/alpine/alpine-baselayout@3.8.0-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Alpine base dir structure and init scripts",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+      "size": 8291,
+      "installed_size": 6552,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/crontabs/root",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "bdf9356a9516238c8b2468613517749098b17ef6",
+            "SHA256": "575d810a9fae5f2f0671c9b2c0ce973e46c7207fbe5cb8d1b0d1836a6a0470e3"
+          }
+        },
+        {
+          "path": "/etc/fstab",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d50ee135ef10a434b9df582ea8276b5c1ce803fa",
+            "SHA256": "a3efca2e8d62785c87517283092b4c800d88612b6f3f06b80a4c2f39d8e68841"
+          }
+        },
+        {
+          "path": "/etc/group",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "5a86a5ef9baa43e93ac1cec9951ae5966a3d2880",
+            "SHA256": "dd491d14509516d0c90c349c76d66e4e4d759854cb15dbd2e42f0663781179c1"
+          }
+        },
+        {
+          "path": "/etc/hostname",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "ea75706155cffed0a1bd43ddba4543da27d73a67",
+            "SHA256": "d906aecb61d076a967d9ffe8821c7b04b063f72df9d9e35b33ef36b1c0d98f16"
+          }
+        },
+        {
+          "path": "/etc/hosts",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "043eb324a653456caa1a73e2e2d49f77792bb0c5",
+            "SHA256": "e3998dbe02b51dada33de87ae43d18a93ab6915b9e34f5a751bf2b9b25a55492"
+          }
+        },
+        {
+          "path": "/etc/inittab",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "ce9586d2acf1d9462765259a21ccc4f96a402151",
+            "SHA256": "7326d8ad56bf5fea63b1ca516a747ff6e6723e25ae84a93c31620b03de6c001d"
+          }
+        },
+        {
+          "path": "/etc/modprobe.d/aliases.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "5946e1e930583552bb7b863eb94bcbb3feef8aa9",
+            "SHA256": "3ebaba946f213670170c7d69949f690a3854553bd0b1560f1d980cba4c83a942"
+          }
+        },
+        {
+          "path": "/etc/modprobe.d/blacklist.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "68e17cb818f5e3678b5ca07e5b203b29751599d1",
+            "SHA256": "0e9ab848289bfb20b9b066d05c8b1383a7c92b97ff8072a50806054b5d3fd739"
+          }
+        },
+        {
+          "path": "/etc/modprobe.d/i386.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a676b2fe78e7ea897d702b2c2fb2a2659f1eb657",
+            "SHA256": "6c46c4cbfb8b7594f19eb94801a350fa2221ae9ac5239a8819d15555caa76ae8"
+          }
+        },
+        {
+          "path": "/etc/modules",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "b68a208d48a91c670c8040a03c95fae12c144f53",
+            "SHA256": "2c881de75a5409c35d2433a24f180b8b02ba478ef2c1c60ea3434a35bcbc335d"
+          }
+        },
+        {
+          "path": "/etc/motd",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "48b912f610627546cfc30af0f974745a1bf7c30f",
+            "SHA256": "ff044e9be5daa2eee2d3d10a4da72e5477e4c24c16f1792de2c91dae844c0e30"
+          }
+        },
+        {
+          "path": "/etc/nsswitch.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "f4306c327bf44767da8da4e3a13bf40bdd4d3aaa",
+            "SHA256": "0afd94c183d30a348b45057f6bf468e121aa448a7641109addb5bb8e282f514d"
+          }
+        },
+        {
+          "path": "/etc/passwd",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "b550ae2a9cc9b2b97140a0a8231b93f76eeb44b8",
+            "SHA256": "a3a4d9829e4049b6606215a8da7a39a731f724b8978d0bbb858c24e2fb21a3c3"
+          }
+        },
+        {
+          "path": "/etc/profile",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "54dd1d99ac0383798113f96307ee9b52b0bb0f37",
+            "SHA256": "87e8643d3ce156de0c09370d4d39446f30bd00d264bea248abc191c4d7b9df3e"
+          }
+        },
+        {
+          "path": "/etc/profile.d/20locale.sh",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "96adbd950ccf992085295990f9bbe667f0cf4c4e",
+            "SHA256": "284a6ef56ab97a13a777c6b01ae14f2cc3d2b7a29c19e750e622e70cc3c73186"
+          }
+        },
+        {
+          "path": "/etc/profile.d/README",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "df9396b02cf3be70767e6171eb691baa6d40c759",
+            "SHA256": "b73284f27fe2da9ae1902b1fe9596c3ffc61a154e2805a034184f0468f8b09b0"
+          }
+        },
+        {
+          "path": "/etc/profile.d/color_prompt.sh.disabled",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d5733d99d7b5676f6d58c19a3a47a8bc3fe6e2e5",
+            "SHA256": "ba24425c6864a5d17fa0fdaf914c4d21419e47c4d62080c33830af059fe46617"
+          }
+        },
+        {
+          "path": "/etc/protocols",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d5f9654539089b96f1b1956848d783527da6fb47",
+            "SHA256": "4959498abbadaa1e50894a266f8d0d94500101cfe5b5f09dcad82e9d5bdfab46"
+          }
+        },
+        {
+          "path": "/etc/services",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a0d7a229bf049f7fe17e8445226236e4024535d0",
+            "SHA256": "f6183055fd949f9c53d49ee620f85d0150123ea691d25ed1bba0c641b4ee2f48"
+          }
+        },
+        {
+          "path": "/etc/shadow",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "bac951c3f5da40008ec7fa4c2296292a58023eb4",
+            "SHA256": "ab6fbfe77d263b8cb1d1ba98e81f292886a95f9b59a9686c62843220d55d9806"
+          }
+        },
+        {
+          "path": "/etc/shells",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a239b661da4227a07f6a9183699fd275bdb12640",
+            "SHA256": "24be6ceb236610df45684c83b06c918ae45635be55f69975e43676b7595bbc5f"
+          }
+        },
+        {
+          "path": "/etc/sysctl.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "e2ea73ded7e7371664204b148569fb5e88b0f7a8",
+            "SHA256": "8bba47da45bc8715c69ac904a60410eabffaa7bbbef640f9c1368ab9c48493d0"
+          }
+        },
+        {
+          "path": "/usr/lib/sysctl.d/00-alpine.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "1e9125cd6d7112098a7c446d4f2ee8a269a7aba7",
+            "SHA256": "ee169bea2cb6859420b55ca7a9c23fb68b50adc1d26c951f904dec9e8f767380"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "alpine-keys",
+      "version": "2.6-r0",
+      "purl": "pkg:apk/alpine/alpine-keys@2.6-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Public keys for Alpine Linux packages",
+      "licenses": [
+        "MIT"
+      ],
+      "url": "https://alpinelinux.org",
+      "size": 12200,
+      "installed_size": 12961,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "3af08548ef78cfdedcf349880c2c6a1a48763a0e",
+            "SHA256": "9c102bcc376af1498d549b77bdbfa815ae86faa1d2d82f040e616b18ef2df2d4"
+          }
+        },
+        {
+          "path": "/etc/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "3671ae0ec7503b1e193587c1dcdf7b78bc863e42",
+            "SHA256": "12f899e55a7691225603d6fb3324940fc51cd7f133e7ead788663c2b7eecb00c"
+          }
+        },
+        {
+          "path": "/etc/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "95995311236b7a55933642ffa10ce6014f1af7d0",
+            "SHA256": "207e4696d3c05f7cb05966aee557307151f1f00217af4143c1bcaf33b8df733f"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "3af08548ef78cfdedcf349880c2c6a1a48763a0e",
+            "SHA256": "9c102bcc376af1498d549b77bdbfa815ae86faa1d2d82f040e616b18ef2df2d4"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "bfb616658cc05a872568b0c8e398c482e23b60dd",
+            "SHA256": "ebf31683b56410ecc4c00acd9f6e2839e237a3b62b5ae7ef686705c7ba0396a9"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "053a92f87fd4532850bb31f0881978efe0532ae5",
+            "SHA256": "1bb2a846c0ea4ca9d0e7862f970863857fc33c32f5506098c636a62a726a847b"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "3671ae0ec7503b1e193587c1dcdf7b78bc863e42",
+            "SHA256": "12f899e55a7691225603d6fb3324940fc51cd7f133e7ead788663c2b7eecb00c"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "39ac5d72c6ba018a0f74b8b453894edc9db07b5f",
+            "SHA256": "73867d92083f2f8ab899a26ccda7ef63dfaa0032a938620eda605558958a8041"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "c8fabeb2eeb992c368c77b9707e0d1ecfd7cf905",
+            "SHA256": "9a4cd858d9710963848e6d5f555325dc199d1c952b01cf6e64da2c15deedbd97"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "329643357d0b78b1ef48ec155325e25f1d7534dd",
+            "SHA256": "780b3ed41786772cbc7b68136546fa3f897f28a23b30c72dde6225319c44cfff"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5e69ca50.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "825090fde25bbc0e71a9cb3076316b5afe459e4d",
+            "SHA256": "59c01c57b446633249f67c04b115dd6787f4378f183dff2bbf65406df93f176d"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-60ac2099.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "5d4743128353b6396fad2fa2ba793ace21602295",
+            "SHA256": "db0b49163f07ffba64a5ca198bcf1688610b0bd1f0d8d5afeaf78559d73f2278"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "95995311236b7a55933642ffa10ce6014f1af7d0",
+            "SHA256": "207e4696d3c05f7cb05966aee557307151f1f00217af4143c1bcaf33b8df733f"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-61666e3f.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "58d5ba4b2f3b1e927721d7a6432f298eedf72a6b",
+            "SHA256": "128d34d4aec39b0daedea8163cd8dc24dff36fd3d848630ab97eeb1d3084bbb3"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616a9724.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "23d0f2ea1af269c2f66165e0f8a944e96bf011de",
+            "SHA256": "10877cce0a935e46ad88cb79e174a2491680508eccda08e92bf04fb9bf37fbc1"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616abc23.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "3529ec82670c6d4e20ee3e4968db34b551e91d50",
+            "SHA256": "4a095a9daca86da496a3cd9adcd95ee2197fdbeb84638656d469f05a4d740751"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616ac3bc.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "55a301064e11c6fe9ba0f2ca17e234f3943ccb61",
+            "SHA256": "0caf5662fde45616d88cfd7021b7bda269a2fcaf311e51c48945a967a609ec0b"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616adfeb.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "de1241307014aae3dba798e900f163408d98d6f4",
+            "SHA256": "ebe717d228555aa58133c202314a451f81e71f174781fd7ff8d8970d6cfa60da"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616ae350.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "57f6b93fda4a4496fab62844ddef0eeb168f80b5",
+            "SHA256": "d11f6b21c61b4274e182eb888883a8ba8acdbf820dcc7a6d82a7d9fc2fd2836d"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616db30d.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "df02c9adc2906a3aa5e5ad69f50e3953e65710d0",
+            "SHA256": "40a216cbd163f22e5f16a9e0929de7cde221b9cbae8e36aa368b1e128afe0a31"
+          }
+        },
+        {
+          "path": "/usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-66ba20fe.rsa.pub",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "7bd0eee2d55893735686932aa47a7c8a66e9153b",
+            "SHA256": "7cf4cb8314e6ccc985b0d7f1aa0c6e0a81e3588f69a41f383af7a63d1ba61793"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "alpine-release",
+      "version": "3.25.1-r0",
+      "purl": "pkg:apk/alpine/alpine-release@3.25.1-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Alpine release data",
+      "licenses": [
+        "MIT"
+      ],
+      "url": "https://alpinelinux.org",
+      "size": 2090,
+      "installed_size": 343,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/alpine-release",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "9505dd7b7e30f6bdd0945b3f4c1d57ad19107343",
+            "SHA256": "969db38cec39234976bc9534050e775072dbbea72485690a61eca63fe4983d39"
+          }
+        },
+        {
+          "path": "/etc/issue",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "cc2ca3327c0a5ba1b664a5c3f79b67db7d5e1443",
+            "SHA256": "38067b456a5325d51af3925baf2254ec4b7ea1ae0b450a4879885746c105839f"
+          }
+        },
+        {
+          "path": "/etc/secfixes.d/alpine",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "0211efdf6111d0e79e12a75a7488f8fd1556d408",
+            "SHA256": "3eb9285b1106cdcdc69b35165cefcc614918a4347937f96d80c53d7a79648200"
+          }
+        },
+        {
+          "path": "/usr/lib/os-release",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "dbd7bd75b02654cfe9c2b4b37f7fe2225c243ad0",
+            "SHA256": "9807b0d3a19b68c1530429f9d31cba7bd34f0ef399472bd555e2fad3b3772ff2"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/alpine-base@3.25.1-r0?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "apk-tools",
+      "version": "3.0.12-r0",
+      "purl": "pkg:apk/alpine/apk-tools@3.0.12-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Alpine Package Keeper - package manager for alpine",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+      "size": 56088,
+      "installed_size": 115096,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/sbin/apk",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "ec374c3048537c5c33a10ac657f27d53c64475a1",
+            "SHA256": "5f2a69b1d2c5cce60246b32208ed7c4dec23225a140a2739a6b2b72bdf0b9504"
+          }
+        },
+        {
+          "path": "/usr/lib/libapk.so.3.0.0",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "26686952a8e8ab9423067f81126de403e5b2d467",
+            "SHA256": "9a5c15f4ba95b34990a6477ce431d62fd5fcd4dfbd3c079cf0d121aaf686106a"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "busybox-binsh",
+      "version": "1.38.0-r9",
+      "purl": "pkg:apk/alpine/busybox-binsh@1.38.0-r9?os_name=alpine&os_version=3.25",
+      "author": "Sören Tempel <soeren+alpine@soeren-tempel.net>",
+      "description": "busybox ash /bin/sh",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://busybox.net/",
+      "size": 1567,
+      "installed_size": 1,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/bin/busybox",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "48819552e8c891dea750dab24e55227b7d0a87f7",
+            "SHA256": "3ea1250fe9c1b8f11a9e5ca133d0c1b7820d0247566787d6c91ec02a8c19c21b"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/busybox@1.38.0-r9?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "busybox",
+      "version": "1.38.0-r9",
+      "purl": "pkg:apk/alpine/busybox@1.38.0-r9?os_name=alpine&os_version=3.25",
+      "author": "Sören Tempel <soeren+alpine@soeren-tempel.net>",
+      "description": "Size optimized toolbox of many common UNIX utilities",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://busybox.net/",
+      "size": 510120,
+      "installed_size": 821732,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/bin/busybox",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "48819552e8c891dea750dab24e55227b7d0a87f7",
+            "SHA256": "3ea1250fe9c1b8f11a9e5ca133d0c1b7820d0247566787d6c91ec02a8c19c21b"
+          }
+        },
+        {
+          "path": "/etc/busybox-paths.d/busybox",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "82a5ed89bbc3fb6a163169de32f64a8ffe89b997",
+            "SHA256": "aa204af6a9a4d310495a357f73f95a54a2be8d0ca05c7ff883df3844baef14b8"
+          }
+        },
+        {
+          "path": "/etc/logrotate.d/acpid",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4f29720883559a74be03f4de69de2f66113b064b",
+            "SHA256": "d608a3b7715886b5735def0cc50a6359fd364fac2e0e0a459c588c04be471031"
+          }
+        },
+        {
+          "path": "/etc/network/if-up.d/dad",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "ddd99bc197c36e8a9aab9463aaeebda44a7a8029",
+            "SHA256": "2fd20d1bc67d9ee711990002b24f156635a73f56b8935b2f76592938817fa4e7"
+          }
+        },
+        {
+          "path": "/etc/securetty",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "0e29ce7fa251a4246033abcdaa339ec5dde84a75",
+            "SHA256": "713fcea5109728883b9147e822429133fcc8b5e253afd3c2a197b10cd0bc3b4d"
+          }
+        },
+        {
+          "path": "/etc/udhcpc/udhcpc.conf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "9bc069e434228e6ca441848bfb7a6bac23fa148a",
+            "SHA256": "5b372209e01cda07c87b8afa6d1ab3d7e8daf18a1f2332d744203a6dc289eb1a"
+          }
+        },
+        {
+          "path": "/usr/bin/ssl_client",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "1e0f04c6540e57f166aefa68009d3592657c0733",
+            "SHA256": "8b23a9dbfea3da8c6da65b93c0fc6d979a82245c17c40d8fbf94d531263b98b4"
+          }
+        },
+        {
+          "path": "/usr/share/udhcpc/default.script",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "c1ef3e6e9f1e5a4bf25722977fbf1b4558a4769e",
+            "SHA256": "c7b39bba4d7f1ce05dbdeba7d2fd97b96a8c3c0c1ebc0259f641fb8e1c3827d2"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "ca-certificates-bundle",
+      "version": "20261020-r0",
+      "purl": "pkg:apk/alpine/ca-certificates-bundle@20261020-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Pre generated bundle of Mozilla certificates",
+      "licenses": [
+        "MIT",
+        "MPL-2.0"
+      ],
+      "url": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+      "size": 107122,
+      "installed_size": 178791,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/ssl/certs/ca-certificates.crt",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "993d16520219bb7a38fbec959bef6e6c31407420",
+            "SHA256": "5961c0a3c65459931c023e0075c09733f09aea4ca439cb85bc4a08bb4f3f568b"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/ca-certificates@20261020-r0?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "ca-certificates",
+      "version": "20261020-r0",
+      "purl": "pkg:apk/alpine/ca-certificates@20261020-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Pre generated bundle of Mozilla certificates",
+      "licenses": [
+        "MIT",
+        "MPL-2.0"
+      ],
+      "url": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+      "size": 107122,
+      "installed_size": 178791,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/ssl/certs/ca-certificates.crt",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "993d16520219bb7a38fbec959bef6e6c31407420",
+            "SHA256": "5961c0a3c65459931c023e0075c09733f09aea4ca439cb85bc4a08bb4f3f568b"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "libapk",
+      "version": "3.0.12-r0",
+      "purl": "pkg:apk/alpine/libapk@3.0.12-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Alpine Package Keeper - package manager for alpine",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+      "size": 141040,
+      "installed_size": 293704,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/usr/lib/libapk.so.3.0.0",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "26686952a8e8ab9423067f81126de403e5b2d467",
+            "SHA256": "9a5c15f4ba95b34990a6477ce431d62fd5fcd4dfbd3c079cf0d121aaf686106a"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/apk-tools@3.0.12-r0?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "libcrypto3",
+      "version": "3.5.10-r0",
+      "purl": "pkg:apk/alpine/libcrypto3@3.5.10-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Crypto library from openssl",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "url": "https://www.openssl.org/",
+      "size": 1981258,
+      "installed_size": 5226070,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/ssl/ct_log_list.cnf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a2587c4e97408b64274e5e052b74e3754892c13a",
+            "SHA256": "f1c1803d13d1d0b755b13b23c28bd4e20e07baf9f2b744c9337ba5866aa0ec3b"
+          }
+        },
+        {
+          "path": "/etc/ssl/ct_log_list.cnf.dist",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a2587c4e97408b64274e5e052b74e3754892c13a",
+            "SHA256": "f1c1803d13d1d0b755b13b23c28bd4e20e07baf9f2b744c9337ba5866aa0ec3b"
+          }
+        },
+        {
+          "path": "/etc/ssl/openssl.cnf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "5ff8070dceaa742043d8171f98abe95e5abd02e5",
+            "SHA256": "a65a2cb9f4ee8ffdc7ef4f0ac600c0bdafb95b7b1ab457188ac610a62f5ad6b3"
+          }
+        },
+        {
+          "path": "/etc/ssl/openssl.cnf.dist",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "5ff8070dceaa742043d8171f98abe95e5abd02e5",
+            "SHA256": "a65a2cb9f4ee8ffdc7ef4f0ac600c0bdafb95b7b1ab457188ac610a62f5ad6b3"
+          }
+        },
+        {
+          "path": "/usr/lib/engines-3/afalg.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "f8ec504f4b7ef7b3ed7b29c6e0ffc12a8cc0a929",
+            "SHA256": "9d2752401e24426ab1a384b9237a46f7aa726b79b07fd59cc7f00512353bbdb3"
+          }
+        },
+        {
+          "path": "/usr/lib/engines-3/capi.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "579765a63ab7cf0309ee89e8f29a9ba72169c2c7",
+            "SHA256": "9221e162b02cc1cce59a9feda12be249490b02591b6efeaf99b8334f9236ca41"
+          }
+        },
+        {
+          "path": "/usr/lib/engines-3/loader_attic.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "0692c79c66de940382284850f204d2fc34040de0",
+            "SHA256": "9c6ab9de723617599c6d3e65d482e2861bade4753d4ee31ab18ea2779933f9ad"
+          }
+        },
+        {
+          "path": "/usr/lib/engines-3/padlock.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4543dcebda27d1d4e4ed7512509f08a3542dcecc",
+            "SHA256": "9cd97e275867e24c3141add07db8aec400c952cc517111a7673b14364c1bc710"
+          }
+        },
+        {
+          "path": "/usr/lib/libcrypto.so.3",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d62b287739be637648a677bf9a7bb73ea0ac1e33",
+            "SHA256": "562391bace1db9f892b4c99fbba2d682b0035eb0374fe7e90e073c7189297c19"
+          }
+        },
+        {
+          "path": "/usr/lib/ossl-modules/legacy.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "8b4d3842d4b83bbee1152a76b6dac28cd5cf1e93",
+            "SHA256": "8e3fbf4a434bfe2ead627e5bcbc080fa3923b39ca36a250d64255352512bd4c6"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/openssl@3.5.10-r0?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "libssl3",
+      "version": "3.5.10-r0",
+      "purl": "pkg:apk/alpine/libssl3@3.5.10-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "SSL shared libraries",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "url": "https://www.openssl.org/",
+      "size": 383412,
+      "installed_size": 851832,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/usr/lib/libssl.so.3",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "e0eff5ba509384d28facc224670631f319128f8b",
+            "SHA256": "8209a47c8a56c45ff5499e34b4e4a583520eb920ed3da76650bd3185ffe1b31c"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/openssl@3.5.10-r0?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "musl-utils",
+      "version": "1.2.6-r7",
+      "purl": "pkg:apk/alpine/musl-utils@1.2.6-r7?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "the musl c library (libc) implementation",
+      "licenses": [
+        "BSD-2-Clause",
+        "GPL-2.0-or-later",
+        "MIT"
+      ],
+      "url": "https://musl.libc.org/",
+      "size": 13967,
+      "installed_size": 55437,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/sbin/ldconfig",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d898c515712978717db5021dc371e15661028bf1",
+            "SHA256": "7065021e04a5060957b5c6907af671a7028230d91927fb0c25892cadd9312b7c"
+          }
+        },
+        {
+          "path": "/usr/bin/getconf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "f182164b51e0f77f6c4e793ac10b9d23145949c1",
+            "SHA256": "791a3ce37940d766b4242a006a2978210decc40e035bb385c643553fc278ead0"
+          }
+        },
+        {
+          "path": "/usr/bin/getent",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "e4c6392564cbf5143852c4db2d4c901401d1e435",
+            "SHA256": "ef03f27b18f4dfef6ccc92553d5c7cce06cd9003b3a56fd8b72572873509c3f9"
+          }
+        },
+        {
+          "path": "/usr/bin/iconv",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "0d856de608be3423672cf518158f79e95b0f6070",
+            "SHA256": "7a7306c6836018449ed373f110b25dd2eb7cc263e5fe9259f9964a280630c567"
+          }
+        },
+        {
+          "path": "/usr/bin/ldd",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "c850211a08262fb11181b200eca431c93cdfde4b",
+            "SHA256": "9a49c2541a439be89f1ef1496604ef3b607f460d589877c60775acf74cdb5dfb"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/musl@1.2.6-r7?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "musl",
+      "version": "1.2.6-r7",
+      "purl": "pkg:apk/alpine/musl@1.2.6-r7?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "the musl c library (libc) implementation",
+      "licenses": [
+        "MIT"
+      ],
+      "url": "https://musl.libc.org/",
+      "size": 415472,
+      "installed_size": 670312,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/lib/ld-musl-x86_64.so.1",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "b66ccc697bc85d96307a4a07ed205d06a39e2dd4",
+            "SHA256": "cc3e02006173e4d7c11c5d37deded8749cfe7786f71a70a5c87fa6f509714647"
+          }
+        },
+        {
+          "path": "/sbin/ldconfig",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d898c515712978717db5021dc371e15661028bf1",
+            "SHA256": "7065021e04a5060957b5c6907af671a7028230d91927fb0c25892cadd9312b7c"
+          }
+        },
+        {
+          "path": "/usr/bin/getconf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "f182164b51e0f77f6c4e793ac10b9d23145949c1",
+            "SHA256": "791a3ce37940d766b4242a006a2978210decc40e035bb385c643553fc278ead0"
+          }
+        },
+        {
+          "path": "/usr/bin/getent",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "e4c6392564cbf5143852c4db2d4c901401d1e435",
+            "SHA256": "ef03f27b18f4dfef6ccc92553d5c7cce06cd9003b3a56fd8b72572873509c3f9"
+          }
+        },
+        {
+          "path": "/usr/bin/iconv",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "0d856de608be3423672cf518158f79e95b0f6070",
+            "SHA256": "7a7306c6836018449ed373f110b25dd2eb7cc263e5fe9259f9964a280630c567"
+          }
+        },
+        {
+          "path": "/usr/bin/ldd",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "c850211a08262fb11181b200eca431c93cdfde4b",
+            "SHA256": "9a49c2541a439be89f1ef1496604ef3b607f460d589877c60775acf74cdb5dfb"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "nginx",
+      "version": "1.30.9-r0",
+      "purl": "pkg:apk/alpine/nginx@1.30.9-r0?os_name=alpine&os_version=3.25",
+      "author": "Jakub Jirutka <jakub@jirutka.cz>",
+      "description": "HTTP and reverse proxy server (stable version)",
+      "licenses": [
+        "BSD-2-Clause"
+      ],
+      "url": "https://www.nginx.org/",
+      "size": 536686,
+      "installed_size": 1232496,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/logrotate.d/nginx",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "d21a96358a10b731f8847e6d32799efdc2a7f421",
+            "SHA256": "b063611c6cb2d33bd43c4b17bf4135dda25f209bb77e4e66d1b156cffc37fbe6"
+          }
+        },
+        {
+          "path": "/etc/nginx/fastcgi.conf",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "cbf596ddb3433a8e0d325f3c188bec9c1bb746b3",
+            "SHA256": "b2c3d480a58f61f3a7dc61850b461e892e36f236317765a4f2f6d558c928fa57"
+          }
+        },
+        {
+          "path": "/etc/nginx/fastcgi_params",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "da38e2a0dded838afbe0eade6cb837ac30fd8046",
+            "SHA256": "f37852d0113de30fa6bfc3d9b180ef99383c06739530dd482a8538503afd5a58"
+          }
+        },
+        {
+          "path": "/etc/nginx/mime.types",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "9b85e5091018455091d7f135c4a160ad9487516a",
+            "SHA256": "6f95d1d7d75e3c072907d845622a69d23110d1266c16ff122b3109b8b21f3ae9"
+          }
+        },
+        {
+          "path": "/etc/nginx/nginx.conf",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "042fb66bdf02c9ab1d331c20bb3b9bffbf955ba2",
+            "SHA256": "8f6d95b470cacb64626083f28e8b6e2bb74744bc73456a865a12df823ef6f838"
+          }
+        },
+        {
+          "path": "/etc/nginx/scgi_params",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "379c1e2a2a5ffb8c91a07328d4c9be2bc58799fd",
+            "SHA256": "f27b2027c571ccafcfb0fbb3f54d7aeee11a984e3a0f5a1fdf14629030fc9011"
+          }
+        },
+        {
+          "path": "/etc/nginx/uwsgi_params",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "cc2fcdb4605dcac23d59f667889ccbdfdc6e3668",
+            "SHA256": "015cb581c2eb84b1a1ac9b575521d5881f791f632bfa62f34b26ba97d70c0d4f"
+          }
+        },
+        {
+          "path": "/usr/sbin/nginx",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "895e6f8c069c0423927e2d6c723740e3c9e5b7ec",
+            "SHA256": "153b683755b8da36a17870b6cae60543dbbce6c900248ee58d17cef89e2fcb34"
+          }
+        },
+        {
+          "path": "/usr/share/nginx/http-default_server.conf",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "7ce27dc99e8fcf947982885dad61a5706c31e31b",
+            "SHA256": "2593c310b6934d0b44cffe3e128459c18579c5bc979707c141c37862e71e70e3"
+          }
+        },
+        {
+          "path": "/var/lib/nginx/html/50x.html",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "835b9dec419c01420e78602527a9fba8c463521c",
+            "SHA256": "876766b4e80133fd490603e073d3567425b88794828a9292104244c9e40875ed"
+          }
+        },
+        {
+          "path": "/var/lib/nginx/html/index.html",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "6c632430469361e39aa0a0a457c9e30d90a5119b",
+            "SHA256": "201cd1bf3d32e7f5fd8aa22c6de5370852fe03fb654ee22d345dd82f16a246a0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "openssl",
+      "version": "3.5.10-r0",
+      "purl": "pkg:apk/alpine/openssl@3.5.10-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Crypto library from openssl",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "url": "https://www.openssl.org/",
+      "size": 1981258,
+      "installed_size": 5226070,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/etc/ssl/ct_log_list.cnf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a2587c4e97408b64274e5e052b74e3754892c13a",
+            "SHA256": "f1c1803d13d1d0b755b13b23c28bd4e20e07baf9f2b744c9337ba5866aa0ec3b"
+          }
+        },
+        {
+          "path": "/etc/ssl/ct_log_list.cnf.dist",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a2587c4e97408b64274e5e052b74e3754892c13a",
+            "SHA256": "f1c1803d13d1d0b755b13b23c28bd4e20e07baf9f2b744c9337ba5866aa0ec3b"
+          }
+        },
+        {
+          "path": "/etc/ssl/openssl.cnf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "5ff8070dceaa742043d8171f98abe95e5abd02e5",
+            "SHA256": "a65a2cb9f4ee8ffdc7ef4f0ac600c0bdafb95b7b1ab457188ac610a62f5ad6b3"
+          }
+        },
+        {
+          "path": "/etc/ssl/openssl.cnf.dist",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "5ff8070dceaa742043d8171f98abe95e5abd02e5",
+            "SHA256": "a65a2cb9f4ee8ffdc7ef4f0ac600c0bdafb95b7b1ab457188ac610a62f5ad6b3"
+          }
+        },
+        {
+          "path": "/usr/lib/engines-3/afalg.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "f8ec504f4b7ef7b3ed7b29c6e0ffc12a8cc0a929",
+            "SHA256": "9d2752401e24426ab1a384b9237a46f7aa726b79b07fd59cc7f00512353bbdb3"
+          }
+        },
+        {
+          "path": "/usr/lib/engines-3/capi.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "579765a63ab7cf0309ee89e8f29a9ba72169c2c7",
+            "SHA256": "9221e162b02cc1cce59a9feda12be249490b02591b6efeaf99b8334f9236ca41"
+          }
+        },
+        {
+          "path": "/usr/lib/engines-3/loader_attic.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "0692c79c66de940382284850f204d2fc34040de0",
+            "SHA256": "9c6ab9de723617599c6d3e65d482e2861bade4753d4ee31ab18ea2779933f9ad"
+          }
+        },
+        {
+          "path": "/usr/lib/engines-3/padlock.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4543dcebda27d1d4e4ed7512509f08a3542dcecc",
+            "SHA256": "9cd97e275867e24c3141add07db8aec400c952cc517111a7673b14364c1bc710"
+          }
+        },
+        {
+          "path": "/usr/lib/libcrypto.so.3",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "d62b287739be637648a677bf9a7bb73ea0ac1e33",
+            "SHA256": "562391bace1db9f892b4c99fbba2d682b0035eb0374fe7e90e073c7189297c19"
+          }
+        },
+        {
+          "path": "/usr/lib/libssl.so.3",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "e0eff5ba509384d28facc224670631f319128f8b",
+            "SHA256": "8209a47c8a56c45ff5499e34b4e4a583520eb920ed3da76650bd3185ffe1b31c"
+          }
+        },
+        {
+          "path": "/usr/lib/ossl-modules/legacy.so",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "8b4d3842d4b83bbee1152a76b6dac28cd5cf1e93",
+            "SHA256": "8e3fbf4a434bfe2ead627e5bcbc080fa3923b39ca36a250d64255352512bd4c6"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "pax-utils",
+      "version": "1.3.11-r0",
+      "purl": "pkg:apk/alpine/pax-utils@1.3.11-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Scan ELF binaries for stuff",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+      "size": 32372,
+      "installed_size": 67504,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/usr/bin/scanelf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a345be30513500d74500d32c744a22c210c4719c",
+            "SHA256": "b5c10c4d9c1fcfe8982a654332346a40c023f70813a2eb364d87b5ea5211862a"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "pcre2",
+      "version": "10.49-r0",
+      "purl": "pkg:apk/alpine/pcre2@10.49-r0?os_name=alpine&os_version=3.25",
+      "author": "Jakub Jirutka <jakub@jirutka.cz>",
+      "description": "Perl-compatible regular expression library",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "url": "https://pcre.org/",
+      "size": 323100,
+      "installed_size": 798368,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/usr/lib/libpcre2-8.so.0.16.1",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "8dea5eb07587f39f1837f7690a077fca51c06e8f",
+            "SHA256": "496ce2b43e3910e8c232105fa04cf1b47df8860f9ec90e75dde05303c2fc69be"
+          }
+        },
+        {
+          "path": "/usr/lib/libpcre2-posix.so.3.0.9",
+          "ordinal": 2,
+          "digest": "sha256:53a338b257a7442557f8495d3139f18ae04cce36f46cc4222525dd7a356e3c2f",
+          "diff_id": "sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+          "file_digests": {
+            "SHA1": "090042dc16c926eb800ffa5ac515710f331d09ce",
+            "SHA256": "9ff886fbcb29fefc3ad8cab803b2821c4195d3ba6781a618aeb40e5e5fa31457"
+          }
+        }
+      ]
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "scanelf",
+      "version": "1.3.11-r0",
+      "purl": "pkg:apk/alpine/scanelf@1.3.11-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "Scan ELF binaries for stuff",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+      "size": 32372,
+      "installed_size": 67504,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/usr/bin/scanelf",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "a345be30513500d74500d32c744a22c210c4719c",
+            "SHA256": "b5c10c4d9c1fcfe8982a654332346a40c023f70813a2eb364d87b5ea5211862a"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/pax-utils@1.3.11-r0?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "ssl_client",
+      "version": "1.38.0-r9",
+      "purl": "pkg:apk/alpine/ssl_client@1.38.0-r9?os_name=alpine&os_version=3.25",
+      "author": "Sören Tempel <soeren+alpine@soeren-tempel.net>",
+      "description": "External ssl_client for busybox wget",
+      "licenses": [
+        "GPL-2.0-only"
+      ],
+      "url": "https://busybox.net/",
+      "size": 4686,
+      "installed_size": 14384,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/usr/bin/ssl_client",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "1e0f04c6540e57f166aefa68009d3592657c0733",
+            "SHA256": "8b23a9dbfea3da8c6da65b93c0fc6d979a82245c17c40d8fbf94d531263b98b4"
+          }
+        }
+      ],
+      "parent": "pkg:apk/alpine/busybox@1.38.0-r9?os_name=alpine&os_version=3.25"
+    },
+    {
+      "type": "apk",
+      "namespace": "alpine",
+      "name": "zlib",
+      "version": "1.4-r0",
+      "purl": "pkg:apk/alpine/zlib@1.4-r0?os_name=alpine&os_version=3.25",
+      "author": "Natanael Copa <ncopa@alpinelinux.org>",
+      "description": "A compression/decompression Library",
+      "licenses": [
+        "Zlib"
+      ],
+      "url": "https://zlib.net/",
+      "size": 56759,
+      "installed_size": 108376,
+      "locations": [
+        {
+          "path": "/lib/apk/db/installed",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "4183b06dadd8941a640c63da5a9af99e90de267c",
+            "SHA256": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+          }
+        }
+      ],
+      "files": [
+        {
+          "path": "/usr/lib/libz.so.1.4",
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "diff_id": "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+          "file_digests": {
+            "SHA1": "5eebf13fc2e14fefade7427dc152553f5b69cb5d",
+            "SHA256": "9995c2fe07ba436423709dd8ce6a186c2c6b3db7ac7719496a55554c4a95274e"
+          }
+        }
+      ]
+    }
+  ],
+  "descriptor": {
+    "name": "docker-scout",
+    "version": "1.28.0",
+    "sbom_version": "14"
+  }
+}
+

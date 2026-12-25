@@ -7,17 +7,33 @@ const evidenceDirectory = resolve(process.cwd(), "../docs/qa/final-visual-review
 const projectId = "project-qa-1";
 const runCandidate = { id: "run-candidate", status: "COMPLETED", totalItems: 24, completedItems: 24, failedItems: 0, createdAt: "2026-01-25T10:24:00Z" };
 const metric = { name: "Answer quality", isBinary: false, baselineValue: 0.86, candidateValue: 0.79, diff: -0.07, pValue: 0.012, adjustedPValue: 0.012, ciLower: -0.11, ciUpper: -0.03, significant: true, practicallySignificant: true, sampleCount: 24, tolerance: 0.03, higherIsBetter: true, testMethod: "paired sign-flip", intervalMethod: "paired bootstrap", correctionMethod: "Holm", decision: "REGRESSION", details: "24 paired fixture cases" };
-const comparison = { id: "comparison-qa-1", baselineRunId: "run-baseline", candidateRunId: runCandidate.id, verdict: "REGRESSION", metrics: [metric], summary: "Synthetic end-to-end fixture", samplesNeeded: 0, createdAt: "2026-01-25T10:25:00Z" };
+const comparison = { id: "comparison-qa-1", baselineRunId: "run-baseline", candidateRunId: runCandidate.id, datasetVersionId: "dataset-version-1", verdict: "REGRESSION", metrics: [metric], summary: "Synthetic end-to-end fixture", samplesNeeded: 0, createdAt: "2026-01-25T10:25:00Z" };
+const pairedRunItems = (runId: string, score: number, status: string) => Array.from({ length: 24 }, (_, index) => ({
+  id: `${runId}-item-${index + 1}`,
+  datasetItemId: `case-${String(index + 1).padStart(2, "0")}`,
+  input: index === 0 ? "Synthetic test prompt" : `Synthetic comparison case ${index + 1}`,
+  expectedOutput: "Synthetic expected answer",
+  output: `Synthetic ${status.toLowerCase()} answer ${index + 1}`,
+  status: "COMPLETED",
+  latencyMs: 390 + index,
+  scores: [{ name: "Answer quality", value: score + ((index % 12) - 5.5) * 0.006 + (status === "candidate" ? ((index % 8) - 3.5) * 0.005 : 0) }],
+}));
 const project = { id: projectId, name: "Support AI synthetic", description: "Disposable, synthetic browser review data", created_at: "2026-01-20T10:00:00Z", role: "ADMIN" };
+const alternateProject = { id: "project-qa-2", name: "Alternate synthetic workspace", description: "Second synthetic project for switching tests", created_at: "2026-01-21T10:00:00Z", role: "EDITOR" };
 const createdProject = { id: "project-created", name: "Release monitor", description: "Created in browser workflow test", createdAt: "2026-01-25T10:30:00Z", role: "ADMIN" };
-const page = <T,>(content: T[]) => ({ content, number: 0, size: 20, totalElements: content.length, totalPages: 1 });
+const page = <T,>(content: T[], size = 20) => ({ content, number: 0, size, totalElements: content.length, totalPages: Math.max(1, Math.ceil(content.length / size)) });
 
 test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 
 test("authenticates, renders dashboard evidence, and opens every project screen without browser errors", async ({ page: browser, browserName }) => {
   test.setTimeout(180_000);
   const errors: string[] = [];
+  const apiResponses: Array<{ path: string; status: number }> = [];
   browser.on("pageerror", (error) => errors.push(error.name));
+  browser.on("response", (response) => {
+    const url = new URL(response.url());
+    if (url.pathname.startsWith("/api/v1/")) apiResponses.push({ path: url.pathname, status: response.status() });
+  });
   browser.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
@@ -30,13 +46,14 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     if (path === "/auth/refresh") return send({ accessToken: "local-e2e-only" });
     if (path === "/auth/logout") return route.fulfill({ status: 204 });
     if (path === "/me") return send({ id: "user-qa", email: "review@example.test", name: "Review account" });
-    if (path === "/projects" && method === "GET") return send([project]);
+    if (path === "/projects" && method === "GET") return send([project, alternateProject]);
     if (path === "/projects" && method === "POST") return send(createdProject, 201);
     if (path === "/projects/project-created" && method === "GET") return send(createdProject);
     if (path === `/projects/${projectId}` && method === "GET") return send(project);
+    if (path === `/projects/${alternateProject.id}` && method === "GET") return send(alternateProject);
     if (path.endsWith("/runs") && method === "GET") return send(page([{ ...runCandidate, datasetVersionId: "dataset-version-1", promptVersionId: "prompt-1", modelConfigId: "model-1" }, { id: "run-baseline", datasetVersionId: "dataset-version-1", promptVersionId: "prompt-1", modelConfigId: "model-1", status: "COMPLETED", totalItems: 24, completedItems: 24, failedItems: 0, createdAt: "2026-01-22T09:18:00Z" }]));
-    if (path.endsWith("/runs/run-baseline/items")) return send(page([{ id: "baseline-item-1", datasetItemId: "case-1", input: "Synthetic test prompt", expectedOutput: "Synthetic expected answer", output: "Synthetic baseline answer", status: "COMPLETED", latencyMs: 390, scores: [{ name: "Answer quality", value: 0.86 }] }]));
-    if (path.endsWith("/runs/run-candidate/items")) return send(page([{ id: "item-1", datasetItemId: "case-1", input: "Synthetic test prompt", expectedOutput: "Synthetic expected answer", output: "Synthetic model answer", status: "COMPLETED", latencyMs: 412, scores: [{ name: "Answer quality", value: 0.79 }] }]));
+    if (path.endsWith("/runs/run-baseline/items")) return send(page(pairedRunItems("run-baseline", 0.86, "baseline"), 24));
+    if (path.endsWith("/runs/run-candidate/items")) return send(page(pairedRunItems("run-candidate", 0.79, "candidate"), 24));
     if (path.endsWith("/runs/run-candidate")) return send({ ...runCandidate, dataset_version_id: "dataset-version-1", prompt_version_id: "prompt-1", model_config_id: "model-1", total_items: 24, completed_items: 24, failed_items: 0 });
     if (path.endsWith("/comparisons") && method === "GET") return send(page([comparison]));
     if (path.endsWith("/comparisons/comparison-qa-1")) return send(comparison);
@@ -67,10 +84,8 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await browser.getByRole("button", { name: "Sign in" }).click();
   await expect(browser).toHaveURL(/\/projects$/);
   await expect(browser.getByRole("heading", { name: "Support AI synthetic" })).toBeVisible();
-  await browser.evaluate((route) => {
-    window.history.pushState({}, "", route);
-    window.dispatchEvent(new PopStateEvent("popstate"));
-  }, `/projects/${projectId}`);
+  await browser.getByRole("button", { name: /^Open/ }).first().click();
+  await expect(browser).toHaveURL(`/projects/${projectId}`);
   await expect(browser.getByRole("heading", { name: "Project overview" })).toBeVisible();
   await expect(browser.getByText("REGRESSION", { exact: true }).first()).toBeVisible();
   await expect(browser.getByRole("heading", { name: "Historical quality" })).toBeVisible();
@@ -85,6 +100,40 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     Math.round(element.getBoundingClientRect().left))).toBe(0);
   await browser.screenshot({ path: resolve(evidenceDirectory, "dashboard-final-desktop-1440x900.png"), fullPage: true });
   if (browserName === "chromium") await expect(browser).toHaveScreenshot("radar-atlas-dashboard-desktop.png", { fullPage: true, animations: "disabled", caret: "hide" });
+
+  const projectSelector = browser.getByRole("combobox", { name: "Select project" });
+  await expect(projectSelector).toHaveValue(projectId);
+  await projectSelector.selectOption(alternateProject.id);
+  await expect(browser).toHaveURL(`/projects/${alternateProject.id}`);
+  await expect(browser.locator("main > header")).toContainText(alternateProject.name);
+  await projectSelector.selectOption(projectId);
+  await expect(browser).toHaveURL(`/projects/${projectId}`);
+  await expect(browser.locator("main > header")).toContainText(project.name);
+
+  for (const section of [
+    { label: "Overview", slug: "", api: null },
+    { label: "Evaluations", slug: "runs", api: "runs" },
+    { label: "Comparisons", slug: "comparisons", api: "comparisons" },
+    { label: "Datasets", slug: "datasets", api: "datasets" },
+    { label: "Prompts", slug: "prompts", api: "prompts" },
+    { label: "Models", slug: "models", api: "models" },
+    { label: "Quality Gates", slug: "gates", api: "gates" },
+    { label: "Alerts", slug: "alerts", api: "alerts" },
+    { label: "Trends", slug: "trends", api: "trends" },
+    { label: "Settings", slug: "settings", api: null },
+  ]) {
+    await browser.getByRole("link", { name: section.label, exact: true }).click();
+    const expectedUrl = section.slug ? `/projects/${projectId}/${section.slug}` : `/projects/${projectId}`;
+    await expect(browser).toHaveURL(expectedUrl);
+    await expect(browser.locator("main h1").first()).toBeVisible();
+    await expect(browser.getByRole("combobox", { name: "Select project" })).toHaveValue(projectId);
+    if (section.api) {
+      await expect.poll(
+        () => apiResponses.some((response) => response.path === `/api/v1/projects/${projectId}/${section.api}` && response.status === 200),
+        { message: `${section.label} navigation has a successful scoped API response` },
+      ).toBe(true);
+    }
+  }
 
   const routes = [
     "/projects",
@@ -203,9 +252,12 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}/comparisons/comparison-qa-1`);
   await expect(browser.getByRole("heading", { name: /Comparison run-base.*run-cand/ })).toBeVisible();
+  await expect(browser.getByText("Dataset: dataset-version-1 | Report: comparison-qa-1")).toBeVisible();
   const intervals = browser.getByRole("figure", { name: /Answer quality: difference/ });
   await expect(intervals).toHaveCount(1);
   await expect(intervals).toBeVisible();
+  await expect(browser.getByRole("img", { name: /Paired scatter plot of 24 matched items/ })).toBeVisible();
+  await expect(browser.getByText("Showing 10 of 24 matched items", { exact: true })).toBeVisible();
   await browser.screenshot({ path: resolve(evidenceDirectory, "comparison-final-desktop-1440x900.png"), fullPage: true });
   if (browserName === "chromium") await expect(browser).toHaveScreenshot("radar-atlas-comparison-desktop.png", { fullPage: true, animations: "disabled", caret: "hide" });
   await browser.setViewportSize({ width: 375, height: 812 });
@@ -250,6 +302,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await browser.getByRole("button", { name: "Create Project" }).click();
   await expect(browser).toHaveURL(/\/projects\/project-created$/);
   await expect(browser.getByRole("heading", { name: "Project overview" })).toBeVisible();
-  await expect(browser.getByRole("link", { name: "Release monitor Project workspace" })).toBeVisible();
+  await expect(browser.getByRole("combobox", { name: "Select project" })).toHaveValue("project-created");
+  await expect(browser.locator("main > header")).toContainText("Release monitor");
   expect(errors).toEqual([]);
 });

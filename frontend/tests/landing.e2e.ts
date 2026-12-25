@@ -58,6 +58,7 @@ test("has no placeholder footer links or unsupported numeric and webhook claims"
 });
 
 test("keeps the landing page within desktop, tablet and mobile viewports", async ({ page, browserName }) => {
+  test.setTimeout(90_000);
   const viewports = [
     { name: "desktop-1440x900", width: 1440, height: 900 },
     { name: "desktop-1366x900", width: 1366, height: 900 },

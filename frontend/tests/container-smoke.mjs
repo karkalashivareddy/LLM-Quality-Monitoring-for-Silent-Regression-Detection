@@ -12,7 +12,12 @@ mkdirSync(evidence, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const pageErrors = [];
+const apiResponses = [];
 page.on("pageerror", error => pageErrors.push(error.message));
+page.on("response", response => {
+  const url = new URL(response.url());
+  if (url.pathname.startsWith("/api/v1/")) apiResponses.push({ path: url.pathname, status: response.status() });
+});
 try {
   const landing = await page.goto(baseUrl, { waitUntil: "networkidle" });
   assert.equal(landing?.status(), 200, "frontend container landing response");
@@ -47,14 +52,25 @@ try {
     projectStatus = "created (HTTP " + projectResponse.status() + ")";
   }
   await page.getByRole("heading", { name: "Project overview" }).waitFor();
+  const projectId = new URL(page.url()).pathname.split("/")[2];
+  assert.ok(projectId, "project route includes its actual project identifier");
   await page.screenshot({ path: resolve(evidence, "container-dashboard-desktop-1440x900.png"), fullPage: true });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: resolve(evidence, "container-dashboard-mobile-375x812.png"), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("link", { name: "Alerts", exact: true }).click();
+  await page.waitForURL(new RegExp(`/projects/${projectId}/alerts$`));
+  await page.getByRole("heading", { name: "Alerts", exact: true }).waitFor();
+  assert.ok(apiResponses.some(response => response.path === `/api/v1/projects/${projectId}/alerts` && response.status === 200), "visible Alerts navigation completed a real authorized API request");
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await page.waitForURL(new RegExp(`/projects/${projectId}$`));
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Project overview" }).waitFor();
+  assert.ok(apiResponses.some(response => response.path === "/api/v1/auth/refresh" && response.status === 200), "browser refresh re-established the synthetic session through the refresh cookie");
   await page.getByRole("button", { name: "Log out" }).click();
   await page.waitForURL(/\/login$/);
   assert.deepEqual(pageErrors, [], "no uncaught browser errors");
-  console.log(JSON.stringify({ result: "PASS", browser: browser.version(), landing: landing.status(), login: loginResponse.status(), project: projectStatus, logout: "PASS", pageErrors: pageErrors.length, screenshots: ["container-landing-desktop-1440x900.png", "container-landing-mobile-375x812.png", "container-login-desktop-1440x900.png", "container-dashboard-desktop-1440x900.png", "container-dashboard-mobile-375x812.png"] }));
+  console.log(JSON.stringify({ result: "PASS", browser: browser.version(), landing: landing.status(), login: loginResponse.status(), project: projectStatus, sidebarNavigation: "Alerts API HTTP 200", refresh: "HTTP 200", logout: "PASS", pageErrors: pageErrors.length, screenshots: ["container-landing-desktop-1440x900.png", "container-landing-mobile-375x812.png", "container-login-desktop-1440x900.png", "container-dashboard-desktop-1440x900.png", "container-dashboard-mobile-375x812.png"] }));
 } finally {
   await browser.close();
 }

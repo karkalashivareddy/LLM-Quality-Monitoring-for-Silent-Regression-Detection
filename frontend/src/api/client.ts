@@ -11,6 +11,7 @@ export const queryClient = new QueryClient({
 });
 
 const API_BASE = import.meta.env.VITE_API_BASE || "/api/v1";
+const API_REQUEST_TIMEOUT_MS = 15_000;
 
 class ApiError extends Error {
   status: number;
@@ -31,6 +32,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     "Content-Type": "application/json",
     ...options.headers,
   };
+  const signal = options.signal ?? AbortSignal.timeout(API_REQUEST_TIMEOUT_MS);
 
   // Access token is stored in memory, sent via Authorization header
   const accessToken = getAccessToken();
@@ -42,13 +44,14 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     ...options,
     headers,
     credentials: "include", // For refresh cookie
+    signal,
   });
 
   if (response.status === 401 && !endpoint.startsWith('/auth/')) {
     try {
       const newToken = await refreshAccessToken();
       const retryHeaders: HeadersInit = { ...headers, Authorization: `Bearer ${newToken}` };
-      const retry = await fetch(url, { ...options, headers: retryHeaders, credentials: 'include' });
+      const retry = await fetch(url, { ...options, headers: retryHeaders, credentials: 'include', signal });
       if (!retry.ok) {
         let data: any;
         try { data = await retry.json(); } catch { data = { detail: retry.statusText }; }

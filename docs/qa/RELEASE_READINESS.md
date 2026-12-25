@@ -1,6 +1,43 @@
 # Release Readiness — 2026-12-11
 
-## Authoritative final handoff — 2026-12-25
+## Authoritative final handoff — 2026-12-25, after navigation and container follow-up
+
+This section supersedes earlier gate counts and digests in this file for the current local worktree. Branch: `codex/radar-atlas-implementation`; baseline commit `b5dec60020271ccf390f959f0b1a6edda84233a3`; final commit is recorded in the post-commit addendum below. No push or deployment was performed.
+
+| Gate | Status | Evidence and limits |
+|---|---|---|
+| G1 Backend correctness | PASS | Java 21.0.13.1; `backend\\mvnw.cmd -B verify`; 272 tests, 0 failures/errors/skips; JaCoCo checks met. Disposable MongoDB replica-set integration tests. |
+| G2 Frontend functionality | PASS | `npm run lint`; `npm test -- --run` (38/38); `npm run build` (TypeScript + Vite); `npm audit --audit-level=low` (0 findings). |
+| G3 Navigation and project context | PASS for tested cases | `npm run test:e2e -- --workers=3`: 36 passed across Chromium, Firefox and WebKit. Added visible-link route tests with selected-project/API-success assertions, empty workspace, reserved route names, forbidden IDs, 401/503, mobile keyboard drawer, browser history and project switching. The post-build integrated browser smoke exercised the real Alerts API successfully. |
+| G4 Visual fidelity | FAIL | Current reviewed captures are in `docs/qa/final-visual-review/`. Radar Atlas identity and original artwork are present, and dashboard/comparison now show correct populated paired evidence in deterministic E2E fixtures. Material composition/density/spacing differences remain against approved references; human design acceptance is still required. |
+| G5 Security | PASS for final local artifacts | Docker Scout v1.28.0 full scans: backend 238 packages, frontend 22 packages, no vulnerable packages detected. Reports and SPDX SBOMs are in `docs/qa/security-evidence/`; backend image digest `sha256:ee873662301b5240d84f55877a50e3e1a152f780b14490b504a19508fdffa379`; final frontend image digest `sha256:f7ae325cde77ca8f112c30c4baea747083cec252ca51ce4c19db82bacbd7cda6`. Gitleaks v8.30.1 source and Git-history result are recorded in the post-commit addendum below. No findings suppressed. |
+| G6 Accessibility | BLOCKED for full manual acceptance | Cross-browser keyboard/responsive tests, automated accessibility assertions and reduced-motion checks pass in Playwright. Native 200% zoom and complete human screen-reader, focus-return and rendered-state contrast review remain unverified in this headless session; use `docs/qa/MANUAL-RELEASE-CHECKLIST.md`. |
+| G7 Container integration | PASS locally | Rebuilt frontend image ran non-root `nginx`; backend ran as non-root `appuser`; disposable MongoDB replica set and Compose health checks were healthy. Final integrated Chromium smoke: landing/login HTTP 200, synthetic login 200, project creation 201, visible Alerts link and authorized API 200, refresh 200, logout pass, zero page errors. Evidence screenshots use `container-*` in the visual-review folder. |
+| G8 Operations | BLOCKED for production acceptance | Local synthetic bootstrap was disabled after use. Production vault/KMS, ingress/proxy, deployed DNS/egress, real backup retention/restore and rollback remain target-environment/operator checks. Local tests do not substitute for production evidence. |
+| G9 Statistical integrity | PASS for covered checks | Backend known-answer tests and deterministic fixtures pass; frontend comparison fixture now returns 24 stable matched observations for aggregate n=24, with 10 loaded rows explicitly labeled “Showing 10 of 24.” This corrected an inconsistent test fixture; production API data remains authoritative. |
+| G10 Documentation/reproducibility | PASS for local handoff | This ledger, issue register and visual inventory record current commands, artifacts and remaining limitations. Reproduction commands follow. |
+
+**Overall release verdict: BLOCKED.** Local implementation, tested navigation, backend/frontend verification and isolated Compose integration are evidenced. Visual acceptance (G4), full manual/native-zoom accessibility (G6), and production operational acceptance (G8) remain mandatory open gates.
+
+### Current reproduction commands
+
+```powershell
+Set-Location backend
+.\mvnw.cmd -B verify # run with JAVA_HOME set to a Java 21 installation
+Set-Location ..\frontend
+npm ci
+npm run lint
+npm test -- --run
+npm run build
+npm audit --audit-level=low
+npm run test:e2e -- --workers=3
+```
+
+Integrated local smoke used the committed Compose files plus an ignored, session-only override/env file under `%LOCALAPPDATA%\Temp\llmq-local-auth-20261225`; it used synthetic credentials and a disposable database. No production secrets were used.
+
+---
+
+## Historical handoff — 2026-12-25, before final navigation follow-up
 
 This dated section is authoritative for the local state reviewed on 2026-12-25; earlier gate counts and image digests below are historical. Branch: `codex/radar-atlas-implementation`. Final local commit is recorded after this evidence update. No push or deployment was performed.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPageTitle, getWorkspaceHref } from "./navigation";
+import { getPageTitle, getWorkspaceHref, isWorkspaceRouteSegment } from "./navigation";
 
 describe("workspace navigation", () => {
   it("distinguishes the project list from a project overview", () => {
@@ -21,5 +21,13 @@ describe("workspace navigation", () => {
     expect(getWorkspaceHref("p/123", "gates")).toBe("/projects/p%2F123/gates");
     expect(getWorkspaceHref(undefined, "gates")).toBe("/projects");
     expect(getWorkspaceHref(undefined, "projects")).toBe("/projects");
+  });
+
+  it("recognizes workspace section names that must never be interpreted as project IDs", () => {
+    expect(isWorkspaceRouteSegment("alerts")).toBe(true);
+    expect(isWorkspaceRouteSegment("prompts")).toBe(true);
+    expect(isWorkspaceRouteSegment("overview")).toBe(true);
+    expect(isWorkspaceRouteSegment("not-a-project")).toBe(false);
+    expect(isWorkspaceRouteSegment(undefined)).toBe(false);
   });
 });

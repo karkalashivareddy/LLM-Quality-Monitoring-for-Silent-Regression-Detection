@@ -107,7 +107,7 @@ export function ComparisonPage() {
         {comparison.summary}{comparison.samples_needed > 0 ? ` · ${comparison.samples_needed} more samples needed for target power` : ""}
       </p>}
 
-      <section className="grid gap-3 xl:grid-cols-2" aria-label="Paired comparison visuals">
+      <section className="grid items-start gap-3 xl:grid-cols-2" aria-label="Paired comparison visuals">
         <Card className="min-w-0 rounded-none shadow-none">
           <CardHeader className="border-b border-border py-2"><CardTitle className="font-display text-xl">Paired quality: candidate vs. baseline</CardTitle><p className="text-xs text-muted-foreground">Each point joins scores for the same dataset item. Points below the diagonal are lower for the candidate.</p></CardHeader>
           <CardContent className="pt-3">

@@ -11,6 +11,12 @@ const routeTitles: Record<string, string> = {
   trends: "Trends",
 };
 
+const workspaceRouteSegments = new Set(Object.keys(routeTitles).concat("overview"));
+
+export function isWorkspaceRouteSegment(segment: string | undefined): boolean {
+  return !!segment && workspaceRouteSegments.has(segment.toLowerCase());
+}
+
 export function getPageTitle(pathname: string): string {
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length === 1 && segments[0] === "projects") return "Projects";

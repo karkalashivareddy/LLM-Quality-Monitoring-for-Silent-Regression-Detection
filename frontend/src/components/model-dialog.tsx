@@ -142,7 +142,7 @@ function ModelDialogForm({
               <div className="space-y-1.5">
                 <Label htmlFor="provider">Provider *</Label>
                 <Select value={provider} onValueChange={setProvider}>
-                  <SelectTrigger id="provider">
+                  <SelectTrigger id="provider" aria-label="Provider">
                     <SelectValue placeholder="Select provider" />
                   </SelectTrigger>
                   <SelectContent>
@@ -160,7 +160,7 @@ function ModelDialogForm({
                 <Label htmlFor="model">Model *</Label>
                 {availableModels.length > 0 ? (
                   <Select value={model} onValueChange={setModel}>
-                    <SelectTrigger id="model">
+                    <SelectTrigger id="model" aria-label="Model">
                       <SelectValue placeholder="Select model" />
                     </SelectTrigger>
                     <SelectContent>

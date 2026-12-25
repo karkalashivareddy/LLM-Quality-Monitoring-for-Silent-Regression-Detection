@@ -131,7 +131,7 @@ function PromptList({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Prompts</h2>
+        <h1 className="font-display text-3xl font-bold">Prompts</h1>
         <Button onClick={() => setIsCreateOpen(true)}><Plus className="mr-2 h-4 w-4" />Create Prompt</Button>
       </div>
 

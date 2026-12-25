@@ -1,12 +1,13 @@
 # Final visual review inventory
 
-Capture date: 2026-12-25. Branch: codex/radar-atlas-implementation. Captures are actual Playwright renders using deterministic synthetic API fixtures; they are not approved replacement references.
+Capture date: 2026-12-26. Branch: codex/radar-atlas-implementation. Captures are actual Playwright renders using deterministic synthetic API fixtures; they are not approved replacement references.
 
 ## Capture environment
 
 - Host: Windows 11 desktop environment.
 - Playwright Test: 1.65.2.
 - Engines: Chromium, Firefox and WebKit (Playwright Chromium build 1255, Firefox 1572, WebKit 2388).
+- Reference-size captures: 1672×941 CSS pixels for landing, login, dashboard and comparison; screenshot scale is CSS pixels, not device pixels.
 - Standard full-page captures: 1440×900 desktop and 375×812 mobile. Landing also captured at 1366×900, 1920×1080, 320×720, 360×800, 390×844, 768×1024 and 1024×768.
 - Responsive assertions: landing 320, 360, 375, 390, 768, 1024, 1366, 1440 and 1920 CSS px; authenticated route checks include 320, 375, 390, 768, 1024, 1366, 1440 and 1920 CSS px.
 - Motion: normal browser preference plus a reduced-motion assertion in E2E.
@@ -14,7 +15,7 @@ Capture date: 2026-12-25. Branch: codex/radar-atlas-implementation. Captures are
 
 ## Screenshot files
 
-This directory contains 62 PNGs. Public pages: landing desktop/mobile/tablet/wide, login desktop/mobile/401 state. Authenticated pages: dashboard, comparison, gates, workspace list/detail pairs for projects, runs, datasets, prompts, models, comparisons, gates and alerts, trends and settings, plus About. Integrated-container landing/login/dashboard captures are also present. Filenames identify page, state and viewport.
+This directory currently contains 99 PNG artifacts and 126 total files, including prior review pairs, current reference-size renders, mobile renders, state captures and integrated-container captures. Public pages include landing desktop/mobile/tablet/wide and login desktop/mobile/401 state. Authenticated pages include dashboard, comparison, gates, workspace list/detail pairs for projects, runs, datasets, prompts, models, comparisons, gates and alerts, trends and settings, plus About. Filenames identify page, state and viewport.
 
 - landing-final-* and landing-observatory-*
 - login-final-*
@@ -47,3 +48,14 @@ The Quality Gates page previously contained literal violet borders, violet selec
 - The final integrated smoke was rerun against frontend digest `sha256:f7ae325cde77ca8f112c30c4baea747083cec252ca51ce4c19db82bacbd7cda6` and the backend digest listed in `docs/qa/RELEASE_READINESS.md`; synthetic login, project create, Alerts API 200, refresh 200 and logout passed with zero page errors.
 
 The page captures use 1440×900 desktop and 375×812 mobile viewports (full-page screenshots); landing includes additional tablet and narrow/wide captures. This is viewport evidence only, not native 200% browser zoom.
+
+## Current visual correction � 2026-12-26
+
+- Dashboard root cause: the radar card's wide SVG and explanatory header expanded the analysis row by about 90 CSS pixels at the reference viewport. The activity panels therefore started around y=743 instead of around y=644. A dashboard-only compact SVG composition, shorter header, and moving the existing `n`/paired-evidence link into the page action row brought the activity panels into the first 941-pixel viewport. The link remains connected to the same comparison report; all values remain API-derived. Current render: `dashboard-final-reference-1672x941.png` and `dashboard-final-mobile-375x812.png`.
+- Comparison root cause: 240-pixel scatter plots, repeated vertical gaps and table row padding pushed item evidence below the first viewport. A reviewed density adjustment reduced chart height to 224 pixels, tightened headers/gaps and metric-table rows, while retaining labels, axes, methods, pagination and item evidence. Current render: `comparison-final-reference-1672x941.png` and `comparison-final-mobile-375x812.png`. The image now shows the paired-item heading and first actual row at 1672�941.
+- Dashboard and comparison Playwright snapshot differences were inspected against prior baselines before updating. The dashboard update reflects its shorter row and moved evidence link. The comparison update reflects the compressed but still labeled chart/evidence hierarchy. Original Radar Atlas references under `docs/radar-atlas/screens/` were not changed.
+- The approved comparison reference contains four metrics and 1,379 pairs. Current supported synthetic review data contains two metrics and 24 paired items, with 10 returned per page. The UI reports those actual counts; it does not invent reference-like records. This remains a visible information-density difference and requires owner/design acceptance.
+- Landing and login were compared at the same 1672�941 CSS viewport. Their masthead, hero, instrument proportions, workflow and feature rhythm are close; landing retains an additional sample-inspection action and owner/product footer content absent from the supplied reference. No raster reference was used as page content.
+- Integrated motion capture: `radar-atlas-motion-navigation-final-2026-12-26.webm` with `motion-navigation-final-2026-12-26.json`. At 1280�800 CSS pixels on Windows 11/Chromium it shows landing, radar replay, sample dialog open/Escape close, synthetic login, project selection, populated dashboard, comparison, latency metric selection and mobile drawer Escape close. Recorded login status 200, 18 API responses and zero page errors.
+
+G4 remains **FAIL** until the owner/design reviewer accepts the remaining data-density and composition differences. These artifacts are review evidence, not approval.

@@ -1,4 +1,4 @@
-﻿<h2>:mag: Vulnerabilities of <code>llmq-release-frontend:codex-review-final-20261225</code></h2>
+<h2>:mag: Vulnerabilities of <code>llmq-release-frontend:codex-review-final-20261225</code></h2>
 
 <details open="true"><summary>:package: Image Reference</strong> <code>llmq-release-frontend:codex-review-final-20261225</code></summary>
 <table>
@@ -11,4 +11,3 @@
 </details>
 
 <table></table>
-

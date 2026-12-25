@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, setAccessToken, getAccessToken, refreshAccessToken, clearSessionData } from "@/api/client";
 import { AuthContext, type User } from "@/contexts/auth-context";
 
@@ -16,6 +16,7 @@ function normalizeUser(data: any): User {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const authEpochRef = useRef(0);
 
   const refreshUser = async () => {
     try {
@@ -28,42 +29,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    const initialAuthEpoch = authEpochRef.current;
+    let mounted = true;
+    const isCurrent = () => mounted && authEpochRef.current === initialAuthEpoch;
     const initAuth = async () => {
       try {
         const token = getAccessToken();
-        if (token) {
-          await refreshUser();
-        } else {
+        if (!token) {
           // Try cookie-based refresh on first load.
           await refreshAccessToken();
-          await refreshUser();
         }
+        const data = await api.get<any>("/me");
+        if (isCurrent()) setUser(normalizeUser(data));
       } catch {
-        setAccessToken(null);
-        setUser(null);
+        if (isCurrent()) {
+          setAccessToken(null);
+          setUser(null);
+        }
       } finally {
-        setLoading(false);
+        if (isCurrent()) setLoading(false);
       }
     };
     void initAuth();
+    return () => { mounted = false; };
   }, []);
 
   const login = async (email: string, password: string) => {
-    const data = await api.post<any>("/auth/login", { email, password });
-    const token = data.accessToken ?? data.access_token;
-    if (!token) throw new Error("No access token returned by login");
-    const nextUser = normalizeUser(data.user ?? data);
-    if (user && user.id !== nextUser.id) await clearSessionData();
-    setAccessToken(token);
-    setUser(nextUser);
+    const loginEpoch = ++authEpochRef.current;
+    try {
+      const data = await api.post<any>("/auth/login", { email, password });
+      const token = data.accessToken ?? data.access_token;
+      if (!token) throw new Error("No access token returned by login");
+      const nextUser = normalizeUser(data.user ?? data);
+      if (authEpochRef.current !== loginEpoch) return;
+      if (user && user.id !== nextUser.id) await clearSessionData();
+      if (authEpochRef.current !== loginEpoch) return;
+      setAccessToken(token);
+      setUser(nextUser);
+      setLoading(false);
+    } catch (error) {
+      if (authEpochRef.current === loginEpoch) setLoading(false);
+      throw error;
+    }
   };
 
   const logout = async () => {
+    const logoutEpoch = ++authEpochRef.current;
     try {
       await api.post("/auth/logout", {});
     } finally {
-      await clearSessionData();
-      setUser(null);
+      if (authEpochRef.current === logoutEpoch) {
+        await clearSessionData();
+        setUser(null);
+        setLoading(false);
+      }
     }
   };
 

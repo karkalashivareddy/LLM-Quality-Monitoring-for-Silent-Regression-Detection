@@ -90,11 +90,22 @@ test("shows a bounded project access error and blocks child requests for an inva
 test("keeps the visible project context through rapid navigation and browser history", async ({ page }) => {
   const project = { id: "project-history", name: "History test workspace", description: "Synthetic route fixture", role: "ADMIN", created_at: "2026-01-20T10:00:00Z" };
   const successfulPaths: string[] = [];
+  let releaseInitialRefresh: () => void = () => undefined;
+  let initialRefreshFinished = false;
+  const loginCompleted = new Promise<void>((resolve) => { releaseInitialRefresh = resolve; });
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname.replace(/^\/api\/v1/, "");
     const send = (body: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
-    if (path === "/auth/refresh") return send({ detail: "No active session" }, 401);
-    if (path === "/auth/login") return send({ accessToken: "local-e2e-only", user: { id: "history-user", email: "history@example.test" } });
+    if (path === "/auth/refresh") {
+      await loginCompleted;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      initialRefreshFinished = true;
+      return send({ detail: "No active session" }, 401);
+    }
+    if (path === "/auth/login") {
+      releaseInitialRefresh();
+      return send({ accessToken: "local-e2e-only", user: { id: "history-user", email: "history@example.test" } });
+    }
     if (path === "/me") return send({ id: "history-user", email: "history@example.test" });
     if (path === "/projects") return send([project]);
     if (path === `/projects/${project.id}`) return send(project);
@@ -113,7 +124,7 @@ test("keeps the visible project context through rapid navigation and browser his
   await expect(page).toHaveURL(/\/projects$/);
   await page.getByRole("button", { name: /^Open/ }).click();
   await expect(page).toHaveURL(`/projects/${project.id}`);
-  await expect(page.getByRole("heading", { name: "Project overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quality overview" })).toBeVisible();
 
   await page.getByRole("link", { name: "Comparisons", exact: true }).click();
   await expect(page).toHaveURL(`/projects/${project.id}/comparisons`);
@@ -121,8 +132,9 @@ test("keeps the visible project context through rapid navigation and browser his
   await expect(page).toHaveURL(`/projects/${project.id}/alerts`);
   await expect(page.locator("main h1")).toHaveText("Alerts");
   await expect(page.getByRole("combobox", { name: "Select project" })).toHaveValue(project.id);
-  await page.waitForTimeout(450);
+  await expect.poll(() => initialRefreshFinished).toBe(true);
   await expect(page.locator("main h1")).toHaveText("Alerts");
+  await expect(page.getByRole("heading", { name: "Sign in to LLMQ" })).toHaveCount(0);
   expect(successfulPaths).toContain(`/projects/${project.id}/alerts`);
 
   await page.goBack();

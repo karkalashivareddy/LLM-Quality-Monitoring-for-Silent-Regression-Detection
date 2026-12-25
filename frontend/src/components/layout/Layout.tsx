@@ -114,7 +114,7 @@ export function Layout() {
         aria-modal={mobileMenuOpen ? true : undefined}
         aria-label={mobileMenuOpen ? "Workspace navigation" : "Main navigation"}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-[#678171]/40 bg-[#102c20] text-[#f6f1e6] shadow-2xl shadow-black/20 transition-transform duration-200 ease-out motion-reduce:transition-none",
+          "fixed inset-y-0 left-0 z-50 flex w-[176px] flex-col border-r border-[#678171]/40 bg-[#102c20] text-[#f6f1e6] shadow-2xl shadow-black/20 transition-transform duration-200 ease-out motion-reduce:transition-none",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
@@ -206,7 +206,7 @@ export function Layout() {
         </div>
       </aside>
 
-      <main className="min-h-screen lg:pl-60">
+      <main className="min-h-screen lg:pl-[176px]">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#a9ad99] bg-[#f6f1e6]/95 px-4 backdrop-blur-xl sm:px-7">
           <div className="flex min-w-0 items-center gap-3">
             <button

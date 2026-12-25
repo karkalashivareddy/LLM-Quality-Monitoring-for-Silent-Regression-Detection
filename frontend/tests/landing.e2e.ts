@@ -23,15 +23,21 @@ test("shows an accessible, clearly labelled deterministic statistical sample", a
   if (browserName === "chromium") await expect(page).toHaveScreenshot("radar-atlas-landing-desktop.png", { fullPage: true, animations: "disabled", caret: "hide" });
   await artwork.screenshot({ path: resolve(evidenceDirectory, "landing-observatory-1440x900.png") });
 
-  await page.locator("#sample-analysis summary").click();
+  const sampleTrigger = page.getByRole("link", { name: "Inspect sample" });
+  await sampleTrigger.click();
+  const result = page.getByRole("dialog", { name: "Paired sample analysis" });
   await expect(page.getByText("Illustrative sample result").first()).toBeVisible();
-
-  const result = page.locator("#sample-analysis");
+  await page.screenshot({ path: resolve(evidenceDirectory, "landing-sample-expanded-dialog-1440x900.png") });
+  await expectNoAccessibilityViolations(page, "paired sample dialog", [".radar-figure"]);
   await expect(result.getByRole("heading", { name: "REGRESSION" })).toBeVisible();
+  await expect(result).toContainText("No provider request or production alert is made.");
   const before = await result.innerText();
   await result.getByRole("button", { name: "Re-run sample calculation" }).click();
   await expect(result).toContainText("n = 24");
   expect(await result.innerText()).toBe(before);
+  await page.keyboard.press("Escape");
+  await expect(result).toBeHidden();
+  await expect(sampleTrigger).toBeFocused();
   await page.waitForTimeout(400);
 });
 
@@ -48,13 +54,16 @@ test("has no placeholder footer links or unsupported numeric and webhook claims"
   expect(bodyText).not.toContain("<100ms");
   expect(bodyText).not.toContain("0 False Positives");
   expect(bodyText.toLowerCase()).not.toContain("webhook");
-  await expect(page.locator("#sample-analysis")).toContainText("No provider request or production alert is made.");
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Statistics" }).click();
+  await expect(page.getByRole("dialog", { name: "Paired sample analysis" })).toContainText("No provider request or production alert is made.");
+  await page.keyboard.press("Escape");
 
   const footerLinks = page.getByRole("navigation", { name: "Footer links" });
   await footerLinks.getByRole("link", { name: "Method" }).click();
   await expect(page).toHaveURL(/#method$/);
   await footerLinks.getByRole("link", { name: "Sample analysis" }).click();
   await expect(page).toHaveURL(/#sample-analysis$/);
+  await expect(page.getByRole("dialog", { name: "Paired sample analysis" })).toBeVisible();
 });
 
 test("keeps the landing page within desktop, tablet and mobile viewports", async ({ page, browserName }) => {
@@ -103,7 +112,6 @@ test("reduces the user-triggered artwork transition when reduced motion is reque
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
-  await page.locator("#sample-analysis summary").click();
   const duration = await page.locator(".radar-sweep-replay").evaluate((element) => getComputedStyle(element).animationDuration);
   const durationSeconds = Number.parseFloat(duration) * (duration.trim().endsWith("ms") ? 0.001 : 1);
   expect(Number.isFinite(durationSeconds)).toBe(true);
@@ -115,8 +123,8 @@ test("renders and replays the public landing without uncaught page errors", asyn
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
-  await page.locator("#sample-analysis summary").click();
-  await page.getByRole("button", { name: "Re-run sample calculation" }).click();
+  await page.getByRole("link", { name: "Inspect sample" }).click();
+  await page.getByRole("dialog", { name: "Paired sample analysis" }).getByRole("button", { name: "Re-run sample calculation" }).click();
   await expect(page.getByRole("heading", { name: "REGRESSION", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });

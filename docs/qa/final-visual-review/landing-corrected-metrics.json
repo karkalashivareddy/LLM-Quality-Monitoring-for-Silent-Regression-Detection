@@ -1,0 +1,65 @@
+{
+  "header": 69,
+  "hero": {
+    "x": 68,
+    "y": 69,
+    "width": 1536,
+    "height": 446.421875,
+    "top": 69,
+    "right": 1604,
+    "bottom": 515.421875,
+    "left": 68
+  },
+  "heading": {
+    "x": 88,
+    "y": 141,
+    "width": 688.15625,
+    "height": 141.09375,
+    "top": 141,
+    "right": 776.15625,
+    "bottom": 282.09375,
+    "left": 88
+  },
+  "font": "72px",
+  "figure": {
+    "x": 712.15625,
+    "y": 93,
+    "width": 871.84375,
+    "height": 422.421875,
+    "top": 93,
+    "right": 1584,
+    "bottom": 515.421875,
+    "left": 712.15625
+  },
+  "workflow": {
+    "x": 68,
+    "y": 513.421875,
+    "width": 1536,
+    "height": 206.453125,
+    "top": 513.421875,
+    "right": 1604,
+    "bottom": 719.875,
+    "left": 68
+  },
+  "capabilities": {
+    "x": 0,
+    "y": 719.875,
+    "width": 1672,
+    "height": 160,
+    "top": 719.875,
+    "right": 1672,
+    "bottom": 879.875,
+    "left": 0
+  },
+  "footer": {
+    "x": 0,
+    "y": 879.875,
+    "width": 1672,
+    "height": 62.84375,
+    "top": 879.875,
+    "right": 1672,
+    "bottom": 942.71875,
+    "left": 0
+  },
+  "documentHeight": 943
+}

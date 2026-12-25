@@ -1,0 +1,152 @@
+{
+  "login": 200,
+  "projectCountBefore": 0,
+  "projectId": "120bef31-45df-4c1e-b6ad-136598604230",
+  "landing": {
+    "viewport": [
+      1672,
+      941
+    ],
+    "document": [
+      1672,
+      942
+    ],
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1672,
+      "height": 69,
+      "top": 0,
+      "right": 1672,
+      "bottom": 69,
+      "left": 0
+    },
+    "hero": {
+      "x": 68,
+      "y": 69,
+      "width": 1536,
+      "height": 444.515625,
+      "top": 69,
+      "right": 1604,
+      "bottom": 513.515625,
+      "left": 68
+    },
+    "figure": {
+      "x": 716.3125,
+      "y": 93,
+      "width": 867.6875,
+      "height": 420.515625,
+      "top": 93,
+      "right": 1584,
+      "bottom": 513.515625,
+      "left": 716.3125
+    },
+    "workflow": {
+      "x": 68,
+      "y": 511.515625,
+      "width": 1536,
+      "height": 206.453125,
+      "top": 511.515625,
+      "right": 1604,
+      "bottom": 717.96875,
+      "left": 68
+    },
+    "capabilities": {
+      "x": 0,
+      "y": 717.96875,
+      "width": 1672,
+      "height": 160.765625,
+      "top": 717.96875,
+      "right": 1672,
+      "bottom": 878.734375,
+      "left": 0
+    },
+    "footer": {
+      "x": 0,
+      "y": 878.734375,
+      "width": 1672,
+      "height": 62.84375,
+      "top": 878.734375,
+      "right": 1672,
+      "bottom": 941.578125,
+      "left": 0
+    }
+  },
+  "dashboard": {
+    "viewport": [
+      1672,
+      941
+    ],
+    "document": [
+      1672,
+      941
+    ],
+    "main": {
+      "x": 0,
+      "y": 0,
+      "width": 1672,
+      "height": 941,
+      "top": 0,
+      "right": 1672,
+      "bottom": 941,
+      "left": 0
+    },
+    "cards": []
+  },
+  "comparisonsList": "LLM QUALITY MONITORING\n\nRadar Atlas Visual Review\n\nV\nComparisons\n\nPaired baseline and candidate reports for this project.\n\nReports (0)\n\nNo paired comparison yet\n\nA report appears after baseline and candidate runs use the same dataset version. These steps show where to prepare and inspect that evidence.\n\n01 / DATASET\n\nCreate paired evaluation items\n\nGive each case a stable item ID so both runs can be matched.\n\nPrepare a dataset\n\n02 / EVALUATION\n\nRun baseline and candidate\n\nUse the same dataset version to retain paired observations.\n\nReview evaluations\n\n03 / EVIDENCE\n\nInspect the paired report\n\nWhen a comparison report is available, its interval, decision and item evidence appear here.",
+  "apiResponses": [
+    {
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects",
+      "status": 201
+    },
+    {
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/120bef31-45df-4c1e-b6ad-136598604230",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/120bef31-45df-4c1e-b6ad-136598604230/datasets",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/120bef31-45df-4c1e-b6ad-136598604230/trends",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/120bef31-45df-4c1e-b6ad-136598604230/comparisons",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/120bef31-45df-4c1e-b6ad-136598604230/runs",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/120bef31-45df-4c1e-b6ad-136598604230/alerts",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/120bef31-45df-4c1e-b6ad-136598604230/prompts",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/120bef31-45df-4c1e-b6ad-136598604230/models",
+      "status": 200
+    }
+  ],
+  "pageErrors": []
+}

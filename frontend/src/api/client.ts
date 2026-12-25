@@ -82,10 +82,12 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
 }
 
 let accessToken: string | null = null;
+let accessTokenGeneration = 0;
 let refreshPromise: Promise<string> | null = null;
 
 export function setAccessToken(token: string | null) {
   accessToken = token;
+  accessTokenGeneration += 1;
 }
 
 export function getAccessToken(): string | null {
@@ -96,12 +98,13 @@ export async function clearSessionData() {
   await queryClient.cancelQueries();
   queryClient.clear();
   accessToken = null;
+  accessTokenGeneration += 1;
   refreshPromise = null;
 }
 
 export async function refreshAccessToken(): Promise<string> {
   if (refreshPromise) return refreshPromise;
-  
+  const startedGeneration = accessTokenGeneration;
   const promise: Promise<string> = (async (): Promise<string> => {
     const response = await fetch(`${API_BASE}/auth/refresh`, {
       method: "POST",
@@ -109,14 +112,21 @@ export async function refreshAccessToken(): Promise<string> {
     });
     
     if (!response.ok) {
-      accessToken = null;
+      if (startedGeneration !== accessTokenGeneration && accessToken) return accessToken;
+      if (startedGeneration === accessTokenGeneration) {
+        accessToken = null;
+        accessTokenGeneration += 1;
+      }
       throw new ApiError(response.status, await response.json().catch(() => ({})), "Session expired");
     }
     
     const data = await response.json();
-    accessToken = data.accessToken ?? data.access_token ?? null;
-    if (!accessToken) throw new Error("No access token in response");
-    return accessToken;
+    if (startedGeneration !== accessTokenGeneration && accessToken) return accessToken;
+    const refreshedToken = data.accessToken ?? data.access_token ?? null;
+    if (!refreshedToken) throw new Error("No access token in response");
+    accessToken = refreshedToken;
+    accessTokenGeneration += 1;
+    return refreshedToken;
   })();
   
   refreshPromise = promise;
@@ -126,7 +136,7 @@ export async function refreshAccessToken(): Promise<string> {
     if (!token) throw new Error("No token received");
     return token;
   } finally {
-    refreshPromise = null;
+    if (refreshPromise === promise) refreshPromise = null;
   }
 }
 

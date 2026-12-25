@@ -1,6 +1,6 @@
-import { lazy } from "react";
+import { lazy, useLayoutEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { queryClient } from "@/api/client";
 import { AuthProvider } from "@/contexts/auth";
@@ -33,6 +33,22 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="flex h-screen items-center justify-center">Loading...</div>;
   return user ? <>{children}</> : <Navigate to="/login" replace />;
+}
+
+function RouteScrollReset() {
+  const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
+
+  useLayoutEffect(() => {
+    if (hash || navigationType === "POP") return;
+    const root = document.documentElement;
+    const previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => { root.style.scrollBehavior = previousBehavior; });
+  }, [hash, navigationType, pathname]);
+
+  return null;
 }
 
 function AppRoutes() {
@@ -72,6 +88,7 @@ export default function App() {
       <ThemeProvider>
         <AuthProvider>
           <BrowserRouter>
+            <RouteScrollReset />
             <AppRoutes />
             <Toaster />
           </BrowserRouter>

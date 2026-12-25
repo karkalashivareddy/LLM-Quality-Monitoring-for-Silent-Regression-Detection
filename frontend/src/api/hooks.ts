@@ -313,7 +313,7 @@ export const runsApi = {
   list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/runs?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapRun) }; },
   create: async (projectId: string, data: { dataset_version_id: string; prompt_version_id: string; model_config_id: string }) => mapRun(await api.post<any>(`/projects/${projectId}/runs`, { datasetVersionId: data.dataset_version_id, promptVersionId: data.prompt_version_id, modelConfigId: data.model_config_id })),
   get: async (projectId: string, id: string) => mapRun(await api.get<any>(`/projects/${projectId}/runs/${id}`)),
-  items: async (projectId: string, runId: string, page = 1, size = 50) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/runs/${runId}/items?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapRunItem) }; },
+  items: async (projectId: string, runId: string, page = 1, size = 50, sort = "datasetItemId,asc") => { const params = new URLSearchParams({ page: String(page - 1), size: String(size), sort }); const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/runs/${runId}/items?${params.toString()}`), page, size); return { ...p, items: p.items.map(mapRunItem) }; },
   execute: (projectId: string, runId: string) => api.post(`/projects/${projectId}/runs/${runId}/execute`, {}),
   cancel: (projectId: string, runId: string) => api.post(`/projects/${projectId}/runs/${runId}/cancel`, {}),
 };
@@ -522,10 +522,10 @@ export function useRun(projectId: string, runId: string) {
   });
 }
 
-export function useRunItems(projectId: string, runId: string, page = 1, size = 50) {
+export function useRunItems(projectId: string, runId: string, page = 1, size = 50, sort = "datasetItemId,asc") {
   return useQuery({
-    queryKey: ["runItems", projectId, runId, page, size],
-    queryFn: () => runsApi.items(projectId, runId, page, size),
+    queryKey: ["runItems", projectId, runId, page, size, sort],
+    queryFn: () => runsApi.items(projectId, runId, page, size, sort),
     enabled: !!projectId && !!runId,
   });
 }

@@ -1,5 +1,33 @@
 # Release Readiness — 2026-12-11
 
+## Current local candidate addendum — 2026-12-26
+
+This is the current verification record for the isolated worktree on `codex/radar-atlas-implementation`, based on `dbde4397eb542800ec6986b8f845c70e9a6c64a4` plus its pending local implementation/evidence changes. Final local commit and post-commit history scan are recorded below after commit. No push or deployment was performed.
+
+| Gate | Status | Current evidence and limits |
+|---|---|---|
+| G1 Backend correctness | PASS | `backend\\mvnw.cmd -B verify`, explicitly run with Temurin Java 21.0.13.1; 272 tests, 0 failures/errors/skips; JaCoCo checks met. Disposable MongoDB 7 replica-set tests. Full log: `backend/target/release-final-java21.log`; Java version: `backend/target/release-java-version.txt`. |
+| G2 Frontend functionality | PASS | `npm test -- --run`: 41/41; `npm run lint`: pass; `npm run build` (TypeScript + Vite): pass; `npm audit --audit-level=low`: 0 vulnerabilities. |
+| G3 Browser/navigation | PASS for tested cases | Final full Playwright run: `npm run test:e2e -- --workers=1 --trace=off --output=test-results/final-verified-all-browsers-20261226`, 42/42 passed across Chromium, Firefox and WebKit. Covers public routes, authentication error flow, project context and navigation failure/recovery, motion/reduced motion, responsive states, accessibility assertions and the authenticated workspace journey. |
+| G4 Visual fidelity | FAIL pending owner/design acceptance | Matching 1672×941 CSS-pixel landing, login, dashboard and comparison captures are in `final-visual-review/`. Dashboard activity now returns to the first viewport; comparison item evidence starts within the first viewport. Landing composition is close. The reference depicts 4 metrics and 1,379 items while the supported synthetic review scenario has 2 metrics and 24 verified pairs; production data is not fabricated. Remaining reference composition/data-density differences and subjective owner approval remain. |
+| G5 Security | BLOCKED for complete secret assurance | Current candidate-tree Gitleaks v8.30.1 scan: no findings (26,161,937 bytes). Full history scan via a temporary read-only mirror covered 59 commits / 6,238,188 bytes and found 4 `generic-api-key` detections across 3 historical files: test `master-key`, CI `CRYPTO_MASTER_KEY`, and local-profile `master-key` values in commits `10de9e6`, `1fab4e1`, and `0ade865` (the test line also triggered a base64 decode finding). Raw values are omitted from `docs/qa/security-evidence/gitleaks-history-final-20261226.redacted.json`. They appear to be test/local master-key configuration, but their provenance and whether any were ever used outside disposable environments cannot be established from this workspace. Current tree has no matching findings. The project owner/operator must confirm provenance and rotate any potentially used key; removing them from history would require a separately authorized history rewrite, which was not performed. Final Docker Scout v1.28.0 scans: backend 238 packages/0 findings at `sha256:74574e4ed2349d96f01dff7ec2988b07741faade4b16245888f9139f5c546318`; frontend 22 packages/0 findings at `sha256:a77c3196b5bbf8ef3a00f8acb80dfe70b875707ad6bb3601e1ca51d4d0c61936`. Reports and SPDX SBOMs: `docs/qa/security-evidence/*release-candidate-20261226*`. |
+| G6 Accessibility | BLOCKED for full manual acceptance | Automated axe-backed Playwright checks, tested keyboard flows, mobile drawer Escape/focus restoration, reduced-motion behavior and responsive reflow are covered. Native 200% browser zoom, human screen-reader review and complete rendered-state contrast/focus review remain operator checks in `MANUAL-RELEASE-CHECKLIST.md`. |
+| G7 Container integration | PASS locally | Final rebuilt frontend image and unchanged backend/MongoDB Compose services are healthy; frontend and backend run as `nginx` and `appuser`. Live smoke at `http://127.0.0.1:5180`: synthetic login HTTP 200, 18 API responses, zero page errors. Backend restart returned readiness `UP` after 5 polling attempts and frontend remained HTTP 200. Motion/video evidence is in `final-visual-review/radar-atlas-motion-navigation-final-2026-12-26.webm` and matching JSON. |
+| G8 Operations | BLOCKED for production acceptance | Synthetic local Compose evidence only. Target ingress/proxy trust, vault/KMS, distributed production topology, real backup retention/restore and rollback need authorized staging/operator evidence. |
+| G9 Statistical integrity | PASS for covered checks | Backend known-answer and statistical tests are part of the 272-test verification. Comparison fixture shows 24 API-backed matched pairs with 10 loaded rows per page; report-level totals remain distinct from item-level loaded counts. Metric-aware formatting displays quality in %/pp and latency in ms. |
+| G10 Documentation/reproducibility | PASS for local handoff after this addendum | Exact tests, local URL, screenshot inventory, scan/SBOM paths and manual operator checklist are recorded here and in the visual review inventory. |
+
+**Overall local release verdict: BLOCKED.** G4 owner/design acceptance, G5 historical key provenance/rotation, G6 human/native accessibility evidence, and G8 production operations evidence remain open. This is not production approval.
+
+### Current local entry points and commands
+
+- Live integrated UI: `http://127.0.0.1:5180` (isolated synthetic test stack).
+- Backend readiness: `http://127.0.0.1:18080/actuator/health`.
+- Frontend: from `frontend`, run `npm ci`, `npm run dev -- --host 127.0.0.1 --port 5180` when the Compose stack is not in use.
+- Backend verification: from `backend`, set `JAVA_HOME` to a Java 21 installation and run `.\mvnw.cmd -B verify`.
+
+## Historical handoff record
+
 ## Authoritative final handoff — 2026-12-25, after navigation and container follow-up
 
 This section supersedes earlier gate counts and digests in this file for the current local worktree. Branch: `codex/radar-atlas-implementation`; baseline commit `b5dec60020271ccf390f959f0b1a6edda84233a3`; final commit is recorded in the post-commit addendum below. No push or deployment was performed.

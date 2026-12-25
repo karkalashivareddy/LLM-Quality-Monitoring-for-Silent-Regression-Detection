@@ -1,0 +1,49 @@
+﻿{
+    "scanner":  "Gitleaks v8.30.1",
+    "scan":  "git history via temporary read-only mirror of the repository",
+    "commits_scanned":  59,
+    "bytes_scanned":  6238188,
+    "findings":  [
+                     {
+                         "rule":  "generic-api-key",
+                         "file":  "backend/src/test/resources/application-test.yml",
+                         "commit":  "10de9e6fc4d51fbe41136b0ff6ba70ee324aaa85",
+                         "start_line":  15,
+                         "end_line":  15,
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "rule":  "generic-api-key",
+                         "file":  "backend/src/test/resources/application-test.yml",
+                         "commit":  "10de9e6fc4d51fbe41136b0ff6ba70ee324aaa85",
+                         "start_line":  15,
+                         "end_line":  15,
+                         "tags":  [
+                                      "decoded:base64",
+                                      "decode-depth:1"
+                                  ]
+                     },
+                     {
+                         "rule":  "generic-api-key",
+                         "file":  ".github/workflows/backend.yml",
+                         "commit":  "1fab4e1b7e65c5c1305160025dad49f4985aba08",
+                         "start_line":  82,
+                         "end_line":  82,
+                         "tags":  [
+
+                                  ]
+                     },
+                     {
+                         "rule":  "generic-api-key",
+                         "file":  "backend/src/main/resources/application-local.yml",
+                         "commit":  "0ade865025895f7a112560196afcca1a506ea195",
+                         "start_line":  5,
+                         "end_line":  5,
+                         "tags":  [
+
+                                  ]
+                     }
+                 ]
+}

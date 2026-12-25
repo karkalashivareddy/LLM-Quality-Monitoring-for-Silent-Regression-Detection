@@ -1,4 +1,4 @@
-﻿<h2>:mag: Vulnerabilities of <code>llmq-release-backend:codex-review-final-20261225</code></h2>
+<h2>:mag: Vulnerabilities of <code>llmq-release-backend:codex-review-final-20261225</code></h2>
 
 <details open="true"><summary>:package: Image Reference</strong> <code>llmq-release-backend:codex-review-final-20261225</code></summary>
 <table>
@@ -292,4 +292,3 @@ JJWT through 0.13.0 contains an unbounded decompression vulnerability in Default
 </details>
 </details></td></tr>
 </table>
-

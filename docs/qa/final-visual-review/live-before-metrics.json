@@ -1,0 +1,152 @@
+{
+  "login": 200,
+  "projectCountBefore": 0,
+  "projectId": "31516f72-7706-4f80-b6ca-9fbf8473ca09",
+  "landing": {
+    "viewport": [
+      1672,
+      941
+    ],
+    "document": [
+      1672,
+      1005
+    ],
+    "header": {
+      "x": 0,
+      "y": 0,
+      "width": 1672,
+      "height": 57,
+      "top": 0,
+      "right": 1672,
+      "bottom": 57,
+      "left": 0
+    },
+    "hero": {
+      "x": 180,
+      "y": 57,
+      "width": 1312,
+      "height": 486.984375,
+      "top": 57,
+      "right": 1492,
+      "bottom": 543.984375,
+      "left": 180
+    },
+    "figure": {
+      "x": 820,
+      "y": 81,
+      "width": 640,
+      "height": 446.984375,
+      "top": 81,
+      "right": 1460,
+      "bottom": 527.984375,
+      "left": 820
+    },
+    "workflow": {
+      "x": 196,
+      "y": 543.984375,
+      "width": 1280,
+      "height": 169.953125,
+      "top": 543.984375,
+      "right": 1476,
+      "bottom": 713.9375,
+      "left": 196
+    },
+    "capabilities": {
+      "x": 0,
+      "y": 713.9375,
+      "width": 1672,
+      "height": 142.953125,
+      "top": 713.9375,
+      "right": 1672,
+      "bottom": 856.890625,
+      "left": 0
+    },
+    "footer": {
+      "x": 0,
+      "y": 910.890625,
+      "width": 1672,
+      "height": 94,
+      "top": 910.890625,
+      "right": 1672,
+      "bottom": 1004.890625,
+      "left": 0
+    }
+  },
+  "dashboard": {
+    "viewport": [
+      1672,
+      941
+    ],
+    "document": [
+      1672,
+      1083
+    ],
+    "main": {
+      "x": 0,
+      "y": 0,
+      "width": 1672,
+      "height": 1083.4375,
+      "top": 0,
+      "right": 1672,
+      "bottom": 1083.4375,
+      "left": 0
+    },
+    "cards": []
+  },
+  "comparisonsList": "LLM QUALITY MONITORING\n\nRadar Atlas Visual Review\n\nO\nComparisons\n\nCompare baseline and candidate runs.\n\nReports (0)\n\nNo comparisons yet. Create one from the API/workflow when runs are available.",
+  "apiResponses": [
+    {
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects",
+      "status": 201
+    },
+    {
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/31516f72-7706-4f80-b6ca-9fbf8473ca09",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/31516f72-7706-4f80-b6ca-9fbf8473ca09/comparisons",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/31516f72-7706-4f80-b6ca-9fbf8473ca09/datasets",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/31516f72-7706-4f80-b6ca-9fbf8473ca09/prompts",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/31516f72-7706-4f80-b6ca-9fbf8473ca09/alerts",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/31516f72-7706-4f80-b6ca-9fbf8473ca09/runs",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/31516f72-7706-4f80-b6ca-9fbf8473ca09/trends",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/projects/31516f72-7706-4f80-b6ca-9fbf8473ca09/models",
+      "status": 200
+    }
+  ],
+  "pageErrors": []
+}

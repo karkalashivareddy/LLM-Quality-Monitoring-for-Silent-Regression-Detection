@@ -1,0 +1,110 @@
+{
+  "baseUrl": "http://127.0.0.1:5180",
+  "viewport": "1280x800 CSS px; scale 1; Chromium; Windows 11 host",
+  "loginStatus": 200,
+  "apiResponses": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 401
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/comparisons",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/comparisons",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/runs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/prompts",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/datasets",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/alerts",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/trends",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/comparisons/3a8a027a-cc35-4f53-acf1-7fa4a29f17bb",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/runs/e4e93868-7359-43b8-9113-10bcb477797b/items",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/runs/b3080402-b414-4bdd-bbee-26010aab15cf/items",
+      "status": 200
+    }
+  ],
+  "pageErrors": [],
+  "comparisonId": "3a8a027a-cc35-4f53-acf1-7fa4a29f17bb",
+  "scenario": [
+    "landing",
+    "radar replay",
+    "sample dialog open/escape close",
+    "synthetic login",
+    "real project selection",
+    "populated dashboard",
+    "comparison detail",
+    "latency metric selector",
+    "mobile drawer open/escape close"
+  ]
+}

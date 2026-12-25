@@ -135,6 +135,7 @@
     min-height: 100%;
     scroll-behavior: smooth;
     background: hsl(var(--background));
+    scroll-padding-top: 4.5rem;
   }
 
   body {
@@ -165,6 +166,15 @@
   select,
   textarea {
     -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  [role="tab"],
+  [role="menuitem"] {
+    transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
   :focus-visible {
@@ -205,7 +215,7 @@
 
   .radar-figure {
     width: 100%;
-    max-width: 40rem;
+    max-width: 56rem;
     justify-self: end;
     margin: 0;
     color: #17231e;
@@ -222,7 +232,15 @@
   .radar-legend {
     fill: #17231e;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 14px;
+  }
+
+  .radar-figure--portrait .radar-labels {
     font-size: 11px;
+  }
+
+  .radar-figure--portrait .radar-red-label {
+    font-size: 13px;
   }
 
   .radar-red-label {
@@ -263,6 +281,23 @@
   .radar-sweep-replay {
     transform-origin: 384px 190px;
     animation: radar-replay 800ms ease-out both;
+  }
+}
+
+@media (max-width: 767px) {
+  .radar-figure {
+    max-width: 40rem;
+  }
+
+  .radar-figure .radar-top-label {
+    display: none;
+  }
+
+  .radar-figure--simplified-mobile .radar-labels,
+  .radar-figure--simplified-mobile .radar-legend,
+  .radar-figure--simplified-mobile .radar-red-label,
+  .radar-figure--simplified-mobile .radar-example-callout {
+    display: none;
   }
 }
 

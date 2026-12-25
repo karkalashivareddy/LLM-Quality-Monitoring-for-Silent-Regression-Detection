@@ -1,8 +1,9 @@
 ﻿{
     "scanner":  "Gitleaks v8.30.1",
     "scan":  "git history via temporary read-only mirror of the repository",
-    "commits_scanned":  59,
-    "bytes_scanned":  6238188,
+    "through_commit":  "0563b81a275e6ea5c6046511d2d9034971631a09",
+    "commits_scanned":  60,
+    "bytes_scanned":  18764005,
     "findings":  [
                      {
                          "rule":  "generic-api-key",

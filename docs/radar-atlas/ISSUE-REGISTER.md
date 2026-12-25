@@ -1,4 +1,4 @@
-Ôªø# LLMQ release issue register
+# LLMQ release issue register
 
 Review date: 2026-12-25. Worktree: `C:\Users\karka\LLMQ-Radar-Atlas-Implementation`; branch `codex/radar-atlas-implementation`; review baseline `1748cff202810ced569fdeadfbe14d9567d07438`. The implementation follow-up is committed as `865b9d1`. The entries below are confirmed defects or environment limitations, not speculative backlog. Verification status is updated after the current final browser and image checks.
 
@@ -14,7 +14,7 @@ Review date: 2026-12-25. Worktree: `C:\Users\karka\LLMQ-Radar-Atlas-Implementati
 | A11Y-01 | High | Automated axe and scripted keyboard checks cannot establish native page zoom, full assistive-technology use, or complete manual contrast/focus review. | Browser review | Native Chrome/Edge 200% and human screen-reader review remain blocked in this headless environment. Automated browser evidence is reported separately. |
 | OPS-01 | High | Historical local smoke did not exercise rebuilt final images, startup without backend DNS, account bootstrap through the actual frontend, restart recovery, or production secrets/ingress. | Compose, Nginx, application provisioning | Run the integrated synthetic Compose/browser rehearsal and DNS recovery test. Production ingress, vault/KMS, real backup restore and rollback remain environment-specific. |
 | DOC-01 | Medium | Previous README had mojibaked content, stale Boot 3 description, incomplete setup and unsupported blanket scanner claims. | `README.md`, release handoff | README rewritten with supported stack, Windows commands, synthetic setup and explicit limitations. Verify commands/docs and reconcile final evidence. |
-## Final reviewed issue dispositions ‚Äî 2026-12-25
+## Final reviewed issue dispositions ó 2026-12-25
 
 | ID | Issue/root cause | Severity | Current status / evidence |
 |---|---|---:|---|
@@ -28,7 +28,7 @@ Review date: 2026-12-25. Worktree: `C:\Users\karka\LLMQ-Radar-Atlas-Implementati
 | OPS-01 | Production secret store, ingress/proxy, backup/restore and rollback are not accessible or authorized. | High | Local synthetic key/config tests and disposable Mongo archive/restore passed. Production checks remain BLOCKED. |
 | DOC-01 | Setup and evidence docs contained stale stack/result claims. | Medium | README/DEV_SETUP and authoritative release ledger updated to current Boot 4.2.1 and actual commands/results. |
 
-## Follow-up findings ‚Äî 2026-12-25, starting at 1748cff
+## Follow-up findings ó 2026-12-25, starting at 1748cff
 
 | ID | Severity | Evidence and confirmed root cause | Affected area | Disposition / verification |
 |---|---|---|---|---|
@@ -36,18 +36,18 @@ Review date: 2026-12-25. Worktree: `C:\Users\karka\LLMQ-Radar-Atlas-Implementati
 | VIS-05 | High | Shared cards, controls, dashboard/sidebar spacing and route headers still carried spacing/geometry inconsistencies; the dashboard artwork could read as measured data. | Shared UI components, layout, dashboard | Tightened shared component geometry and motion, aligned sidebar/main content, made project context explicit, and labeled instrument data conceptual. Final browser/screenshot run passes. Overall visual gate remains FAIL because dashboard/comparison density and landing proportions still differ from references. |
 | A11Y-02 | High | A visually muted tab token tested just below WCAG contrast under a route opacity interpolation. | Shared tabs and route reveal | Tabs use foreground text and route reveal now moves without opacity blending. Axe checks pass in the final cross-browser E2E; manual rendered-state, screen-reader and native 200% zoom evidence remains open under A11Y-01. |
 
-## Final navigation and integrated evidence update ‚Äî 2026-12-25, starting at b5dec600
+## Final navigation and integrated evidence update ó 2026-12-25, starting at b5dec600
 
 | ID | Severity | Confirmed root cause and evidence | Affected area | Disposition / verification |
 |---|---|---|---|---|
 | NAV-01 | Critical | Workspace link `/projects/alerts` let `alerts` be interpreted as the dynamic project ID. The project shell waited for a project while nested screens issued scoped requests and received authorization failures. | `frontend/src/components/layout/Layout.tsx`, navigation helpers | Workspace reserved-segment redirects and validated project context before scoped children. Added finite loading/error/access-denied/retry states, a 15-second default request timeout, and no-child-request assertions. Visible sidebar/API and mobile keyboard paths are covered in 36/36 cross-browser E2E. |
-| DATA-01 | High | Comparison test data reported aggregate n=24 but its mocked detail endpoint returned only one paired item. This was an inconsistent E2E fixture, not evidence of a backend pagination or pairing failure. | `frontend/tests/workspace.e2e.ts`, screenshot baselines | Fixture now returns 24 stable synthetic matched pairs; the first page is labeled ‚ÄúShowing 10 of 24.‚Äù Aggregate/sample assertions and updated screenshots pass. Production API data remains authoritative. |
+| DATA-01 | High | Comparison test data reported aggregate n=24 but its mocked detail endpoint returned only one paired item. This was an inconsistent E2E fixture, not evidence of a backend pagination or pairing failure. | `frontend/tests/workspace.e2e.ts`, screenshot baselines | Fixture now returns 24 stable synthetic matched pairs; the first page is labeled ìShowing 10 of 24.î Aggregate/sample assertions and updated screenshots pass. Production API data remains authoritative. |
 | NAV-02 | High | React Query could temporarily expose previous-project data while a new route ID was loading; the sidebar header could display the previous project after URL switch. Mobile focus trapping also included disabled navigation entries. | Layout, project selector, route E2E | Layout now accepts project data only when its ID matches the current route and keeps scoped content behind that check while fetching. Disabled entries are excluded from the focus trap. Back/forward, switching, forbidden, expired-session and API-503 cases pass in the final 36/36 cross-browser suite. |
 | OPS-02 | Medium | Earlier container smoke did not run against the final rebuilt frontend image or assert successful Alerts API navigation. | Compose / browser smoke | Final frontend image rebuilt and final integrated stack exercised with synthetic account and disposable Mongo: visible Alerts link, API 200, refresh cookie 200, logout, zero page errors. Local-only evidence; production remains blocked. |
 
 Remaining acceptance defects: G4 visual comparison against original references still has material composition/density differences; G6 native zoom and complete manual screen-reader/contrast/focus checks remain unevidenced; G8 target-environment operations remain unverified. See the current authoritative release handoff.
 
-## Current correction and verification ‚Äî 2026-12-26
+## Current correction and verification ó 2026-12-26
 
 | Issue | Confirmed cause | Change and current evidence | Status |
 |---|---|---|---|

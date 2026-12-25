@@ -228,3 +228,6 @@ The prior Boot 3 backend findings and JJWT finding belong to the superseded Boot
 ### Release verdict
 
 **BLOCKED.** Backend, frontend, browser and performed image-scanning gates pass. Visual reference acceptance fails. Manual accessibility/native zoom and production-like integrated container/ingress/secret-store/backup checks remain blocked or incomplete. No claim of production readiness is made.
+### Final dedicated secret scan — 2026-12-25
+
+Gitleaks v8.30.1 (container image digest sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f) scanned the 70ccf23 committed source tree: 6,188,052 bytes, no leaks. A  history scan over all 51 commits through 70ccf23 scanned 5,109,971 bytes in 58.2 seconds: no leaks. The follow-up release ledger text contains only scan metadata and test evidence; the post-commit source tree was independently clean-scanned. No secret values were printed.

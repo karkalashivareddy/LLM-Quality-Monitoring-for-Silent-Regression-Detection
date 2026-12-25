@@ -206,7 +206,7 @@ function mapProject(p: any): Project {
   return { id: p.id, name: p.name, description: p.description ?? '', created_at: p.created_at ?? p.createdAt ?? '', role: p.role ?? 'VIEWER' };
 }
 function mapDataset(d: any): Dataset {
-  return { id: d.id, name: d.name, description: d.description ?? '', created_at: d.created_at ?? d.createdAt ?? '' };
+  return { id: d.id, name: d.name, description: d.description ?? '', created_at: d.created_at ?? d.createdAt ?? '', version_count: d.version_count ?? d.versionCount ?? 0 };
 }
 function mapDatasetVersion(v: any): DatasetVersion {
   return { id: v.id, version: v.version, description: v.description ?? '', item_count: v.item_count ?? v.itemCount ?? 0, created_at: v.created_at ?? v.createdAt ?? '', locked: v.locked, hash: v.hash, dataset_name: v.dataset_name, dataset_id: v.dataset_id };

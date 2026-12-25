@@ -1,6 +1,8 @@
 spring:
   config:
     import: "configtree:${SECRETS_DIR:/run/secrets/}"
+server:
+  forward-headers-strategy: none
 app:
   security:
     jwt-secret: ${JWT_SECRET:}

@@ -8,7 +8,7 @@ const projectId = "project-qa-1";
 const runCandidate = { id: "run-candidate", status: "COMPLETED", totalItems: 24, completedItems: 24, failedItems: 0, createdAt: "2026-01-25T10:24:00Z" };
 const metric = { name: "Answer quality", isBinary: false, baselineValue: 0.86, candidateValue: 0.79, diff: -0.07, pValue: 0.012, adjustedPValue: 0.012, ciLower: -0.11, ciUpper: -0.03, significant: true, practicallySignificant: true, sampleCount: 24, tolerance: 0.03, higherIsBetter: true, testMethod: "paired sign-flip", intervalMethod: "paired bootstrap", correctionMethod: "Holm", decision: "REGRESSION", details: "24 paired fixture cases" };
 const comparison = { id: "comparison-qa-1", baselineRunId: "run-baseline", candidateRunId: runCandidate.id, verdict: "REGRESSION", metrics: [metric], summary: "Synthetic end-to-end fixture", samplesNeeded: 0, createdAt: "2026-01-25T10:25:00Z" };
-const project = { id: projectId, name: "Support AI synthetic", description: "Disposable, synthetic browser review data", createdAt: "2026-01-20T10:00:00Z", role: "ADMIN" };
+const project = { id: projectId, name: "Support AI synthetic", description: "Disposable, synthetic browser review data", created_at: "2026-01-20T10:00:00Z", role: "ADMIN" };
 const createdProject = { id: "project-created", name: "Release monitor", description: "Created in browser workflow test", createdAt: "2026-01-25T10:30:00Z", role: "ADMIN" };
 const page = <T,>(content: T[]) => ({ content, number: 0, size: 20, totalElements: content.length, totalPages: 1 });
 
@@ -103,9 +103,13 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     }, route);
     await expect(browser.locator("main h1").first()).toBeVisible();
     await browser.waitForLoadState("networkidle");
+    if (route === `/projects/${projectId}/datasets/dataset-1`) {
+      await expect(browser.locator("main h1").first()).toHaveText("Dataset dataset-1");
+    }
     await expectNoAccessibilityViolations(browser, route);
     if (route.endsWith("/runs/run-candidate")) {
-      await expect(browser.getByText("Synthetic test prompt")).toBeVisible();
+      await browser.setViewportSize({ width: 375, height: 812 });
+      await expect(browser.locator("div.lg\\:hidden").getByText("Synthetic test prompt", { exact: true })).toBeVisible();
     }
     const routeKey = route.replace(`/projects/${projectId}/`, "").replaceAll("/", "-").replace(/^-/, "");
     await browser.waitForTimeout(250);
@@ -121,6 +125,15 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
       throw new Error(`${route} horizontal overflow ${routeDimensions.document}/${routeDimensions.viewport}: ${JSON.stringify(offenders)}`);
     }
     expect(routeDimensions.document, `${route} horizontal overflow at 375px`).toBeLessThanOrEqual(routeDimensions.viewport);
+    if (route === `/projects/${projectId}/datasets`) {
+      await expect(browser.getByRole("button", { name: "Open dataset Synthetic support set" }).getByText("Created")).toBeVisible();
+    }
+    if (route === `/projects/${projectId}/prompts`) {
+      await expect(browser.getByRole("button", { name: "View prompt Support answer" }).getByText(/Updated/)).toBeVisible();
+    }
+    if (route === `/projects/${projectId}/alerts`) {
+      await expect(browser.getByText("Significant regression detected", { exact: true }).last()).toBeVisible();
+    }
     await browser.screenshot({ path: resolve(evidenceDirectory, `workspace-${routeKey}-mobile-375x812.png`), fullPage: true });
     for (const width of [320, 768, 1024]) {
       await browser.setViewportSize({ width, height: width === 768 ? 1024 : 812 });
@@ -135,11 +148,12 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.history.pushState({}, "", route);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}/datasets/dataset-1`);
+  await browser.setViewportSize({ width: 375, height: 812 });
   await browser.getByRole("tab", { name: "Versions (1)" }).click();
-  await expect(browser.getByText("Synthetic fixture", { exact: true })).toBeVisible();
-  await browser.getByRole("row").filter({ hasText: "Synthetic fixture" }).click();
+  await expect(browser.getByText("Synthetic fixture", { exact: true }).last()).toBeVisible();
+  await browser.getByRole("button").filter({ hasText: "Synthetic fixture" }).click();
   await expect(browser.getByRole("heading", { name: "Items (Version 1)" })).toBeVisible();
-  await expect(browser.getByText("Synthetic test prompt", { exact: true })).toBeVisible();
+  await expect(browser.locator("div.lg\\:hidden").getByText("Synthetic test prompt", { exact: true })).toBeVisible();
   await browser.getByRole("tab", { name: "Versions (1)" }).click();
   await browser.getByRole("button", { name: "Create Version" }).click();
   await browser.getByRole("textbox", { name: "Version Description" }).fill("Browser created version");

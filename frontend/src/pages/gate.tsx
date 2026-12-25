@@ -285,6 +285,7 @@ export function GatesListPage() {
             </div>
           ) : (
             <>
+              <div className="hidden xl:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -364,6 +365,30 @@ export function GatesListPage() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
+              <div className="space-y-3 p-4 xl:hidden">
+                {gates?.items.map((gate) => (
+                  <article
+                    key={gate.id}
+                    className={`rounded-xl border p-4 ${selectedGate?.id === gate.id ? "border-primary/40 bg-primary/5" : "border-border bg-card"}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0"><h3 className="font-semibold">{gate.name}</h3><p className="mt-1 text-sm text-muted-foreground">{gate.description || "No description provided."}</p></div>
+                      <Badge variant={gate.enabled ? "success" : "secondary"}>{gate.enabled ? "Enabled" : "Disabled"}</Badge>
+                    </div>
+                    <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                      <div><dt className="text-xs text-muted-foreground">Alpha</dt><dd>{gate.alpha}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Target power</dt><dd>{(gate.target_power * 100).toFixed(0)}%</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Version</dt><dd>{(gate as any).version || 1}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Created</dt><dd>{formatDate(gate.created_at)}</dd></div>
+                    </dl>
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <Button size="sm" variant="outline" onClick={() => navigate(`/projects/${projectId}/gates/${gate.id}`)}><Eye className="mr-2 size-4" />View policy</Button>
+                      <Switch checked={gate.enabled} onCheckedChange={(checked) => handleToggleEnabled(gate, checked)} disabled={disableGate.isPending || enableGate.isPending} aria-label={`${gate.enabled ? "Disable" : "Enable"} ${gate.name}`} />
+                    </div>
+                  </article>
+                ))}
+              </div>
 
               {gates && gates.pages > 1 && (
                 <div className="flex items-center justify-between px-4 py-3 border-t">

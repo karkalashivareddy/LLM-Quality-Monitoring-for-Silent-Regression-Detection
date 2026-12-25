@@ -76,3 +76,61 @@ No production credentials were accessed and nothing was pushed or deployed. Cont
 **Decision: BLOCKED.** Do not represent the backend image, native 200% zoom, or production-only operational checks as release-ready. No production secret was accessed; no push or deploy occurred.
 
 The focused dashboard/gate recapture and full Playwright rerun both passed after the mobile table fix. The current mobile gate screenshot shows Name, Type, Higher is Better and Tolerance without clipping. Release decision remains BLOCKED by the fresh backend Scout findings, unavailable real-browser 200% zoom evidence, and production-only DNS/proxy and secret/key operations.
+
+## 2026-12-25 — Final release blocker review from 5fcc9f5
+
+**Decision: BLOCKED.** This review supersedes earlier gate tables in this file. No push, deployment, production secret access, or destructive cleanup occurred.
+
+| Gate | Result and current evidence |
+|---|---|
+| Boot 3 compatibility | Retained Boot 3.5.16, the final official OSS 3.5 release. Official Spring announcements say 3.5.16 is the last OSS 3.5 release. Boot 3.5.18 is Enterprise Support only for CVE-2026-59414; Boot 4.0.10 is the OSS fix and is outside the required Boot 3 stack. No paid support or migration was assumed. |
+| Backend container CVEs | BLOCKED: exact image scan remains 7 critical and 4 high artifact findings (9 distinct CVEs) across 7 packages. Findings are not suppressed. See the advisory matrix and exact image report below. |
+| Frontend container CVEs | PASS: exact final frontend image digest `sha256:b9520e4f5da5afc7b6e291b71c3aa0ecf3cca075b40f439c3225090c4318226d`, 0 findings. |
+| 200% native browser zoom | BLOCKED / UNVERIFIED. Browser keyboard shortcuts did not change actual zoom, and the installed CDP interface has no `Browser.setZoomSettings`. No scale emulation is represented as native zoom. |
+| Provider DNS rebinding | PASS in isolated connection-time resolver tests: every result is validated and the validated resolved address is used for the connection; redirects are disabled. Production DNS, resolver and egress policy are not available for verification. |
+| Proxy trust and client IP | Application ignores forwarded headers in the rate limiter; prod now explicitly sets `server.forward-headers-strategy: none`. A synthetic secret-tree integration test asserts that setting. Real ingress/load-balancer topology is unavailable. Behind a proxy, per-client limits require a specifically trusted ingress integration; do not enable blanket forwarding-header trust. |
+| Distributed limits | PASS in isolated MongoDB 7 Testcontainers: two counter instances share atomic storage and the TTL migration is covered. This does not verify the real deployment's edge-derived client identity. |
+| Key migration / rotation | PASS in isolated tests with synthetic keys and disposable Mongo: old/legacy decrypt, new current key, project-scoped CAS rewrite, and optional migration runner. No production database/key rotation or backup restore was run. |
+| Secret store | PASS in isolated config-tree tests with a temporary directory and synthetic secret values; production profile guard accepts valid and rejects unsafe/missing settings. No external vault/KMS or production mount was available. |
+| UI and accessibility | Existing final evidence: 21/21 Playwright across Chromium/Firefox/WebKit, 18 authenticated route patterns at 320/375/768/1024/1440 CSS px, inspected desktop/mobile reference screenshots; Chromium/WebKit axe WCAG 2.0/2.1/2.2 A/AA, reviewed contrast pairs 5.43:1–17.65:1. Firefox axe evaluation crashes on routed login; functional Firefox tests pass. Drawer Escape focus return and chart confidence-interval text alternative are asserted. This is not a complete screen-reader audit. |
+
+### Current high and critical advisory disposition
+
+Docker Scout reports 11 artifact findings, corresponding to nine CVEs because CVE-2026-59414 is reported in two Boot artifacts. Spring advisories confirm public fixes are Framework 7.0.9 / Boot 4.0.10; Spring Framework 6.2.20 and Boot 3.5.18 fixes are Enterprise Support only. The current Boot 3 requirement prevents importing the OSS major-version fix. Application-specific absence or disabled paths reduce applicability but do not clear any image finding. JJWT CVE-2026-142242 has no patched version through 0.13.0; this application only accepts HMAC signed JWTs and disables compression, but Scout remains open.
+
+Final rebuilt backend image: `sha256:65161ed0246d112eb3f8a4c4c02f7e2060f15a31346193778a8f1e7ab1f6731e`, linux/amd64, 192 packages; Scout 1.28.0 reports 7 critical and 4 high across 7 packages (9 distinct vulnerabilities). Exact report: `docs/qa/docker-scout-backend-20261225-final.md`. Frontend image: `sha256:b9520e4f5da5afc7b6e291b71c3aa0ecf3cca075b40f439c3225090c4318226d`, 22 packages, 0 findings; exact report: `docs/qa/docker-scout-frontend-20261225-final.md`.
+
+## Final superseding verification — 2026-12-25
+
+**Release verdict: BLOCKED.** This section supersedes all earlier gate counts and frontend image digests in this file. No findings were suppressed, and no production operation was performed.
+
+| Gate | Final result |
+|---|---|
+| Backend | PASS — Temurin 21, `mvnw -B verify`: 264 tests, 0 failures/errors/skips, all JaCoCo checks met; isolated MongoDB 7 Testcontainers. Production profile explicitly disables forwarded-header processing and its synthetic config-tree test asserts the setting. |
+| Frontend | PASS — 37/37 unit tests; TypeScript/Vite build; oxlint; npm audit 0 findings. |
+| Browser and responsive | PASS — 21/21 full Playwright tests across Chromium, Firefox and WebKit; focused authenticated workspace workflow 3/3. Eighteen authenticated routes captured and checked at 320, 375, 768, 1024 and 1440 CSS px. Latest mobile captures for datasets, prompts, runs, alerts and gates were visually inspected after responsive card fixes. |
+| Automated accessibility | PASS WITH LIMIT — axe WCAG 2.0/2.1/2.2 A/AA passed in Chromium and WebKit. Firefox axe evaluation crashes on its routed login page; Firefox functional E2E passes. Reviewed contrast pairs remain 5.43:1–17.65:1; keyboard Escape focus return and chart text alternative are covered. No complete screen-reader audit is claimed. |
+| Native 200% zoom | BLOCKED / UNVERIFIED — installed Playwright browser does not expose native UI zoom control and the available CDP interface lacks `Browser.setZoomSettings`. Browser shortcut attempts did not alter real zoom. No emulation is claimed as native verification. |
+| Frontend image | PASS — rebuilt final digest `sha256:e8f1af14115e50923314c296a7fd46945920126ce32b9de4217c0af4f1639ba5`, linux/amd64, 22 packages, Scout 1.28.0: no vulnerable packages. Exact scan: `docs/qa/docker-scout-frontend-20261225-final.md`. |
+| Backend image | FAIL RELEASE POLICY — digest `sha256:65161ed0246d112eb3f8a4c4c02f7e2060f15a31346193778a8f1e7ab1f6731e`, linux/amd64, 192 packages; Scout: 7 critical / 4 high artifact findings across 7 packages and 9 distinct CVEs (11 artifact rows). Exact scan: `docs/qa/docker-scout-backend-20261225-final.md`. |
+| Isolated security behavior | PASS IN TEST INFRASTRUCTURE — connection-time DNS validation/connect-to-validated-address with redirects disabled; atomic Mongo distributed counters plus TTL index; legacy/current key reads and project-scoped CAS rotation; config-tree secret validation; forwarded-header ignore policy. |
+| Deployment operations | BLOCKED / UNVERIFIED — production DNS/egress and trusted ingress topology, external vault/KMS integration, production key rotation, DB backup/restore, and actual proxy-derived client identity are unavailable. Tests used only disposable Mongo and synthetic secrets. |
+
+### Current official advisory disposition
+
+The final Scout inventory remains 11 artifact rows / 9 distinct CVEs. Scanner and vendor severity metadata disagree for several Spring Framework advisories; both the scanner's CRITICAL/HIGH image results and Spring's contextual LOW/MEDIUM ratings are preserved, with no downgrade or suppression. Source path absence only describes exploit preconditions; it is not a dependency fix.
+
+- Spring Framework 6.2.19 findings: CVE-2026-59313, CVE-2026-47890, CVE-2026-47884, CVE-2026-47892, CVE-2026-47893, CVE-2026-47889 and CVE-2026-59282. The official advisories describe SSE, XsltView/catch-all view mapping, WebFlux functional/preflight, WebSocket error details, Jetty reactive adapter, or self-populating List data-binding preconditions. Those paths are not configured in this MVC/Tomcat project; `spring-webflux` remains required for provider WebClient. Matching Framework 6.2.20 patches are Enterprise Support only; public 7.0.9 fixes require a major framework line incompatible with the required Boot 3 baseline for this release. See the linked per-CVE matrix in `docs/radar-atlas/TOOLING-AND-LICENSE-REVIEW.md`.
+- Newer official HIGH CVE-2026-123897 affects Framework 6.2.0–6.2.21, including 6.2.19, when untrusted input is bound through `DataBinder` direct-field access into arrays/Lists. Search found no `DataBinder`, `initDirectFieldAccess`, `@InitBinder`, or such binding configuration in backend source. The public fix is Framework 7.0.11; 6.2.22 is Enterprise Support only. This advisory was not listed in Scout's current image output and is recorded separately, not hidden.
+- CVE-2026-59414 is the official CRITICAL Boot matcher issue and is present in Scout's report. It affects Boot 3.5.0–3.5.17 when `EndpointRequest`/`PathRequest` rules use the vulnerable trailing-slash matching path. The source uses explicit string matchers. Boot 3.5.18 is Enterprise Support only; Boot 4.0.10 is the public fix and violates the required Boot 3 constraint.
+- Official CRITICAL CVE-2026-59411 affects Boot 3.5.0–3.5.17 only on Cloud Foundry when the app relies on Boot's default security chain. The source defines its own `SecurityFilterChain` and no Cloud Foundry deployment is configured. This conditional non-applicability does not clear other Boot findings.
+- HIGH JJWT CVE-2026-142242 applies through 0.13.0 to JWE decompression. The app parses HMAC signed JWTs only and disables compression; the rejected compressed-token test passes. GitHub lists no patched version through 0.13.0, so the image finding remains.
+- Other official critical/high advisories checked include Spring LDAP/Spring Integration and IDE-only Spring Tools findings; those dependencies/tools are absent from this image/runtime. Current medium CVE-2026-59496 matches Framework 6.2.19 by version but requires wildcard `DataBinder` field patterns, absent from the source. Details and links are in the tooling review.
+
+Boot 3.5.16 remains in place as the final OSS Boot 3.5 release; no commercial support or Boot 4 migration was assumed. This is a release support risk in addition to the remaining dependency findings.
+
+### Final screenshot evidence
+
+The complete refreshed desktop/mobile route captures are in `docs/qa/review-evidence/`. Representative final captures: [landing desktop](docs/qa/review-evidence/landing-final-desktop-1440x900.png), [datasets mobile](docs/qa/review-evidence/workspace-datasets-mobile-375x812.png), [prompts mobile](docs/qa/review-evidence/workspace-prompts-mobile-375x812.png), [run detail mobile](docs/qa/review-evidence/workspace-runs-run-candidate-mobile-375x812.png), [alerts mobile](docs/qa/review-evidence/workspace-alerts-mobile-375x812.png), and [quality gates mobile](docs/qa/review-evidence/workspace-gates-mobile-375x812.png). The latest browser artifacts were saved under `frontend/artifacts-release-full-final-20261225c/` (gitignored).
+
+After the 21/21 complete suite, the last visual inspection fixed a narrow dashboard header collision. The final workspace suite was rerun across all engines (**3/3 passed**) and captures were refreshed in `docs/qa/review-evidence/`, including [dashboard mobile](docs/qa/review-evidence/dashboard-final-mobile-375x812.png). Typecheck/build, lint and audit were rerun after this final UI adjustment; all passed. The complete 21-test suite was run immediately before the header-only change, and its affected authenticated workspace suite was rerun in full after it.

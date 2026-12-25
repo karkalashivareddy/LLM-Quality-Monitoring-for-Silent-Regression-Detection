@@ -314,7 +314,7 @@ export function AlertsPage() {
         <CardContent className="p-0">
           {filteredAlerts.length > 0 ? (
             <>
-              <div className="overflow-x-auto">
+              <div className="hidden overflow-x-auto xl:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -443,6 +443,34 @@ export function AlertsPage() {
                     </TableRow>
                   </TableFooter>
                 </Table>
+              </div>
+              <div className="space-y-3 p-4 xl:hidden">
+                {filteredAlerts.map((alert) => (
+                  <article key={alert.id} className="rounded-xl border border-border bg-card p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <Checkbox
+                        checked={selectedIds.has(alert.id)}
+                        onCheckedChange={(checked) => handleSelectionChange(alert.id, checked as boolean)}
+                        aria-label={`Select alert ${alert.id.slice(0, 8)}`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap gap-2">
+                          <Badge variant={getSeverityBadgeVariant(alert.severity)} className="gap-1"><AlertTriangle className="h-3 w-3" />{alert.severity}</Badge>
+                          <Badge variant={getTypeBadgeVariant(alert.type)} className="capitalize">{alert.type.replace(/_/g, " ")}</Badge>
+                        </div>
+                        <p className="mt-3 font-medium">{alert.message}</p>
+                        <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-sm">
+                          <div><dt className="text-xs text-muted-foreground">Gate policy</dt><dd className="truncate font-mono">{alert.gate_policy_id.slice(0, 8)}...</dd></div>
+                          <div><dt className="text-xs text-muted-foreground">Comparison</dt><dd className="truncate font-mono">{alert.comparison_report_id.slice(0, 8)}...</dd></div>
+                          <div><dt className="text-xs text-muted-foreground">Acknowledged</dt><dd>{alert.acknowledged ? "Yes" : "No"}</dd></div>
+                          <div><dt className="text-xs text-muted-foreground">Created</dt><dd>{formatDate(alert.created_at)}</dd></div>
+                        </dl>
+                        {!alert.acknowledged && <Button size="sm" variant="outline" className="mt-4 w-full" onClick={() => handleAcknowledge(alert.id)}>Acknowledge</Button>}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+                <p className="px-2 text-sm text-muted-foreground">Showing {filteredAlerts.length} of {total} alerts</p>
               </div>
               {selectedIds.size > 0 && (
                 <CardFooter className="border-t bg-muted/30">

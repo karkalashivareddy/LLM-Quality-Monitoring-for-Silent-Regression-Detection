@@ -80,7 +80,7 @@ export function Pagination({
           <select
             value={size}
             onChange={(e) => onSizeChange(Number(e.target.value))}
-            className="h-8 rounded-md border border-input bg-background px-2 py-1 text-sm"
+            className="h-10 min-w-32 rounded-md border border-input bg-background px-3 text-sm leading-normal"
             aria-label="Items per page"
           >
             {sizeOptions.map((option) => (

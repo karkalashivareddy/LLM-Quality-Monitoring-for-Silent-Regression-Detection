@@ -26,6 +26,8 @@ class SecretConfigTreeIntegrationTest {
                 .run("--SECRETS_DIR=" + secretDirectory.toAbsolutePath() + "/")) {
             assertThat(context.getEnvironment().getProperty("app.security.jwt-secret"))
                 .isEqualTo("synthetic-config-tree-jwt-secret-at-least-thirty-two-bytes");
+            assertThat(context.getEnvironment().getProperty("server.forward-headers-strategy"))
+                .isEqualTo("none");
         }
     }
 

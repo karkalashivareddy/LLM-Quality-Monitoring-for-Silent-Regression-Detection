@@ -274,9 +274,9 @@ export function DatasetPage() {
 
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>Datasets ({datasetsData?.total || 0})</CardTitle>
-              <div className="relative max-w-xs">
+              <div className="relative w-full sm:max-w-xs">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search datasets..."
@@ -296,6 +296,7 @@ export function DatasetPage() {
               </div>
             ) : (
               <>
+                <div className="hidden lg:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -326,6 +327,25 @@ export function DatasetPage() {
                     ))}
                   </TableBody>
                 </Table>
+                </div>
+                <div className="space-y-3 p-4 lg:hidden">
+                  {filteredDatasets.map((dataset) => (
+                    <button
+                      key={dataset.id}
+                      type="button"
+                      onClick={() => handleDatasetClick(dataset.id)}
+                      className="w-full rounded-xl border border-border bg-card p-4 text-left transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={`Open dataset ${dataset.name}`}
+                    >
+                      <span className="block font-semibold">{dataset.name}</span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{dataset.description || "—"}</span>
+                      <span className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                        <span><span className="block text-xs text-muted-foreground">Versions</span>{dataset.version_count || 0}</span>
+                        <span><span className="block text-xs text-muted-foreground">Created</span>{formatDate(dataset.created_at)}</span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
                 <div>
                   <Pagination
                     page={listPage}
@@ -512,6 +532,7 @@ export function DatasetPage() {
             </Card>
           ) : (
             <>
+              <div className="hidden lg:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -547,6 +568,21 @@ export function DatasetPage() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
+              <div className="space-y-3 lg:hidden">
+                {versionsData?.items.map((version) => (
+                  <article key={version.id} className="rounded-xl border border-border bg-card p-4">
+                    <button type="button" className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => handleVersionClick(version.version)}>
+                      <span className="flex items-center justify-between gap-3"><span className="font-mono font-semibold">Version {version.version}</span><Badge variant={(version as any).locked ? "success" : "outline"}>{(version as any).locked ? "Locked" : "Editable"}</Badge></span>
+                      <span className="mt-2 block text-sm text-muted-foreground">{version.description || "No description"}</span>
+                      <span className="mt-3 grid grid-cols-2 gap-3 text-sm"><span><span className="block text-xs text-muted-foreground">Items</span>{version.item_count}</span><span><span className="block text-xs text-muted-foreground">Created</span>{formatDate(version.created_at)}</span></span>
+                    </button>
+                    <Button className="mt-3" variant="outline" size="sm" onClick={() => handleLockVersion(version.version)} disabled={lockVersionMutation.isPending}>
+                      {(version as any).locked ? <Unlock className="mr-2 h-4 w-4" /> : <Lock className="mr-2 h-4 w-4" />}{(version as any).locked ? "Unlock version" : "Lock version"}
+                    </Button>
+                  </article>
+                ))}
+              </div>
               <div>
                 <Pagination
                   page={versionsPage}
@@ -590,6 +626,7 @@ export function DatasetPage() {
                 <h2 className="text-xl font-semibold">Items (Version {selectedVersion})</h2>
                 <Badge variant="outline">{itemsData?.total || 0} items</Badge>
               </div>
+              <div className="hidden lg:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -622,6 +659,20 @@ export function DatasetPage() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
+              <div className="space-y-3 lg:hidden">
+                {itemsData?.items.map((item) => (
+                  <Card key={item.id} className="p-4">
+                    <dl className="space-y-3 text-sm">
+                      <div><dt className="text-xs text-muted-foreground">Input</dt><dd className="mt-1 break-words font-mono">{item.input}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Expected output</dt><dd className="mt-1 break-words">{item.expected_output || "—"}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Rubric</dt><dd className="mt-1 break-words">{item.rubric || "—"}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Tags</dt><dd className="mt-1 flex flex-wrap gap-1">{item.tags.length ? item.tags.map((tag) => <Badge key={tag} variant="secondary" size="sm">{tag}</Badge>) : "—"}</dd></div>
+                      <div><dt className="text-xs text-muted-foreground">Created</dt><dd className="mt-1">{formatDate(item.created_at)}</dd></div>
+                    </dl>
+                  </Card>
+                ))}
+              </div>
               <div>
                 <Pagination
                   page={itemsPage}

@@ -95,7 +95,7 @@ export function RunListPage() {
               </div>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto lg:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -137,6 +137,28 @@ export function RunListPage() {
                   ))}
                 </TableBody>
               </Table>
+            </div>
+            <div className="space-y-3 lg:hidden">
+              {runs?.items.map((run) => (
+                <button
+                  key={run.id}
+                  type="button"
+                  onClick={() => navigate(`/projects/${projectId}/runs/${run.id}`)}
+                  className="w-full rounded-xl border border-border bg-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={`View evaluation run ${run.id}`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    {getStatusBadge(run.status)}
+                    <span className="text-xs text-muted-foreground">{formatDate(run.created_at)}</span>
+                  </div>
+                  <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                    <div><dt className="text-xs text-muted-foreground">Dataset version</dt><dd className="truncate font-mono">{run.dataset_version_id.slice(0, 12)}...</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Prompt version</dt><dd className="truncate font-mono">{run.prompt_version_id.slice(0, 12)}...</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Model</dt><dd className="truncate font-mono">{run.model_config_id.slice(0, 12)}...</dd></div>
+                    <div><dt className="text-xs text-muted-foreground">Progress</dt><dd className="font-mono">{run.completed_items}/{run.total_items}</dd></div>
+                  </dl>
+                </button>
+              ))}
             </div>
 
             {runs && runs.pages > 1 && (
@@ -665,7 +687,7 @@ export function RunPage() {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="hidden overflow-x-auto lg:block">
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -771,6 +793,34 @@ export function RunPage() {
                     ))}
                   </TableBody>
                 </Table>
+              </div>
+              <div className="space-y-3 lg:hidden">
+                {items?.items.map((item) => (
+                  <Card key={item.id} className="overflow-hidden">
+                    <button
+                      type="button"
+                      className="w-full p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-expanded={expandedRow === item.id}
+                      onClick={() => setExpandedRow(expandedRow === item.id ? null : item.id)}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <Badge variant="outline">{item.status}</Badge>
+                        <span className="text-xs text-muted-foreground">{item.latency_ms}ms · {formatNumber(item.token_count)} tokens</span>
+                      </div>
+                      <span className="mt-3 block text-xs text-muted-foreground">Input</span>
+                      <span className="mt-1 block break-words font-mono text-sm">{item.input.slice(0, 120)}{item.input.length > 120 ? "…" : ""}</span>
+                      <span className="mt-3 block text-xs text-muted-foreground">Scores</span>
+                      <span className="mt-1 block text-sm">{item.scores.length ? item.scores.map((score) => `${score.name}: ${formatNumber(score.value)}`).join(" · ") : "No scores"}</span>
+                    </button>
+                    {expandedRow === item.id && (
+                      <div className="space-y-3 border-t p-4 text-sm">
+                        <div><p className="text-xs text-muted-foreground">Output</p><p className="mt-1 break-words font-mono">{item.output || "No output yet"}</p></div>
+                        <div><p className="text-xs text-muted-foreground">Expected output</p><p className="mt-1 break-words">{item.expected_output || "Not provided"}</p></div>
+                        <div><p className="text-xs text-muted-foreground">Rubric</p><p className="mt-1 break-words">{item.rubric || "Not provided"}</p></div>
+                      </div>
+                    )}
+                  </Card>
+                ))}
               </div>
 
               {items && items.pages > 1 && (

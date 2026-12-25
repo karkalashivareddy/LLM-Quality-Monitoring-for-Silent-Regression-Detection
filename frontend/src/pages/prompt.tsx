@@ -141,7 +141,7 @@ function PromptList({
         </div>
       ) : (
         <>
-          <Card>
+          <Card className="hidden lg:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -186,6 +186,28 @@ function PromptList({
               </TableBody>
             </Table>
           </Card>
+          <div className="space-y-3 lg:hidden">
+            {data?.items.map((prompt) => (
+              <Card key={prompt.id} className="p-4">
+                <button
+                  type="button"
+                  className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  onClick={() => navigate(`/projects/${projectId}/prompts/${prompt.id}`)}
+                  aria-label={`View prompt ${prompt.name}`}
+                >
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 truncate font-semibold">{prompt.name}</span>
+                    <Badge variant="secondary">v{prompt.version}</Badge>
+                  </span>
+                  <span className="mt-2 block text-sm text-muted-foreground">{prompt.description || "No description"}</span>
+                  <span className="mt-3 block text-xs text-muted-foreground">Updated {formatDate(prompt.created_at)}</span>
+                </button>
+              </Card>
+            ))}
+            {(!data?.items.length || data.items.length === 0) && (
+              <Card className="p-6 text-center text-muted-foreground">No prompts yet. Create your first prompt!</Card>
+            )}
+          </div>
 
           {data && data.pages > 1 && (
             <div className="flex items-center justify-center gap-2">

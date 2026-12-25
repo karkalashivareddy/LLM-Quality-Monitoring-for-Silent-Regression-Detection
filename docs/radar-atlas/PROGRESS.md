@@ -65,3 +65,10 @@ Append dated entries with commands, results, relevant changed paths and unresolv
 - Rebuilt login with the same visual identity, return-to-product navigation, accessible labelled email/password fields, password visibility control, safe error copy, secure-access cue and the matching signal-instrument figure. No demo credentials or live provider data are shown.
 - Expanded Playwright checks for menu keyboard handling, reduced-motion artwork replay, safe login failures, password visibility, and no horizontal overflow at 320, 360, 375, 390, 768, 1024 and 1440 px. Captured screenshots in `docs/qa/review-evidence/` and inspected desktop and mobile results against the native references.
 - Verification: frontend `npm run build` PASS; `npm run test:run` PASS (8 files / 37 tests); `npm run lint` exit 0 with five established warnings; `npm run test:e2e -- --workers=1 --timeout=60000` PASS (6 tests).
+## 2026-12-25 — final visual/container evidence checkpoint
+
+Landing spacing and responsive summary were tightened; shared actual-value interval evidence now drives dashboard and comparison rather than a decorative index-based radar. The landing, login, dashboard, comparison, gate and workspace route captures were reviewed in their actual desktop/mobile renders. 62 current screenshots are inventoried in `docs/qa/final-visual-review/README.md`.
+
+Observed residual visual gaps are recorded as FAIL: dashboard layout/chart/activity density and comparison hierarchy/sample density do not closely match their approved references. Synthetic comparison shows only the one item the API returns, while its aggregate reports 24 pairs; it does not invent the missing 23 pairs.
+
+The real built frontend/backend/Mongo local stack and browser login/project/logout passed. Runtime Nginx DNS re-resolution and restart recovery passed on session-owned disposable networks. Backend 272/272, frontend 37/37, Playwright 21/21 and current image scans pass. Native browser zoom/manual accessibility and production-only operational checks remain blocked. Overall release remains BLOCKED.

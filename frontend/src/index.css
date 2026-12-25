@@ -36,19 +36,19 @@
 @layer base {
   :root {
     color-scheme: light;
-    --background: 42 43% 93%;
-    --foreground: 150 20% 12%;
-    --surface: 43 54% 96%;
-    --card: 43 54% 96%;
+    --background: 42 53% 93%;
+    --foreground: 149 20% 11%;
+    --surface: 42 68% 96%;
+    --card: 42 68% 96%;
     --card-foreground: 150 20% 12%;
-    --popover: 43 54% 96%;
+    --popover: 42 68% 96%;
     --popover-foreground: 150 20% 12%;
-    --primary: 148 47% 24%;
-    --primary-foreground: 43 54% 96%;
+    --primary: 148 47% 17%;
+    --primary-foreground: 42 68% 96%;
     --secondary: 78 18% 82%;
     --secondary-foreground: 150 20% 12%;
     --muted: 78 18% 82%;
-    --muted-foreground: 145 10% 30%;
+    --muted-foreground: 143 8% 35%;
     --accent: 85 20% 84%;
     --accent-foreground: 148 47% 19%;
     --destructive: 7 69% 40%;
@@ -67,19 +67,19 @@
 
   :root.light {
     color-scheme: light;
-    --background: 42 43% 93%;
-    --foreground: 150 20% 12%;
-    --surface: 43 54% 96%;
-    --card: 43 54% 96%;
+    --background: 42 53% 93%;
+    --foreground: 149 20% 11%;
+    --surface: 42 68% 96%;
+    --card: 42 68% 96%;
     --card-foreground: 150 20% 12%;
-    --popover: 43 54% 96%;
+    --popover: 42 68% 96%;
     --popover-foreground: 150 20% 12%;
-    --primary: 148 47% 24%;
-    --primary-foreground: 43 54% 96%;
+    --primary: 148 47% 17%;
+    --primary-foreground: 42 68% 96%;
     --secondary: 78 18% 82%;
     --secondary-foreground: 150 20% 12%;
     --muted: 78 18% 82%;
-    --muted-foreground: 145 10% 30%;
+    --muted-foreground: 143 8% 35%;
     --accent: 85 20% 84%;
     --accent-foreground: 148 47% 19%;
     --destructive: 7 69% 40%;

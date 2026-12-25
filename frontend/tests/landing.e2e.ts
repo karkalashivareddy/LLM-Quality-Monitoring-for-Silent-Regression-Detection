@@ -13,12 +13,17 @@ test("shows an accessible, clearly labelled deterministic statistical sample", a
   await page.waitForTimeout(400);
   await expectNoAccessibilityViolations(page, "landing page", [".radar-figure"]);
   await expect(page.getByRole("heading", { name: /Catch silent quality regressions/ })).toBeVisible();
-  await expect(page.getByText("Illustrative sample result").first()).toBeVisible();
 
   const artwork = page.getByRole("img", { name: "Conceptual radar illustration" });
   await expect(artwork).toBeVisible();
   await expect(artwork.locator("title")).toHaveText("Conceptual radar illustration");
   await expect(artwork.locator("desc")).toContainText("engraved satellite dish");
+
+  await page.screenshot({ path: resolve(evidenceDirectory, "landing-final-desktop-1440x900.png"), fullPage: true });
+  await artwork.screenshot({ path: resolve(evidenceDirectory, "landing-observatory-1440x900.png") });
+
+  await page.locator("#sample-analysis summary").click();
+  await expect(page.getByText("Illustrative sample result").first()).toBeVisible();
 
   const result = page.locator("#sample-analysis");
   await expect(result.getByRole("heading", { name: "REGRESSION" })).toBeVisible();
@@ -27,9 +32,6 @@ test("shows an accessible, clearly labelled deterministic statistical sample", a
   await expect(result).toContainText("n = 24");
   expect(await result.innerText()).toBe(before);
   await page.waitForTimeout(400);
-
-  await page.screenshot({ path: resolve(evidenceDirectory, "landing-final-desktop-1440x900.png"), fullPage: true });
-  await artwork.screenshot({ path: resolve(evidenceDirectory, "landing-observatory-1440x900.png") });
 });
 
 test("has no placeholder footer links or unsupported numeric and webhook claims", async ({ page }) => {
@@ -47,7 +49,7 @@ test("has no placeholder footer links or unsupported numeric and webhook claims"
   expect(bodyText.toLowerCase()).not.toContain("webhook");
   await expect(page.locator("#sample-analysis")).toContainText("No provider request or production alert is made.");
 
-  const footerLinks = page.getByRole("navigation", { name: "Product links" });
+  const footerLinks = page.getByRole("navigation", { name: "Footer links" });
   await footerLinks.getByRole("link", { name: "Method" }).click();
   await expect(page).toHaveURL(/#method$/);
   await footerLinks.getByRole("link", { name: "Sample analysis" }).click();
@@ -57,6 +59,8 @@ test("has no placeholder footer links or unsupported numeric and webhook claims"
 test("keeps the landing page within desktop, tablet and mobile viewports", async ({ page }) => {
   const viewports = [
     { name: "desktop-1440x900", width: 1440, height: 900 },
+    { name: "desktop-1366x900", width: 1366, height: 900 },
+    { name: "desktop-1920x1080", width: 1920, height: 1080 },
     { name: "tablet-1024x768", width: 1024, height: 768 },
     { name: "tablet-768x1024", width: 768, height: 1024 },
     { name: "mobile-375x812", width: 375, height: 812 },
@@ -94,6 +98,7 @@ test("reduces the user-triggered artwork transition when reduced motion is reque
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
+  await page.locator("#sample-analysis summary").click();
   const duration = await page.locator(".radar-sweep-replay").evaluate((element) => getComputedStyle(element).animationDuration);
   const durationSeconds = Number.parseFloat(duration) * (duration.trim().endsWith("ms") ? 0.001 : 1);
   expect(Number.isFinite(durationSeconds)).toBe(true);
@@ -105,6 +110,7 @@ test("renders and replays the public landing without uncaught page errors", asyn
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
+  await page.locator("#sample-analysis summary").click();
   await page.getByRole("button", { name: "Re-run sample calculation" }).click();
   await expect(page.getByRole("heading", { name: "REGRESSION", exact: true })).toBeVisible();
   expect(errors).toEqual([]);

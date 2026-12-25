@@ -17,3 +17,15 @@ Run these checks in an authorized staging environment. Record the browser, build
 - [ ] Mount the staging secret store with synthetic credentials. Verify startup rejects missing/invalid secrets, rotation reads old and writes new key versions, project-scoped migration is idempotent, backups restore, and rollback retains the old key until inventory confirms it is unused.
 - [ ] Attach the staging vault/KMS access-policy and rotation logs, ingress configuration, Mongo topology and backup/restore evidence to the release record. Do not mark the operations gate PASS based solely on local config-tree tests.
 Current environment note (2026-12-25): native 200% browser zoom was not verified in this work session. Playwright viewport changes and CSS/device-scale emulation are not substitutes. The gate remains BLOCKED until an operator records a real Chrome or Edge window, browser page zoom at 200%, route-by-route review, and screenshots as listed above.
+## 2026-12-25 local verification note
+
+The local integrated stack was tested with synthetic credentials and disposable MongoDB. Backend health/readiness, Nginx resolution/recovery, browser sign-in/project creation/logout, non-root runtime and a one-user/one-project backup/restore rehearsal passed. This is local evidence only and does not verify production secret storage, public ingress, deployed browser zoom, actual backup storage, or rollback.
+
+### Operator checks still required
+
+1. In supported desktop Chrome or Edge, open the actual staging deployment, set native browser zoom using the browser menu/keyboard to 200%, and inspect landing, login, dashboard, comparison, a long table, dialogs and navigation. Record browser/version, physical display size, viewport, screenshots and clipping/overlap/keyboard findings. Do not substitute CSS zoom or viewport changes.
+2. With keyboard only, traverse skip link, masthead/sidebar, project selector, forms, dialogs and charts; verify visible focus, Escape, dialog focus containment/restoration, logical order, and status/error announcements.
+3. Use the supported screen reader to verify landmarks, headings, form errors, dialog names, chart summaries and table semantics. Measure contrast of actual focus/hover/disabled/status states.
+4. In staging, verify vault/KMS loading and synthetic rotation before any real key cutover. Verify trusted proxy identity and spoofed-forwarding rejection at ingress. Confirm provider egress DNS validation from the production network.
+5. Restore a recent protected backup into an isolated environment, verify indexes/migrations/history, rehearse rollback, and capture operator, timestamp, commands and health evidence.
+6. Update release gates only with these actual artifacts. Until then G6 and G8 remain BLOCKED; no production readiness claim is valid.

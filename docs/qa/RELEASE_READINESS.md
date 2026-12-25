@@ -1,5 +1,39 @@
 # Release Readiness — 2026-12-11
 
+## Authoritative final handoff — 2026-12-25
+
+This dated section is authoritative for the local state reviewed on 2026-12-25; earlier gate counts and image digests below are historical. Branch: `codex/radar-atlas-implementation`. Final local commit is recorded after this evidence update. No push or deployment was performed.
+
+| Gate | Status | Evidence and limits |
+|---|---|---|
+| G1 Backend | PASS | `backend\\mvnw.cmd -B verify`, Java 21.0.13.1: 272 tests, 0 failures/errors/skips; JaCoCo checks pass; disposable MongoDB 7 replica-set Testcontainers. Resolved Boot 4.2.1, Framework 7.1.1, Security 7.2.1, Data MongoDB 5.2.1, sync driver 5.13.0, Jackson 3.1.9; no JJWT. |
+| G2 Frontend | PASS | From `frontend`: `npm run lint`; `npm test -- --run` (37/37); `npm run build` (TypeScript and Vite); `npm audit --audit-level=low` (0 findings). |
+| G3 Browser | PASS for tested workflows | `npm run test:e2e -- --workers=2 --reporter=line`: 21/21 Chromium, Firefox, WebKit. Landing widths 320, 360, 375, 390, 768, 1024, 1366, 1440, 1920; workspace workflows include 320, 375, 390, 768, 1024, 1366, 1440, 1920. Integrated container Chromium smoke: synthetic login, project create/open, logout; zero page errors. |
+| G4 Visual | FAIL | Actual desktop/mobile captures are in `docs/qa/final-visual-review/`. Landing has the intended palette, editorial type, engraved dish and radar, but page height/proportions still differ. Dashboard and comparison remain materially different in grouping, chart density and hierarchy from the approved generated references. Comparison fixture returns one item while aggregate n=24 and is truthfully labeled incomplete. No pixel-perfect claim. |
+| G5 Security | PASS for local code and scanned artifacts | Gitleaks v8.30.1 source-tree scan: no leaks; full Git-history scan is recorded after final commit below. Backend authorization, token, SSRF, rate-limit and key tests are within G1. Docker Scout 1.28.0 final backend image: 238 packages, zero findings, digest `sha256:d2dc2dad4fa3c120461d69df5d690897ed050dac64664572745e9ae5036e0997`; frontend: 22 packages, zero findings, digest `sha256:66db058c1115361a3fc6155229c2e8086ed3f6eb80db30846919f4d3229b359a`. SPDX SBOMs and reports are `docs/qa/llmq-{backend,frontend}-final.spdx.json` and `docs/qa/docker-scout-{backend,frontend}-final-20261225.md`. No suppressions. |
+| G6 Accessibility | BLOCKED | Automated axe and browser workflows are covered by the E2E suite; native 200% browser zoom and complete human screen-reader, contrast and focus-return review were not available in this headless run. See `MANUAL-RELEASE-CHECKLIST.md`. Viewport changes are not native zoom evidence. |
+| G7 Containers | PASS locally | Built images run with backend `appuser`, frontend `nginx`; Mongo replica set, health/readiness, integrated browser workflow and restart recovery passed. Nginx started without backend DNS and re-resolved after alias attachment and backend restart. Host default network allocation is exhausted; tests used only owned, route-checked disposable subnets. |
+| G8 Operations | BLOCKED for production acceptance | Synthetic config/key-rotation tests are included in G1; disposable Mongo backup/restore reproduced 1 user and 1 project. Production vault/KMS, trusted ingress, production DNS, real backup retention/restore and rollout/rollback remain unverified and require the target environment/operator. |
+| G9 Documentation | PASS for local handoff | README and DEV_SETUP include verified local commands and synthetic bootstrap. Screenshot inventory, issue register, migration and release evidence are updated. |
+
+**Overall release verdict: BLOCKED.** Local implementation and container verification are substantially improved. Visual acceptance (G4), manual/native-zoom accessibility (G6), and production operational acceptance (G8) are mandatory open gates. This does not claim production readiness.
+
+### Reproduction commands
+
+```powershell
+Set-Location backend
+.\\mvnw.cmd -B verify
+Set-Location ..\\frontend
+npm ci
+npm run lint
+npm test -- --run
+npm run build
+npm audit --audit-level=low
+npm run test:e2e -- --workers=2 --reporter=line
+```
+
+Container integration used the committed Compose configuration plus a session-only ignored override for a fixed local port and isolated networks. See the evidence notes in `docs/qa/final-visual-review/README.md`; do not reuse test credentials.
+
 ## Decision: BLOCKED
 
 The backend coverage gate now passes and the mock-backed workflow and isolated Compose deployment are verified. The repository is still not ready for production: the frontend image scan reports two high-severity vulnerabilities, the backend image scan did not complete, and browser/accessibility review plus production key migration/rotation remain unverified.

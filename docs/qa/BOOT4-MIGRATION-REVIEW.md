@@ -44,3 +44,6 @@ The source pages are dynamic. The versions and constraints above were captured o
 ## Final local verification — 2026-12-25
 
 backend\mvnw.cmd -B verify passed on Java 21.0.13.1: 269 tests, no failures/errors/skips, and all JaCoCo checks met. The resolved tree is in generated build output backend/target/dependency-tree-final.txt: Spring Framework 7.1.1, Spring Security 7.2.1, Spring Data MongoDB 5.2.1, MongoDB sync driver 5.13.0 and Jackson 3.1.9. No JJWT dependency is present. A production-profile run from the built backend image against disposable MongoDB 7 replica-set returned health 200/UP and returned 404 for API docs and Swagger UI. Synthetic keys only; migrations V1–V4 applied. See the release ledger for the Docker network limitation and remaining operations gates.
+## Authoritative final rerun — 2026-12-25
+
+The current resolved Maven tree (`backend\mvnw.cmd -B dependency:tree`) confirms Boot 4.2.1, Spring Framework 7.1.1, Spring Security 7.2.1, Spring Data MongoDB 5.2.1, MongoDB sync driver 5.13.0 and Jackson databind 3.1.9. The latest `backend\mvnw.cmd -B verify` passed 272 tests with no failures/errors/skips and all JaCoCo checks. No `io.jsonwebtoken` / JJWT dependency resolves. This replaces older test counts above; it does not change documented API/data compatibility or production limitations in the release ledger.

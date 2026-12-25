@@ -136,7 +136,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
       await expect(browser.getByText("Significant regression detected", { exact: true }).last()).toBeVisible();
     }
     await browser.screenshot({ path: resolve(evidenceDirectory, `workspace-${routeKey}-mobile-375x812.png`), fullPage: true });
-    for (const width of [320, 768, 1024]) {
+    for (const width of [320, 390, 768, 1024, 1366, 1920]) {
       await browser.setViewportSize({ width, height: width === 768 ? 1024 : 812 });
       await browser.waitForTimeout(75);
       const responsiveDimensions = await browser.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
@@ -202,7 +202,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}/comparisons/comparison-qa-1`);
   await expect(browser.getByRole("heading", { name: /Comparison run-base.*run-cand/ })).toBeVisible();
-  const intervals = browser.getByRole("img", { name: /95 percent confidence interval for Answer quality/ });
+  const intervals = browser.getByRole("figure", { name: /Answer quality: difference/ });
   await expect(intervals).toHaveCount(1);
   await expect(intervals).toBeVisible();
   await browser.screenshot({ path: resolve(evidenceDirectory, "comparison-final-desktop-1440x900.png"), fullPage: true });

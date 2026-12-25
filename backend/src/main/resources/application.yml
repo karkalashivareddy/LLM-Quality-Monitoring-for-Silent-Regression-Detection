@@ -43,6 +43,10 @@ springdoc:
 
 app:
   security:
+    bootstrap-admin:
+      enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+      email: ${BOOTSTRAP_ADMIN_EMAIL:}
+      password: ${BOOTSTRAP_ADMIN_PASSWORD:}
     jwt-secret: ${JWT_SECRET:}
     jwt-previous-secret: ${JWT_PREVIOUS_SECRET:}
     access-token-minutes: ${ACCESS_TOKEN_MINUTES:15}

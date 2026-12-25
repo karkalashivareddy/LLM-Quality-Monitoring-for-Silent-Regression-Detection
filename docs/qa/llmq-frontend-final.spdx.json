@@ -1,0 +1,3937 @@
+{
+ "spdxVersion": "SPDX-2.3",
+ "dataLicense": "CC0-1.0",
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "name": "llmq-final-readiness-frontend",
+ "documentNamespace": "https://docker.com/docker-scout/image/llmq-final-readiness-frontend-a3f3594c-0ad2-4390-bce2-fcd17da14369",
+ "creationInfo": {
+  "creators": [
+   "Organization: Docker, Inc",
+   "Tool: docker-scout-1.28.0"
+  ],
+  "created": "2026-12-25T08:57:49Z"
+ },
+ "packages": [
+  {
+   "name": "llmq-final-readiness-frontend",
+   "SPDXID": "SPDXRef-DocumentRoot",
+   "versionInfo": "latest",
+   "supplier": "NOASSERTION",
+   "downloadLocation": "NOASSERTION",
+   "filesAnalyzed": false,
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "NOASSERTION",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:oci/llmq-final-readiness-frontend@sha256:66db058c1115361a3fc6155229c2e8086ed3f6eb80db30846919f4d3229b359a?repository_url=docker.io&tag=latest"
+    }
+   ],
+   "primaryPackagePurpose": "CONTAINER"
+  },
+  {
+   "name": "alpine-base",
+   "SPDXID": "SPDXRef-Package-3259abdecba0d54ad50a0e7121c6d86a",
+   "versionInfo": "3.25.1-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://alpinelinux.org",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "1ec8d20daff17a78f5245e099cc94433fe0bce5d"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "description": "Alpine release data",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/alpine-base@3.25.1-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "alpine-baselayout-data",
+   "SPDXID": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "versionInfo": "3.8.0-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "f45ed1e93088caf440aad109e902d82b3ec74147"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Alpine base dir structure and init scripts",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/alpine-baselayout-data@3.8.0-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "alpine-baselayout",
+   "SPDXID": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "versionInfo": "3.8.0-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "f45ed1e93088caf440aad109e902d82b3ec74147"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Alpine base dir structure and init scripts",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/alpine-baselayout@3.8.0-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "alpine-baselayout",
+   "SPDXID": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "versionInfo": "3.8.0-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "6899a90839359eabafa28a17180e0c55d36b8308"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Alpine base dir structure and init scripts",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/alpine-baselayout@3.8.0-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "alpine-keys",
+   "SPDXID": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "versionInfo": "2.6-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://alpinelinux.org",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "753e851e748a8b61554bd605efeb9c8baaffe94c"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "description": "Public keys for Alpine Linux packages",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/alpine-keys@2.6-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "alpine-release",
+   "SPDXID": "SPDXRef-Package-19ec3050448615e4fce1b180d8f5d4aa",
+   "versionInfo": "3.25.1-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://alpinelinux.org",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "1ec8d20daff17a78f5245e099cc94433fe0bce5d"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "description": "Alpine release data",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/alpine-release@3.25.1-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "apk-tools",
+   "SPDXID": "SPDXRef-Package-330e9921a74eef81bfe3761a4208dbce",
+   "versionInfo": "3.0.12-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "5707e97542e533e290c84c1b36497c1165217ab6"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Alpine Package Keeper - package manager for alpine",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/apk-tools@3.0.12-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "apk-tools",
+   "SPDXID": "SPDXRef-Package-a0971a8fede26cdab31db4213f872537",
+   "versionInfo": "3.0.12-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "cf5319d082f23075d20c82e643c1296444db4ffd"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Alpine Package Keeper - package manager for alpine",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/apk-tools@3.0.12-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "busybox-binsh",
+   "SPDXID": "SPDXRef-Package-77489f9104362acb9b7f2276f53d7003",
+   "versionInfo": "1.38.0-r9",
+   "supplier": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "originator": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "downloadLocation": "https://busybox.net/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "5b91fa1e8ef673a607003a752f1a1bfce369727a"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "busybox ash /bin/sh",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/busybox-binsh@1.38.0-r9?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "busybox",
+   "SPDXID": "SPDXRef-Package-411dee0c1f99b054019ae3b93b4a009b",
+   "versionInfo": "1.38.0-r9",
+   "supplier": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "originator": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "downloadLocation": "https://busybox.net/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "5b91fa1e8ef673a607003a752f1a1bfce369727a"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Size optimized toolbox of many common UNIX utilities",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/busybox@1.38.0-r9?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "busybox",
+   "SPDXID": "SPDXRef-Package-a14962753b35ad838f14bd59fd4a7384",
+   "versionInfo": "1.38.0-r9",
+   "supplier": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "originator": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "downloadLocation": "https://busybox.net/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "e11bf0189a4b5856dd237eca9b3bcec4711719f1"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Size optimized toolbox of many common UNIX utilities",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/busybox@1.38.0-r9?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "busybox",
+   "SPDXID": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "versionInfo": "1.38.0-r9",
+   "supplier": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "originator": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "downloadLocation": "https://busybox.net/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "773a79359c3566e47085bdc994bf61e60c033eda"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Size optimized toolbox of many common UNIX utilities",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/busybox@1.38.0-r9?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "ca-certificates-bundle",
+   "SPDXID": "SPDXRef-Package-88859212a743447f2f7e3a36e8e619b6",
+   "versionInfo": "20261020-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "01016d2ba809ab1bcf45bad099d607a13c0c45b9"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR MPL-2.0",
+   "description": "Pre generated bundle of Mozilla certificates",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/ca-certificates-bundle@20261020-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "ca-certificates",
+   "SPDXID": "SPDXRef-Package-65376f15099be65b9a900c7463bb8d1d",
+   "versionInfo": "20261020-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "01016d2ba809ab1bcf45bad099d607a13c0c45b9"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT OR MPL-2.0",
+   "description": "Pre generated bundle of Mozilla certificates",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/ca-certificates@20261020-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "libapk",
+   "SPDXID": "SPDXRef-Package-8143cb24029a1a959506ccbdee07748b",
+   "versionInfo": "3.0.12-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "cf5319d082f23075d20c82e643c1296444db4ffd"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Alpine Package Keeper - package manager for alpine",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/libapk@3.0.12-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "libcrypto3",
+   "SPDXID": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "versionInfo": "3.5.10-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://www.openssl.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "3450d206cba700430e569dd4940ee3e46756192c"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0",
+   "description": "Crypto library from openssl",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/libcrypto3@3.5.10-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "libssl3",
+   "SPDXID": "SPDXRef-Package-c6df91ce3c79654a86ce6e31fde6b7d7",
+   "versionInfo": "3.5.10-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://www.openssl.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "d083c4f1631b25d2449389a1453c60c28f32cef9"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0",
+   "description": "SSL shared libraries",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/libssl3@3.5.10-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "musl-utils",
+   "SPDXID": "SPDXRef-Package-b8e4f83ecda49afb918d946743638b29",
+   "versionInfo": "1.2.6-r7",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://musl.libc.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "753533a579324559ba98a0f805aeb68f04bb17b9"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-2-Clause OR GPL-2.0-or-later OR MIT",
+   "description": "the musl c library (libc) implementation",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/musl-utils@1.2.6-r7?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "musl",
+   "SPDXID": "SPDXRef-Package-21eee806e734c30d9002491faf6b3b1e",
+   "versionInfo": "1.2.6-r7",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://musl.libc.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "1895f9a25085c72a8649419deb7b90a2a0837850"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "description": "the musl c library (libc) implementation",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/musl@1.2.6-r7?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "musl",
+   "SPDXID": "SPDXRef-Package-96cad8575b9f58bcaf2b6d82bfe126cc",
+   "versionInfo": "1.2.6-r7",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://musl.libc.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "753533a579324559ba98a0f805aeb68f04bb17b9"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "MIT",
+   "description": "the musl c library (libc) implementation",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/musl@1.2.6-r7?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "nginx",
+   "SPDXID": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "versionInfo": "1.30.9-r0",
+   "supplier": "Person: Jakub Jirutka <jakub@jirutka.cz>",
+   "originator": "Person: Jakub Jirutka <jakub@jirutka.cz>",
+   "downloadLocation": "https://www.nginx.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "559ee3c10de90412fd366816312341762896e999"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-2-Clause",
+   "description": "HTTP and reverse proxy server (stable version)",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/nginx@1.30.9-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "openssl",
+   "SPDXID": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "versionInfo": "3.5.10-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://www.openssl.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "3450d206cba700430e569dd4940ee3e46756192c"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0",
+   "description": "Crypto library from openssl",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/openssl@3.5.10-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "openssl",
+   "SPDXID": "SPDXRef-Package-a949a8373277f4164d0dc99a5e2cf591",
+   "versionInfo": "3.5.10-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://www.openssl.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "d083c4f1631b25d2449389a1453c60c28f32cef9"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Apache-2.0",
+   "description": "Crypto library from openssl",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/openssl@3.5.10-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "pax-utils",
+   "SPDXID": "SPDXRef-Package-351b8866ba7e32bb68f600659961cf04",
+   "versionInfo": "1.3.11-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "28887039f4160535398cc015ca82141fa63497ea"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Scan ELF binaries for stuff",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/pax-utils@1.3.11-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "pcre2",
+   "SPDXID": "SPDXRef-Package-1b2fdf3d0020ea9df7d7ffd3dd5219ca",
+   "versionInfo": "10.49-r0",
+   "supplier": "Person: Jakub Jirutka <jakub@jirutka.cz>",
+   "originator": "Person: Jakub Jirutka <jakub@jirutka.cz>",
+   "downloadLocation": "https://pcre.org/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "7d068a83dd1d8d86584dd379e349d0f7d5572b60"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "BSD-3-Clause",
+   "description": "Perl-compatible regular expression library",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/pcre2@10.49-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "scanelf",
+   "SPDXID": "SPDXRef-Package-caaa7c490cc33598fbc76b1052e34b3d",
+   "versionInfo": "1.3.11-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "28887039f4160535398cc015ca82141fa63497ea"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "Scan ELF binaries for stuff",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/scanelf@1.3.11-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "ssl_client",
+   "SPDXID": "SPDXRef-Package-8c263f9e93ad74fad26e9e0198030e48",
+   "versionInfo": "1.38.0-r9",
+   "supplier": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "originator": "Person: Sören Tempel <soeren+alpine@soeren-tempel.net>",
+   "downloadLocation": "https://busybox.net/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "e11bf0189a4b5856dd237eca9b3bcec4711719f1"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "GPL-2.0-only",
+   "description": "External ssl_client for busybox wget",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/ssl_client@1.38.0-r9?os_name=alpine&os_version=3.25"
+    }
+   ]
+  },
+  {
+   "name": "zlib",
+   "SPDXID": "SPDXRef-Package-ecc160454acc8eee2a8ec61557ecab1e",
+   "versionInfo": "1.4-r0",
+   "supplier": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "originator": "Person: Natanael Copa <ncopa@alpinelinux.org>",
+   "downloadLocation": "https://zlib.net/",
+   "filesAnalyzed": true,
+   "packageVerificationCode": {
+    "packageVerificationCodeValue": "d590ea5e2516283c34730f33ad7f61dfe565f662"
+   },
+   "licenseConcluded": "NOASSERTION",
+   "licenseDeclared": "Zlib",
+   "description": "A compression/decompression Library",
+   "externalRefs": [
+    {
+     "referenceCategory": "PACKAGE-MANAGER",
+     "referenceType": "purl",
+     "referenceLocator": "pkg:apk/alpine/zlib@1.4-r0?os_name=alpine&os_version=3.25"
+    }
+   ]
+  }
+ ],
+ "files": [
+  {
+   "fileName": "bin/busybox",
+   "SPDXID": "SPDXRef-File-10745d1c15fc18d18d3ad511d04882db",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "48819552e8c891dea750dab24e55227b7d0a87f7"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3ea1250fe9c1b8f11a9e5ca133d0c1b7820d0247566787d6c91ec02a8c19c21b"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/alpine-release",
+   "SPDXID": "SPDXRef-File-3e518b60850ae537e8ccbc3ba9009724",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "9505dd7b7e30f6bdd0945b3f4c1d57ad19107343"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "969db38cec39234976bc9534050e775072dbbea72485690a61eca63fe4983d39"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+   "SPDXID": "SPDXRef-File-4e58a4acd8e2941d3fc10223fd6fa5ac",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "3af08548ef78cfdedcf349880c2c6a1a48763a0e"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9c102bcc376af1498d549b77bdbfa815ae86faa1d2d82f040e616b18ef2df2d4"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+   "SPDXID": "SPDXRef-File-94182850d671f99af678ab9c16789944",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "3671ae0ec7503b1e193587c1dcdf7b78bc863e42"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "12f899e55a7691225603d6fb3324940fc51cd7f133e7ead788663c2b7eecb00c"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+   "SPDXID": "SPDXRef-File-5a2e899987622adf9693a9abd3735bdd",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "95995311236b7a55933642ffa10ce6014f1af7d0"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "207e4696d3c05f7cb05966aee557307151f1f00217af4143c1bcaf33b8df733f"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/busybox-paths.d/busybox",
+   "SPDXID": "SPDXRef-File-9e873904df9cf79a11c176393d70320c",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "82a5ed89bbc3fb6a163169de32f64a8ffe89b997"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "aa204af6a9a4d310495a357f73f95a54a2be8d0ca05c7ff883df3844baef14b8"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/crontabs/root",
+   "SPDXID": "SPDXRef-File-0e820ef21020b655998fbfbd92e7b985",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "bdf9356a9516238c8b2468613517749098b17ef6"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "575d810a9fae5f2f0671c9b2c0ce973e46c7207fbe5cb8d1b0d1836a6a0470e3"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/fstab",
+   "SPDXID": "SPDXRef-File-816a3ef77b62ade41c3f936c958aa555",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "d50ee135ef10a434b9df582ea8276b5c1ce803fa"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a3efca2e8d62785c87517283092b4c800d88612b6f3f06b80a4c2f39d8e68841"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/group",
+   "SPDXID": "SPDXRef-File-8cd4f87abbd9addd26d3a8c86730f48b",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "5a86a5ef9baa43e93ac1cec9951ae5966a3d2880"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "dd491d14509516d0c90c349c76d66e4e4d759854cb15dbd2e42f0663781179c1"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/hostname",
+   "SPDXID": "SPDXRef-File-a69c84a628c199bc14f166b95b055c4a",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "ea75706155cffed0a1bd43ddba4543da27d73a67"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d906aecb61d076a967d9ffe8821c7b04b063f72df9d9e35b33ef36b1c0d98f16"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/hosts",
+   "SPDXID": "SPDXRef-File-ad942c725cd0cae65ca4c63717ec464c",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "043eb324a653456caa1a73e2e2d49f77792bb0c5"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "e3998dbe02b51dada33de87ae43d18a93ab6915b9e34f5a751bf2b9b25a55492"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/inittab",
+   "SPDXID": "SPDXRef-File-f5bb5c5203d8c8102186b59d47ba4c19",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "ce9586d2acf1d9462765259a21ccc4f96a402151"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7326d8ad56bf5fea63b1ca516a747ff6e6723e25ae84a93c31620b03de6c001d"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/issue",
+   "SPDXID": "SPDXRef-File-a53f90aa1707645e533c9f0f47e7444a",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "cc2ca3327c0a5ba1b664a5c3f79b67db7d5e1443"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "38067b456a5325d51af3925baf2254ec4b7ea1ae0b450a4879885746c105839f"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/logrotate.d/acpid",
+   "SPDXID": "SPDXRef-File-965d3615166f3dc0a2ec6450ebbf6004",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "4f29720883559a74be03f4de69de2f66113b064b"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d608a3b7715886b5735def0cc50a6359fd364fac2e0e0a459c588c04be471031"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/logrotate.d/nginx",
+   "SPDXID": "SPDXRef-File-a2ee44efb99e90486e423300ae89665e",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "d21a96358a10b731f8847e6d32799efdc2a7f421"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b063611c6cb2d33bd43c4b17bf4135dda25f209bb77e4e66d1b156cffc37fbe6"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/modprobe.d/aliases.conf",
+   "SPDXID": "SPDXRef-File-22fa764d37e41ea6a99f5651d6823dfb",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "5946e1e930583552bb7b863eb94bcbb3feef8aa9"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3ebaba946f213670170c7d69949f690a3854553bd0b1560f1d980cba4c83a942"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/modprobe.d/blacklist.conf",
+   "SPDXID": "SPDXRef-File-7530487182d78e1c5f165646c202e31e",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "68e17cb818f5e3678b5ca07e5b203b29751599d1"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0e9ab848289bfb20b9b066d05c8b1383a7c92b97ff8072a50806054b5d3fd739"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/modprobe.d/i386.conf",
+   "SPDXID": "SPDXRef-File-3ddc4b04a6f9b4db265be076eab3387f",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "a676b2fe78e7ea897d702b2c2fb2a2659f1eb657"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "6c46c4cbfb8b7594f19eb94801a350fa2221ae9ac5239a8819d15555caa76ae8"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/modules",
+   "SPDXID": "SPDXRef-File-1a9ca9cdedda497070d8594756e7cc58",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "b68a208d48a91c670c8040a03c95fae12c144f53"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "2c881de75a5409c35d2433a24f180b8b02ba478ef2c1c60ea3434a35bcbc335d"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/motd",
+   "SPDXID": "SPDXRef-File-b3097c3f6cd13df91fac6e56735da0b6",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "48b912f610627546cfc30af0f974745a1bf7c30f"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ff044e9be5daa2eee2d3d10a4da72e5477e4c24c16f1792de2c91dae844c0e30"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/network/if-up.d/dad",
+   "SPDXID": "SPDXRef-File-e9a1421b3a3251a0627478a039c164ae",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "ddd99bc197c36e8a9aab9463aaeebda44a7a8029"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "2fd20d1bc67d9ee711990002b24f156635a73f56b8935b2f76592938817fa4e7"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/nginx/fastcgi.conf",
+   "SPDXID": "SPDXRef-File-609920261a27f845fa3a638fa970c8ae",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "cbf596ddb3433a8e0d325f3c188bec9c1bb746b3"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b2c3d480a58f61f3a7dc61850b461e892e36f236317765a4f2f6d558c928fa57"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/nginx/fastcgi_params",
+   "SPDXID": "SPDXRef-File-0675822532a7fdbbb4e0358fdb9cd478",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "da38e2a0dded838afbe0eade6cb837ac30fd8046"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f37852d0113de30fa6bfc3d9b180ef99383c06739530dd482a8538503afd5a58"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/nginx/mime.types",
+   "SPDXID": "SPDXRef-File-9f1183597f532ddd6b5ec1f99a7c3d87",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "9b85e5091018455091d7f135c4a160ad9487516a"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "6f95d1d7d75e3c072907d845622a69d23110d1266c16ff122b3109b8b21f3ae9"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/nginx/nginx.conf",
+   "SPDXID": "SPDXRef-File-019a478bb8c407129c2a6b0f3424ee0a",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "042fb66bdf02c9ab1d331c20bb3b9bffbf955ba2"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8f6d95b470cacb64626083f28e8b6e2bb74744bc73456a865a12df823ef6f838"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/nginx/scgi_params",
+   "SPDXID": "SPDXRef-File-d0ee8b220f502121c2104ccc32b2da56",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "379c1e2a2a5ffb8c91a07328d4c9be2bc58799fd"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f27b2027c571ccafcfb0fbb3f54d7aeee11a984e3a0f5a1fdf14629030fc9011"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/nginx/uwsgi_params",
+   "SPDXID": "SPDXRef-File-fef109ff5bd28e329527261302ddd2cf",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "cc2fcdb4605dcac23d59f667889ccbdfdc6e3668"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "015cb581c2eb84b1a1ac9b575521d5881f791f632bfa62f34b26ba97d70c0d4f"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/nsswitch.conf",
+   "SPDXID": "SPDXRef-File-e899e0acba6edcd0de04b0c794f4fac0",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "f4306c327bf44767da8da4e3a13bf40bdd4d3aaa"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0afd94c183d30a348b45057f6bf468e121aa448a7641109addb5bb8e282f514d"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/passwd",
+   "SPDXID": "SPDXRef-File-c5068b7c2b1707f8939b283a2758a691",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "b550ae2a9cc9b2b97140a0a8231b93f76eeb44b8"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a3a4d9829e4049b6606215a8da7a39a731f724b8978d0bbb858c24e2fb21a3c3"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/profile",
+   "SPDXID": "SPDXRef-File-23c25d718cd1c062574a1081b3ee4426",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "54dd1d99ac0383798113f96307ee9b52b0bb0f37"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "87e8643d3ce156de0c09370d4d39446f30bd00d264bea248abc191c4d7b9df3e"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/profile.d/20locale.sh",
+   "SPDXID": "SPDXRef-File-2fca9870f8a883ffae46dbfc6f10d9ed",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "96adbd950ccf992085295990f9bbe667f0cf4c4e"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "284a6ef56ab97a13a777c6b01ae14f2cc3d2b7a29c19e750e622e70cc3c73186"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/profile.d/README",
+   "SPDXID": "SPDXRef-File-d95b57ee2bc8aa48ffaa19642a514526",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "df9396b02cf3be70767e6171eb691baa6d40c759"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b73284f27fe2da9ae1902b1fe9596c3ffc61a154e2805a034184f0468f8b09b0"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/profile.d/color_prompt.sh.disabled",
+   "SPDXID": "SPDXRef-File-e0c64a5287ff3823aa348d1521802697",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "d5733d99d7b5676f6d58c19a3a47a8bc3fe6e2e5"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ba24425c6864a5d17fa0fdaf914c4d21419e47c4d62080c33830af059fe46617"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/protocols",
+   "SPDXID": "SPDXRef-File-bf8c53cd0e73842fcc9d3356c511d312",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "d5f9654539089b96f1b1956848d783527da6fb47"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "4959498abbadaa1e50894a266f8d0d94500101cfe5b5f09dcad82e9d5bdfab46"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/secfixes.d/alpine",
+   "SPDXID": "SPDXRef-File-554a89ce2687050403ad776dd63f9c4a",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "0211efdf6111d0e79e12a75a7488f8fd1556d408"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "3eb9285b1106cdcdc69b35165cefcc614918a4347937f96d80c53d7a79648200"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/securetty",
+   "SPDXID": "SPDXRef-File-101ca6a570757a4002a2e4710656e528",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "0e29ce7fa251a4246033abcdaa339ec5dde84a75"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "713fcea5109728883b9147e822429133fcc8b5e253afd3c2a197b10cd0bc3b4d"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/services",
+   "SPDXID": "SPDXRef-File-cdd8f7859d9a2306f50d599fd2a26edf",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "a0d7a229bf049f7fe17e8445226236e4024535d0"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f6183055fd949f9c53d49ee620f85d0150123ea691d25ed1bba0c641b4ee2f48"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/shadow",
+   "SPDXID": "SPDXRef-File-2fe8599cb25a0c790213d39b3be97c27",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "bac951c3f5da40008ec7fa4c2296292a58023eb4"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ab6fbfe77d263b8cb1d1ba98e81f292886a95f9b59a9686c62843220d55d9806"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/shells",
+   "SPDXID": "SPDXRef-File-4888db866b32493a19b29bf746548026",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "a239b661da4227a07f6a9183699fd275bdb12640"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "24be6ceb236610df45684c83b06c918ae45635be55f69975e43676b7595bbc5f"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/ssl/certs/ca-certificates.crt",
+   "SPDXID": "SPDXRef-File-5e0b3d2c86b1d2966211dfb257a24e92",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "993d16520219bb7a38fbec959bef6e6c31407420"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "5961c0a3c65459931c023e0075c09733f09aea4ca439cb85bc4a08bb4f3f568b"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/ssl/ct_log_list.cnf",
+   "SPDXID": "SPDXRef-File-ffc09b6666de47ba78f9ab48b7494011",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "a2587c4e97408b64274e5e052b74e3754892c13a"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f1c1803d13d1d0b755b13b23c28bd4e20e07baf9f2b744c9337ba5866aa0ec3b"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/ssl/ct_log_list.cnf.dist",
+   "SPDXID": "SPDXRef-File-b3c8003fc2ae98965d15bb9ce0ddb9d3",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "a2587c4e97408b64274e5e052b74e3754892c13a"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "f1c1803d13d1d0b755b13b23c28bd4e20e07baf9f2b744c9337ba5866aa0ec3b"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/ssl/openssl.cnf",
+   "SPDXID": "SPDXRef-File-830a0aba489bb0f118059ab29ec9f812",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "5ff8070dceaa742043d8171f98abe95e5abd02e5"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a65a2cb9f4ee8ffdc7ef4f0ac600c0bdafb95b7b1ab457188ac610a62f5ad6b3"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/ssl/openssl.cnf.dist",
+   "SPDXID": "SPDXRef-File-731b68cb1e37afd1f784776987c2c8dc",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "5ff8070dceaa742043d8171f98abe95e5abd02e5"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "a65a2cb9f4ee8ffdc7ef4f0ac600c0bdafb95b7b1ab457188ac610a62f5ad6b3"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/sysctl.conf",
+   "SPDXID": "SPDXRef-File-83a9680a618f2a3566dcc9c4315c5761",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "e2ea73ded7e7371664204b148569fb5e88b0f7a8"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8bba47da45bc8715c69ac904a60410eabffaa7bbbef640f9c1368ab9c48493d0"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "etc/udhcpc/udhcpc.conf",
+   "SPDXID": "SPDXRef-File-4610612d394dad79afad04fd7caa245d",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "9bc069e434228e6ca441848bfb7a6bac23fa148a"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "5b372209e01cda07c87b8afa6d1ab3d7e8daf18a1f2332d744203a6dc289eb1a"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "lib/apk/db/installed",
+   "SPDXID": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "4183b06dadd8941a640c63da5a9af99e90de267c"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d5cd5aac380df2bb69eabc3149e47fc8410406f75e5c07df1c90c1847abb5ead"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "lib/ld-musl-x86_64.so.1",
+   "SPDXID": "SPDXRef-File-344b813e6f850fbad5e9ca606f3ec003",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "b66ccc697bc85d96307a4a07ed205d06a39e2dd4"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "cc3e02006173e4d7c11c5d37deded8749cfe7786f71a70a5c87fa6f509714647"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "sbin/apk",
+   "SPDXID": "SPDXRef-File-e2d97a2afba146e91c131099617e2475",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "ec374c3048537c5c33a10ac657f27d53c64475a1"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "5f2a69b1d2c5cce60246b32208ed7c4dec23225a140a2739a6b2b72bdf0b9504"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "sbin/ldconfig",
+   "SPDXID": "SPDXRef-File-38134b13b861d2675f1dce4f1b5aaae0",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "d898c515712978717db5021dc371e15661028bf1"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7065021e04a5060957b5c6907af671a7028230d91927fb0c25892cadd9312b7c"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/bin/getconf",
+   "SPDXID": "SPDXRef-File-44f9bd719eeffe29ca8d213afdf0fab3",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "f182164b51e0f77f6c4e793ac10b9d23145949c1"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "791a3ce37940d766b4242a006a2978210decc40e035bb385c643553fc278ead0"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/bin/getent",
+   "SPDXID": "SPDXRef-File-84fc67c2206180186ac6cf155d7bb2fe",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "e4c6392564cbf5143852c4db2d4c901401d1e435"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ef03f27b18f4dfef6ccc92553d5c7cce06cd9003b3a56fd8b72572873509c3f9"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/bin/iconv",
+   "SPDXID": "SPDXRef-File-3ec9cd53676f96bdf37f3bff0faf1d31",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "0d856de608be3423672cf518158f79e95b0f6070"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7a7306c6836018449ed373f110b25dd2eb7cc263e5fe9259f9964a280630c567"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/bin/ldd",
+   "SPDXID": "SPDXRef-File-87572939bd32f991cbf2a03bbd37e21a",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "c850211a08262fb11181b200eca431c93cdfde4b"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9a49c2541a439be89f1ef1496604ef3b607f460d589877c60775acf74cdb5dfb"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/bin/scanelf",
+   "SPDXID": "SPDXRef-File-5b79da97b9d464f281f153a2842343d4",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "a345be30513500d74500d32c744a22c210c4719c"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "b5c10c4d9c1fcfe8982a654332346a40c023f70813a2eb364d87b5ea5211862a"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/bin/ssl_client",
+   "SPDXID": "SPDXRef-File-8a16b935adcd1292b04c3e03d5c7942f",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "1e0f04c6540e57f166aefa68009d3592657c0733"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8b23a9dbfea3da8c6da65b93c0fc6d979a82245c17c40d8fbf94d531263b98b4"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/engines-3/afalg.so",
+   "SPDXID": "SPDXRef-File-fa5ed6782311246d24986294f4bac312",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "f8ec504f4b7ef7b3ed7b29c6e0ffc12a8cc0a929"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9d2752401e24426ab1a384b9237a46f7aa726b79b07fd59cc7f00512353bbdb3"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/engines-3/capi.so",
+   "SPDXID": "SPDXRef-File-2002c9cc3ef2331305d36f02fb29cec1",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "579765a63ab7cf0309ee89e8f29a9ba72169c2c7"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9221e162b02cc1cce59a9feda12be249490b02591b6efeaf99b8334f9236ca41"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/engines-3/loader_attic.so",
+   "SPDXID": "SPDXRef-File-efd1a819212d2c2be8b5700b7b17eeac",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "0692c79c66de940382284850f204d2fc34040de0"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9c6ab9de723617599c6d3e65d482e2861bade4753d4ee31ab18ea2779933f9ad"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/engines-3/padlock.so",
+   "SPDXID": "SPDXRef-File-5a0e2700a06d17058e707af9d4ed8d5e",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "4543dcebda27d1d4e4ed7512509f08a3542dcecc"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9cd97e275867e24c3141add07db8aec400c952cc517111a7673b14364c1bc710"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/libapk.so.3.0.0",
+   "SPDXID": "SPDXRef-File-70e91045ab9e0b5fe962a4e03d819474",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "26686952a8e8ab9423067f81126de403e5b2d467"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9a5c15f4ba95b34990a6477ce431d62fd5fcd4dfbd3c079cf0d121aaf686106a"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/libcrypto.so.3",
+   "SPDXID": "SPDXRef-File-bd537c42d7696ea1116e388cf559f76f",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "d62b287739be637648a677bf9a7bb73ea0ac1e33"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "562391bace1db9f892b4c99fbba2d682b0035eb0374fe7e90e073c7189297c19"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/libpcre2-8.so.0.16.1",
+   "SPDXID": "SPDXRef-File-92baada15343476271bcee500c4b9e14",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "8dea5eb07587f39f1837f7690a077fca51c06e8f"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "496ce2b43e3910e8c232105fa04cf1b47df8860f9ec90e75dde05303c2fc69be"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/libpcre2-posix.so.3.0.9",
+   "SPDXID": "SPDXRef-File-fbc3d782f15f612a9495fa182f3ea988",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "090042dc16c926eb800ffa5ac515710f331d09ce"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9ff886fbcb29fefc3ad8cab803b2821c4195d3ba6781a618aeb40e5e5fa31457"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/libssl.so.3",
+   "SPDXID": "SPDXRef-File-92cad65b667f587557112562154a0a27",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "e0eff5ba509384d28facc224670631f319128f8b"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8209a47c8a56c45ff5499e34b4e4a583520eb920ed3da76650bd3185ffe1b31c"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/libz.so.1.4",
+   "SPDXID": "SPDXRef-File-9da858412fad1a41c8ed4e3e1cf3e584",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "5eebf13fc2e14fefade7427dc152553f5b69cb5d"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9995c2fe07ba436423709dd8ce6a186c2c6b3db7ac7719496a55554c4a95274e"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/os-release",
+   "SPDXID": "SPDXRef-File-511cd53e2ce10b3dfe55503c5dd80eec",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "dbd7bd75b02654cfe9c2b4b37f7fe2225c243ad0"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9807b0d3a19b68c1530429f9d31cba7bd34f0ef399472bd555e2fad3b3772ff2"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/ossl-modules/legacy.so",
+   "SPDXID": "SPDXRef-File-28b2e7dd61e57783030fe6fff220fe53",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "8b4d3842d4b83bbee1152a76b6dac28cd5cf1e93"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "8e3fbf4a434bfe2ead627e5bcbc080fa3923b39ca36a250d64255352512bd4c6"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/lib/sysctl.d/00-alpine.conf",
+   "SPDXID": "SPDXRef-File-ddf7875d03bc353dd18b2a9395842689",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "1e9125cd6d7112098a7c446d4f2ee8a269a7aba7"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ee169bea2cb6859420b55ca7a9c23fb68b50adc1d26c951f904dec9e8f767380"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/sbin/nginx",
+   "SPDXID": "SPDXRef-File-d2a77c0125131a0441a694962ce56215",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "895e6f8c069c0423927e2d6c723740e3c9e5b7ec"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "153b683755b8da36a17870b6cae60543dbbce6c900248ee58d17cef89e2fcb34"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-4a6a0840.rsa.pub",
+   "SPDXID": "SPDXRef-File-2552ade6bb557abaad6302e5eea974bd",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "3af08548ef78cfdedcf349880c2c6a1a48763a0e"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9c102bcc376af1498d549b77bdbfa815ae86faa1d2d82f040e616b18ef2df2d4"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5243ef4b.rsa.pub",
+   "SPDXID": "SPDXRef-File-7f73b39250e59e8d7ad58ccda1c8d613",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "bfb616658cc05a872568b0c8e398c482e23b60dd"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ebf31683b56410ecc4c00acd9f6e2839e237a3b62b5ae7ef686705c7ba0396a9"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-524d27bb.rsa.pub",
+   "SPDXID": "SPDXRef-File-10859d19eda07a0bee347457fa49540a",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "053a92f87fd4532850bb31f0881978efe0532ae5"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "1bb2a846c0ea4ca9d0e7862f970863857fc33c32f5506098c636a62a726a847b"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5261cecb.rsa.pub",
+   "SPDXID": "SPDXRef-File-ff39b8bd363ccb502a8336d3f21c79e3",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "3671ae0ec7503b1e193587c1dcdf7b78bc863e42"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "12f899e55a7691225603d6fb3324940fc51cd7f133e7ead788663c2b7eecb00c"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58199dcc.rsa.pub",
+   "SPDXID": "SPDXRef-File-01f93dcd35065dc08c83c25e21fff19d",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "39ac5d72c6ba018a0f74b8b453894edc9db07b5f"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "73867d92083f2f8ab899a26ccda7ef63dfaa0032a938620eda605558958a8041"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58cbb476.rsa.pub",
+   "SPDXID": "SPDXRef-File-9afddcb0695b7abf7846c2b257f64cf7",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "c8fabeb2eeb992c368c77b9707e0d1ecfd7cf905"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "9a4cd858d9710963848e6d5f555325dc199d1c952b01cf6e64da2c15deedbd97"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-58e4f17d.rsa.pub",
+   "SPDXID": "SPDXRef-File-3889056e9f0114a110be8d82ad29a170",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "329643357d0b78b1ef48ec155325e25f1d7534dd"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "780b3ed41786772cbc7b68136546fa3f897f28a23b30c72dde6225319c44cfff"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-5e69ca50.rsa.pub",
+   "SPDXID": "SPDXRef-File-a1b88469c0d5dbeb89ee18d6ce2ffea7",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "825090fde25bbc0e71a9cb3076316b5afe459e4d"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "59c01c57b446633249f67c04b115dd6787f4378f183dff2bbf65406df93f176d"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-60ac2099.rsa.pub",
+   "SPDXID": "SPDXRef-File-8f2b879649da04dd3d27db88282f5baf",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "5d4743128353b6396fad2fa2ba793ace21602295"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "db0b49163f07ffba64a5ca198bcf1688610b0bd1f0d8d5afeaf78559d73f2278"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-6165ee59.rsa.pub",
+   "SPDXID": "SPDXRef-File-8fa690660fc7bfa083f3502d1788baaf",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "95995311236b7a55933642ffa10ce6014f1af7d0"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "207e4696d3c05f7cb05966aee557307151f1f00217af4143c1bcaf33b8df733f"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-61666e3f.rsa.pub",
+   "SPDXID": "SPDXRef-File-99a4171f76bbcf6875344e8f9c27a75d",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "58d5ba4b2f3b1e927721d7a6432f298eedf72a6b"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "128d34d4aec39b0daedea8163cd8dc24dff36fd3d848630ab97eeb1d3084bbb3"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616a9724.rsa.pub",
+   "SPDXID": "SPDXRef-File-dfeb81c9306bd9e26d3ae19109253b41",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "23d0f2ea1af269c2f66165e0f8a944e96bf011de"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "10877cce0a935e46ad88cb79e174a2491680508eccda08e92bf04fb9bf37fbc1"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616abc23.rsa.pub",
+   "SPDXID": "SPDXRef-File-afaac46ca1f64e9e053f7532e76e4adf",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "3529ec82670c6d4e20ee3e4968db34b551e91d50"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "4a095a9daca86da496a3cd9adcd95ee2197fdbeb84638656d469f05a4d740751"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616ac3bc.rsa.pub",
+   "SPDXID": "SPDXRef-File-2d5393aa13bad925df7f74e40587ffa7",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "55a301064e11c6fe9ba0f2ca17e234f3943ccb61"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "0caf5662fde45616d88cfd7021b7bda269a2fcaf311e51c48945a967a609ec0b"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616adfeb.rsa.pub",
+   "SPDXID": "SPDXRef-File-d003041e7525f481c27d7a5e6d3cd1b3",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "de1241307014aae3dba798e900f163408d98d6f4"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "ebe717d228555aa58133c202314a451f81e71f174781fd7ff8d8970d6cfa60da"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616ae350.rsa.pub",
+   "SPDXID": "SPDXRef-File-d20a7b66a8ce4b394769024c43580883",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "57f6b93fda4a4496fab62844ddef0eeb168f80b5"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "d11f6b21c61b4274e182eb888883a8ba8acdbf820dcc7a6d82a7d9fc2fd2836d"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-616db30d.rsa.pub",
+   "SPDXID": "SPDXRef-File-affc386762fc4e136127ae8a84dec506",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "df02c9adc2906a3aa5e5ad69f50e3953e65710d0"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "40a216cbd163f22e5f16a9e0929de7cde221b9cbae8e36aa368b1e128afe0a31"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/apk/keys/alpine-devel@lists.alpinelinux.org-66ba20fe.rsa.pub",
+   "SPDXID": "SPDXRef-File-fc8b89f1e60eb468d50e89c912a866c6",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "7bd0eee2d55893735686932aa47a7c8a66e9153b"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "7cf4cb8314e6ccc985b0d7f1aa0c6e0a81e3588f69a41f383af7a63d1ba61793"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/nginx/http-default_server.conf",
+   "SPDXID": "SPDXRef-File-fa2fab41d6db917a56649bbdb9829f5c",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "7ce27dc99e8fcf947982885dad61a5706c31e31b"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "2593c310b6934d0b44cffe3e128459c18579c5bc979707c141c37862e71e70e3"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "usr/share/udhcpc/default.script",
+   "SPDXID": "SPDXRef-File-b48ca2e342451d01b3c9106f1370a7fe",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "c1ef3e6e9f1e5a4bf25722977fbf1b4558a4769e"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "c7b39bba4d7f1ce05dbdeba7d2fd97b96a8c3c0c1ebc0259f641fb8e1c3827d2"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1NjoxOTJlZjcyZjJkNzdiYTFhYjJlY2YxMjllNDgzMjYxMjIzOThiNTNhM2I2N2Y4YjUzMDFlOTdjODA3YTAyZWIzIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "var/lib/nginx/html/50x.html",
+   "SPDXID": "SPDXRef-File-7765449ac7c5c69f6c0ad2f89c2a97a7",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "835b9dec419c01420e78602527a9fba8c463521c"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "876766b4e80133fd490603e073d3567425b88794828a9292104244c9e40875ed"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  },
+  {
+   "fileName": "var/lib/nginx/html/index.html",
+   "SPDXID": "SPDXRef-File-4d0d0aa05715d40fb8cd83b370432635",
+   "checksums": [
+    {
+     "algorithm": "SHA1",
+     "checksumValue": "6c632430469361e39aa0a0a457c9e30d90a5119b"
+    },
+    {
+     "algorithm": "SHA256",
+     "checksumValue": "201cd1bf3d32e7f5fd8aa22c6de5370852fe03fb654ee22d345dd82f16a246a0"
+    }
+   ],
+   "licenseConcluded": "NOASSERTION",
+   "copyrightText": "",
+   "comment": "layerID: sha256:7d330829a853726eb04ed30da67bdf571d37fe50b11c775a5af67767918683fa",
+   "annotations": [
+    {
+     "annotator": "Tool: docker-scout-1.28.0",
+     "annotationDate": "2026-12-25T08:57:49Z",
+     "annotationType": "OTHER",
+     "comment": "eyJsYXllcl9pZCI6InNoYTI1Njo3ZDMzMDgyOWE4NTM3MjZlYjA0ZWQzMGRhNjdiZGY1NzFkMzdmZTUwYjExYzc3NWE1YWY2Nzc2NzkxODY4M2ZhIiwidHlwZSI6InByb3ZlbmFuY2UifQ=="
+    }
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "spdxElementId": "SPDXRef-DOCUMENT",
+   "relatedSpdxElement": "SPDXRef-DocumentRoot",
+   "relationshipType": "DESCRIBES"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-3259abdecba0d54ad50a0e7121c6d86a",
+   "relatedSpdxElement": "SPDXRef-File-3e518b60850ae537e8ccbc3ba9009724",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-3259abdecba0d54ad50a0e7121c6d86a",
+   "relatedSpdxElement": "SPDXRef-File-a53f90aa1707645e533c9f0f47e7444a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-3259abdecba0d54ad50a0e7121c6d86a",
+   "relatedSpdxElement": "SPDXRef-File-554a89ce2687050403ad776dd63f9c4a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-3259abdecba0d54ad50a0e7121c6d86a",
+   "relatedSpdxElement": "SPDXRef-File-511cd53e2ce10b3dfe55503c5dd80eec",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-3259abdecba0d54ad50a0e7121c6d86a",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-816a3ef77b62ade41c3f936c958aa555",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-8cd4f87abbd9addd26d3a8c86730f48b",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-a69c84a628c199bc14f166b95b055c4a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-ad942c725cd0cae65ca4c63717ec464c",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-f5bb5c5203d8c8102186b59d47ba4c19",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-1a9ca9cdedda497070d8594756e7cc58",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-e899e0acba6edcd0de04b0c794f4fac0",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-c5068b7c2b1707f8939b283a2758a691",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-23c25d718cd1c062574a1081b3ee4426",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-bf8c53cd0e73842fcc9d3356c511d312",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-cdd8f7859d9a2306f50d599fd2a26edf",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-2fe8599cb25a0c790213d39b3be97c27",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-4888db866b32493a19b29bf746548026",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-83a9680a618f2a3566dcc9c4315c5761",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-816a3ef77b62ade41c3f936c958aa555",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-8cd4f87abbd9addd26d3a8c86730f48b",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-a69c84a628c199bc14f166b95b055c4a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-ad942c725cd0cae65ca4c63717ec464c",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-f5bb5c5203d8c8102186b59d47ba4c19",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-1a9ca9cdedda497070d8594756e7cc58",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-e899e0acba6edcd0de04b0c794f4fac0",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-c5068b7c2b1707f8939b283a2758a691",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-23c25d718cd1c062574a1081b3ee4426",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-bf8c53cd0e73842fcc9d3356c511d312",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-cdd8f7859d9a2306f50d599fd2a26edf",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-2fe8599cb25a0c790213d39b3be97c27",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-4888db866b32493a19b29bf746548026",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-83a9680a618f2a3566dcc9c4315c5761",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-0e820ef21020b655998fbfbd92e7b985",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-22fa764d37e41ea6a99f5651d6823dfb",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-7530487182d78e1c5f165646c202e31e",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-3ddc4b04a6f9b4db265be076eab3387f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-b3097c3f6cd13df91fac6e56735da0b6",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-2fca9870f8a883ffae46dbfc6f10d9ed",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-d95b57ee2bc8aa48ffaa19642a514526",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-e0c64a5287ff3823aa348d1521802697",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-ddf7875d03bc353dd18b2a9395842689",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-4e58a4acd8e2941d3fc10223fd6fa5ac",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-94182850d671f99af678ab9c16789944",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-5a2e899987622adf9693a9abd3735bdd",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-2552ade6bb557abaad6302e5eea974bd",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-7f73b39250e59e8d7ad58ccda1c8d613",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-10859d19eda07a0bee347457fa49540a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-ff39b8bd363ccb502a8336d3f21c79e3",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-01f93dcd35065dc08c83c25e21fff19d",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-9afddcb0695b7abf7846c2b257f64cf7",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-3889056e9f0114a110be8d82ad29a170",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-a1b88469c0d5dbeb89ee18d6ce2ffea7",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-8f2b879649da04dd3d27db88282f5baf",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-8fa690660fc7bfa083f3502d1788baaf",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-99a4171f76bbcf6875344e8f9c27a75d",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-dfeb81c9306bd9e26d3ae19109253b41",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-afaac46ca1f64e9e053f7532e76e4adf",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-2d5393aa13bad925df7f74e40587ffa7",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-d003041e7525f481c27d7a5e6d3cd1b3",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-d20a7b66a8ce4b394769024c43580883",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-affc386762fc4e136127ae8a84dec506",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-fc8b89f1e60eb468d50e89c912a866c6",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-19ec3050448615e4fce1b180d8f5d4aa",
+   "relatedSpdxElement": "SPDXRef-File-3e518b60850ae537e8ccbc3ba9009724",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-19ec3050448615e4fce1b180d8f5d4aa",
+   "relatedSpdxElement": "SPDXRef-File-a53f90aa1707645e533c9f0f47e7444a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-19ec3050448615e4fce1b180d8f5d4aa",
+   "relatedSpdxElement": "SPDXRef-File-554a89ce2687050403ad776dd63f9c4a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-19ec3050448615e4fce1b180d8f5d4aa",
+   "relatedSpdxElement": "SPDXRef-File-511cd53e2ce10b3dfe55503c5dd80eec",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-19ec3050448615e4fce1b180d8f5d4aa",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-330e9921a74eef81bfe3761a4208dbce",
+   "relatedSpdxElement": "SPDXRef-File-e2d97a2afba146e91c131099617e2475",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-330e9921a74eef81bfe3761a4208dbce",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-a0971a8fede26cdab31db4213f872537",
+   "relatedSpdxElement": "SPDXRef-File-70e91045ab9e0b5fe962a4e03d819474",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-a0971a8fede26cdab31db4213f872537",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-77489f9104362acb9b7f2276f53d7003",
+   "relatedSpdxElement": "SPDXRef-File-10745d1c15fc18d18d3ad511d04882db",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-77489f9104362acb9b7f2276f53d7003",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-411dee0c1f99b054019ae3b93b4a009b",
+   "relatedSpdxElement": "SPDXRef-File-10745d1c15fc18d18d3ad511d04882db",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-411dee0c1f99b054019ae3b93b4a009b",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-a14962753b35ad838f14bd59fd4a7384",
+   "relatedSpdxElement": "SPDXRef-File-8a16b935adcd1292b04c3e03d5c7942f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-a14962753b35ad838f14bd59fd4a7384",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relatedSpdxElement": "SPDXRef-File-10745d1c15fc18d18d3ad511d04882db",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relatedSpdxElement": "SPDXRef-File-9e873904df9cf79a11c176393d70320c",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relatedSpdxElement": "SPDXRef-File-965d3615166f3dc0a2ec6450ebbf6004",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relatedSpdxElement": "SPDXRef-File-e9a1421b3a3251a0627478a039c164ae",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relatedSpdxElement": "SPDXRef-File-101ca6a570757a4002a2e4710656e528",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relatedSpdxElement": "SPDXRef-File-4610612d394dad79afad04fd7caa245d",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relatedSpdxElement": "SPDXRef-File-b48ca2e342451d01b3c9106f1370a7fe",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-88859212a743447f2f7e3a36e8e619b6",
+   "relatedSpdxElement": "SPDXRef-File-5e0b3d2c86b1d2966211dfb257a24e92",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-88859212a743447f2f7e3a36e8e619b6",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-65376f15099be65b9a900c7463bb8d1d",
+   "relatedSpdxElement": "SPDXRef-File-5e0b3d2c86b1d2966211dfb257a24e92",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-65376f15099be65b9a900c7463bb8d1d",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8143cb24029a1a959506ccbdee07748b",
+   "relatedSpdxElement": "SPDXRef-File-70e91045ab9e0b5fe962a4e03d819474",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8143cb24029a1a959506ccbdee07748b",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-ffc09b6666de47ba78f9ab48b7494011",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-b3c8003fc2ae98965d15bb9ce0ddb9d3",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-830a0aba489bb0f118059ab29ec9f812",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-731b68cb1e37afd1f784776987c2c8dc",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-fa5ed6782311246d24986294f4bac312",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-2002c9cc3ef2331305d36f02fb29cec1",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-efd1a819212d2c2be8b5700b7b17eeac",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-5a0e2700a06d17058e707af9d4ed8d5e",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-bd537c42d7696ea1116e388cf559f76f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-28b2e7dd61e57783030fe6fff220fe53",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-c6df91ce3c79654a86ce6e31fde6b7d7",
+   "relatedSpdxElement": "SPDXRef-File-92cad65b667f587557112562154a0a27",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-c6df91ce3c79654a86ce6e31fde6b7d7",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-b8e4f83ecda49afb918d946743638b29",
+   "relatedSpdxElement": "SPDXRef-File-38134b13b861d2675f1dce4f1b5aaae0",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-b8e4f83ecda49afb918d946743638b29",
+   "relatedSpdxElement": "SPDXRef-File-44f9bd719eeffe29ca8d213afdf0fab3",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-b8e4f83ecda49afb918d946743638b29",
+   "relatedSpdxElement": "SPDXRef-File-84fc67c2206180186ac6cf155d7bb2fe",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-b8e4f83ecda49afb918d946743638b29",
+   "relatedSpdxElement": "SPDXRef-File-3ec9cd53676f96bdf37f3bff0faf1d31",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-b8e4f83ecda49afb918d946743638b29",
+   "relatedSpdxElement": "SPDXRef-File-87572939bd32f991cbf2a03bbd37e21a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-b8e4f83ecda49afb918d946743638b29",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-21eee806e734c30d9002491faf6b3b1e",
+   "relatedSpdxElement": "SPDXRef-File-344b813e6f850fbad5e9ca606f3ec003",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-21eee806e734c30d9002491faf6b3b1e",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-96cad8575b9f58bcaf2b6d82bfe126cc",
+   "relatedSpdxElement": "SPDXRef-File-38134b13b861d2675f1dce4f1b5aaae0",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-96cad8575b9f58bcaf2b6d82bfe126cc",
+   "relatedSpdxElement": "SPDXRef-File-44f9bd719eeffe29ca8d213afdf0fab3",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-96cad8575b9f58bcaf2b6d82bfe126cc",
+   "relatedSpdxElement": "SPDXRef-File-84fc67c2206180186ac6cf155d7bb2fe",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-96cad8575b9f58bcaf2b6d82bfe126cc",
+   "relatedSpdxElement": "SPDXRef-File-3ec9cd53676f96bdf37f3bff0faf1d31",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-96cad8575b9f58bcaf2b6d82bfe126cc",
+   "relatedSpdxElement": "SPDXRef-File-87572939bd32f991cbf2a03bbd37e21a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-96cad8575b9f58bcaf2b6d82bfe126cc",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-a2ee44efb99e90486e423300ae89665e",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-609920261a27f845fa3a638fa970c8ae",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-0675822532a7fdbbb4e0358fdb9cd478",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-9f1183597f532ddd6b5ec1f99a7c3d87",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-019a478bb8c407129c2a6b0f3424ee0a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-d0ee8b220f502121c2104ccc32b2da56",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-fef109ff5bd28e329527261302ddd2cf",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-d2a77c0125131a0441a694962ce56215",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-fa2fab41d6db917a56649bbdb9829f5c",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-7765449ac7c5c69f6c0ad2f89c2a97a7",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-4d0d0aa05715d40fb8cd83b370432635",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-ffc09b6666de47ba78f9ab48b7494011",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-b3c8003fc2ae98965d15bb9ce0ddb9d3",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-830a0aba489bb0f118059ab29ec9f812",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-731b68cb1e37afd1f784776987c2c8dc",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-fa5ed6782311246d24986294f4bac312",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-2002c9cc3ef2331305d36f02fb29cec1",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-efd1a819212d2c2be8b5700b7b17eeac",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-5a0e2700a06d17058e707af9d4ed8d5e",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-bd537c42d7696ea1116e388cf559f76f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-28b2e7dd61e57783030fe6fff220fe53",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-a949a8373277f4164d0dc99a5e2cf591",
+   "relatedSpdxElement": "SPDXRef-File-92cad65b667f587557112562154a0a27",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-a949a8373277f4164d0dc99a5e2cf591",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-351b8866ba7e32bb68f600659961cf04",
+   "relatedSpdxElement": "SPDXRef-File-5b79da97b9d464f281f153a2842343d4",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-351b8866ba7e32bb68f600659961cf04",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-1b2fdf3d0020ea9df7d7ffd3dd5219ca",
+   "relatedSpdxElement": "SPDXRef-File-92baada15343476271bcee500c4b9e14",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-1b2fdf3d0020ea9df7d7ffd3dd5219ca",
+   "relatedSpdxElement": "SPDXRef-File-fbc3d782f15f612a9495fa182f3ea988",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-1b2fdf3d0020ea9df7d7ffd3dd5219ca",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-caaa7c490cc33598fbc76b1052e34b3d",
+   "relatedSpdxElement": "SPDXRef-File-5b79da97b9d464f281f153a2842343d4",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-caaa7c490cc33598fbc76b1052e34b3d",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8c263f9e93ad74fad26e9e0198030e48",
+   "relatedSpdxElement": "SPDXRef-File-8a16b935adcd1292b04c3e03d5c7942f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-8c263f9e93ad74fad26e9e0198030e48",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-ecc160454acc8eee2a8ec61557ecab1e",
+   "relatedSpdxElement": "SPDXRef-File-9da858412fad1a41c8ed4e3e1cf3e584",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-ecc160454acc8eee2a8ec61557ecab1e",
+   "relatedSpdxElement": "SPDXRef-File-1b94a1218c3be1e675b2e6ad815074ee",
+   "relationshipType": "OTHER",
+   "comment": "evident-by: indicates the package's existence is evident by the given file"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-3259abdecba0d54ad50a0e7121c6d86a",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-44e613d7c3b151e725b5f8878b70a156",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-01b5222e0bf061c6bdf59404ef29ee38",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-48c61b7f7b4438216755aae16e1887f0",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-8d3d8eca9ec5a47834b1ce3ddfa7673f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-19ec3050448615e4fce1b180d8f5d4aa",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-330e9921a74eef81bfe3761a4208dbce",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-a0971a8fede26cdab31db4213f872537",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-77489f9104362acb9b7f2276f53d7003",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-411dee0c1f99b054019ae3b93b4a009b",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-a14962753b35ad838f14bd59fd4a7384",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-fe5b29e2a79426f2e3125e0b4d7af45f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-88859212a743447f2f7e3a36e8e619b6",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-65376f15099be65b9a900c7463bb8d1d",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-8143cb24029a1a959506ccbdee07748b",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-42e4cf0c562cddbc3ac2f44dce62caee",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-c6df91ce3c79654a86ce6e31fde6b7d7",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-b8e4f83ecda49afb918d946743638b29",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-21eee806e734c30d9002491faf6b3b1e",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-96cad8575b9f58bcaf2b6d82bfe126cc",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-7eea9b855a3163143d2c57655bae6a44",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-4676d677941e696b0e29dc425bb3b35f",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-a949a8373277f4164d0dc99a5e2cf591",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-351b8866ba7e32bb68f600659961cf04",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-1b2fdf3d0020ea9df7d7ffd3dd5219ca",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-caaa7c490cc33598fbc76b1052e34b3d",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-8c263f9e93ad74fad26e9e0198030e48",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-DocumentRoot",
+   "relatedSpdxElement": "SPDXRef-Package-ecc160454acc8eee2a8ec61557ecab1e",
+   "relationshipType": "CONTAINS"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-19ec3050448615e4fce1b180d8f5d4aa",
+   "relatedSpdxElement": "SPDXRef-Package-3259abdecba0d54ad50a0e7121c6d86a",
+   "relationshipType": "GENERATED_FROM"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-88859212a743447f2f7e3a36e8e619b6",
+   "relatedSpdxElement": "SPDXRef-Package-65376f15099be65b9a900c7463bb8d1d",
+   "relationshipType": "GENERATED_FROM"
+  },
+  {
+   "spdxElementId": "SPDXRef-Package-caaa7c490cc33598fbc76b1052e34b3d",
+   "relatedSpdxElement": "SPDXRef-Package-351b8866ba7e32bb68f600659961cf04",
+   "relationshipType": "GENERATED_FROM"
+  }
+ ]
+}

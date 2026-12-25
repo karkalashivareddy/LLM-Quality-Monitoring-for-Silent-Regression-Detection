@@ -1,212 +1,45 @@
-# Development Setup
+﻿# Development setup
+
+This document is a short developer entry point. The complete, current setup—including first administrator provisioning, environment variables, Docker Compose startup, Windows commands and data-preserving shutdown—is in [`README.md`](README.md).
 
 ## Prerequisites
 
-### Java 21
-```bash
-# Windows (using winget)
-winget install EclipseAdoptium.Temurin.21.JDK
+- Java 21
+- Node.js 20 or newer with npm
+- Docker Desktop or Docker Engine with Compose v2
+- Playwright browser dependencies for browser tests
 
-# Or download from https://adoptium.net/temurin/releases/
-```
+## Local Compose
 
-Set `JAVA_HOME`:
+Copy `.env.example` to `.env`, replace all secret placeholders with independent synthetic random values, and set the one-time bootstrap administrator values only for the first local startup. See the README for exact bootstrap and shutdown steps. Keep `.env` untracked.
+
 ```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot"
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+docker compose up --build -d
+docker compose ps
 ```
 
-### Node.js 20+
-```bash
-# Windows
-winget install OpenJS.NodeJS.LTS
+## Backend development
 
-# Or from https://nodejs.org/
-```
+Run MongoDB 7 as a replica set and provide the backend environment variables documented in `.env.example`.
 
-### Docker Desktop
-```bash
-winget install Docker.DockerDesktop
-```
-
-### MongoDB (via Docker)
-```bash
-docker run -d --name mongo -p 27017:27017 mongo:7.0 --replSet rs0 --bind_ip_all
-docker exec mongo mongosh --eval "try{rs.status()}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]})}"
-```
-
-## Environment Variables
-
-Create `.env` in project root:
-
-```bash
-JWT_SECRET=<64-char-base64>
-CRYPTO_MASTER_KEY=<32-char-base64>
-CORS_ALLOWED_ORIGINS=http://localhost:5173
-COOKIE_SECURE=false
-```
-
-Generate secrets:
-```bash
-openssl rand -base64 64  # JWT_SECRET
-openssl rand -base64 32  # CRYPTO_MASTER_KEY
-```
-
-## Backend Development
-
-```bash
+```powershell
 cd backend
-
-# Run tests
-./mvnw test
-
-# Run with coverage
-./mvnw verify
-
-# Run specific test
-./mvnw test -Dtest=McNemarTestTest
-
-# Run application
-./mvnw spring-boot:run
+.\mvnw.cmd spring-boot:run
+.\mvnw.cmd -B verify
 ```
 
-### Profiles
-- `local` - Development (default)
-- `test` - TestContainers
-- `prod` - Production
+## Frontend development
 
-### IDE Setup (IntelliJ IDEA)
-1. Import as Maven project
-2. Enable annotation processing
-3. Set JDK 21
-4. Run `LlmqBackendApplication`
+With the backend available and `CORS_ALLOWED_ORIGINS` matching the Vite origin:
 
-## Frontend Development
-
-```bash
+```powershell
 cd frontend
-
-# Install dependencies
-npm install
-
-# Dev server
+npm ci
 npm run dev
-
-# Run tests
-npm run test:run
-
-# Type check
-npx tsc --noEmit
-
-# Lint
+npm test
 npm run lint
-
-# Build
 npm run build
+npm run test:e2e -- --workers=2
 ```
 
-### Vite Dev Server
-- Port: 5173
-- Proxy: `/api` → `http://localhost:8080`
-
-## Database Migrations
-
-Migrations are versioned Java classes in `MongoMigrationRunner`:
-- v1: Legacy fields, user indexes, audit log
-- v2: Evaluation collections (datasets, runs, comparisons, gates, alerts, trends)
-
-To add a migration:
-1. Increment version in `MongoMigrationRunner`
-2. Add migration method
-3. Run `./mvnw spring-boot:run` to apply
-
-## Testing
-
-### Backend
-```bash
-# All tests
-./mvnw test
-
-# Specific package
-./mvnw test -Dtest="*Test,!AbstractIntegrationTest"
-
-# With coverage
-./mvnw verify
-```
-
-### Frontend
-```bash
-# Unit tests
-npm run test:run
-
-# E2E tests (requires running stack)
-npm run test:e2e
-
-# Coverage
-npm run test:coverage
-```
-
-## Docker Development
-
-```bash
-# Full stack
-docker compose up -d
-
-# Logs
-docker compose logs -f backend
-docker compose logs -f frontend
-
-# Rebuild
-docker compose build backend
-docker compose up -d backend
-```
-
-## Useful Commands
-
-```bash
-# Backend logs
-docker compose logs -f backend
-
-# MongoDB shell
-docker exec -it mongo mongosh
-
-# View backend JAR
-ls -la backend/target/*.jar
-
-# Check JaCoCo report
-open backend/target/site/jacoco/index.html
-
-# Frontend bundle analysis
-npm run build && npx vite-bundle-analyzer dist
-```
-
-## Troubleshooting
-
-### Port Conflicts
-```bash
-# Find process on port 8080
-netstat -ano | findstr :8080
-taskkill /PID <pid> /F
-```
-
-### MongoDB Replica Set Issues
-```bash
-# Reinitialize
-docker compose down -v
-docker compose up -d mongo mongo-init
-```
-
-### Frontend Build Errors
-```bash
-cd frontend
-rm -rf node_modules package-lock.json
-npm install
-```
-
-### JWT Secret Missing
-```bash
-# Generate new
-openssl rand -base64 64
-# Set in .env
-echo "JWT_SECRET=<new-secret>" > .env
-```
+Browser automation uses deterministic synthetic fixtures and does not call live LLM providers. Production credentials and customer data are never required for these commands.

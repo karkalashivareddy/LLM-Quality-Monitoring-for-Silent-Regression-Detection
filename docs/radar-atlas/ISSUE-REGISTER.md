@@ -1,6 +1,6 @@
 ﻿# LLMQ release issue register
 
-Review date: 2026-12-25. Worktree: `C:\Users\karka\LLMQ-Radar-Atlas-Implementation`; branch `codex/radar-atlas-implementation`; review baseline `40e4d17d37df31879cf0319d6bae44812f3c1899`. The entries below are confirmed defects or environment limitations, not speculative backlog. Verification status is updated after the current final browser and image checks.
+Review date: 2026-12-25. Worktree: `C:\Users\karka\LLMQ-Radar-Atlas-Implementation`; branch `codex/radar-atlas-implementation`; review baseline `1748cff202810ced569fdeadfbe14d9567d07438`. The implementation follow-up is committed as `865b9d1`. The entries below are confirmed defects or environment limitations, not speculative backlog. Verification status is updated after the current final browser and image checks.
 
 | ID | Severity | Evidence and confirmed root cause | Affected area | Current disposition |
 |---|---|---|---|---|

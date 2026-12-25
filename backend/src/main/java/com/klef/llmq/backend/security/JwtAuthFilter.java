@@ -2,7 +2,6 @@ package com.klef.llmq.backend.security;
 
 import com.klef.llmq.backend.domain.UserStatus;
 import com.klef.llmq.backend.repository.UserRepository;
-import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,6 +10,7 @@ import java.io.IOException;
 import java.util.List;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -33,7 +33,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith("Bearer ")) {
             String token = header.substring(7);
             try {
-                Claims claims = jwtService.parse(token);
+                Jwt claims = jwtService.parse(token);
                 String userId = claims.getSubject();
                 var user = users.findById(userId).orElse(null);
                 if (user == null || user.getStatus() != UserStatus.ACTIVE) {

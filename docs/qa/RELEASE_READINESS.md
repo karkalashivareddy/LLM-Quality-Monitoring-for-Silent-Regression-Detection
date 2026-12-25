@@ -172,3 +172,25 @@ The official Spring security advisories list the fixed versions and support clas
 ### Manual evidence and visual handoff
 
 Use [`MANUAL-RELEASE-CHECKLIST.md`](MANUAL-RELEASE-CHECKLIST.md) for real 200% browser zoom and staging ingress, egress, distributed rate-limit, vault/KMS, key-rotation and restore checks. The curated desktop/mobile image set and inventory are in [`final-visual-review/`](final-visual-review/README.md). The detailed route evidence remains in `docs/qa/review-evidence/`.
+
+## 2026-12-25 — Spring Boot 4 final implementation verification (supersedes prior evidence where changed)
+
+Implementation branch: codex/radar-atlas-implementation. Source baseline was a19bdad; final local commit is recorded in the handoff after verification. Java 21.0.13.1, Windows 11, Docker Desktop Linux/amd64, Docker Scout 1.28.0, Chromium/Firefox/WebKit through Playwright. No push, deployment, production credential, or customer data access occurred.
+
+| Gate | Status | Current evidence and limits |
+|---|---|---|
+| G1 Backend | PASS | backend\mvnw.cmd -B verify; Boot 4.2.1, 269 tests, 0 failures/errors/skips; JaCoCo checks met. Testcontainers used disposable MongoDB replica-set. Resolved stack recorded in generated backend/target/dependency-tree-final.txt: Framework 7.1.1, Security 7.2.1, Data MongoDB 5.2.1, driver 5.13.0, Jackson 3.1.9; no JJWT entry. |
+| G2 Frontend | PASS | npm test -- --run: 37/37; npm run build: pass; npm run lint: pass; npm audit --audit-level=moderate: 0 findings. |
+| G3 Browser | PASS | npm run test:e2e -- --workers=3: 21/21 in Chromium, Firefox and WebKit, including authentication error flow, public routes, reduced motion and authenticated navigation through project screens. |
+| G4 Visual | FAIL | Actual desktop/mobile captures for landing, login, dashboard, comparison, gate, and authenticated list/detail routes are in docs/qa/final-visual-review/. The landing remains materially taller than its compact reference. Dashboard grouping, artwork and chart density differ from the reference. Comparison hierarchy and density differ; the synthetic fixture has one observed item pair and correctly reports incomplete item evidence rather than fabricating the reference's large sample. Keep visual acceptance FAIL. |
+| G5 Security | BLOCKED — local dependency/container and code security checks pass; dedicated secret scan not run; staged pattern search for common cloud/API/private-key formats returned no matches | Boot 4.2.1 backend image Scout: 238 packages, zero findings; digest sha256:5e2072b57c9c466fd45cbb1e7082e29141ea7bb3e3f0e8dfaea796bae564b671. Frontend image Scout: 22 packages, zero findings; digest sha256:b38648de6fef237c27c57aac13363eb3ae10c74e2de9a06a0924d69c59b9a7b2. Reports and SPDX SBOMs are under docs/qa/. Backend and frontend runtime users inspect as appuser and nginx. This scan does not prove absence of undisclosed or newly published vulnerabilities. JWT, BOLA, SSRF, rate-limit and encryption-rotation tests are included in the 269 backend tests. |
+| G6 Accessibility | BLOCKED | Automated axe/Playwright checks and tested keyboard/form interactions remain available in existing evidence. This session did not complete a human keyboard/focus-return, screen-reader, full contrast or native browser 200% zoom review. Viewport resizing is not claimed as zoom evidence. Use MANUAL-RELEASE-CHECKLIST.md. |
+| G7 Operations | BLOCKED | The scanned backend image started with Boot 4.2.1 under prod against disposable MongoDB 7 replica-set using synthetic keys: /actuator/health returned 200/UP, /v3/api-docs 404, Swagger UI 404, runtime user appuser; migrations V1–V4 applied. Frontend image is non-root (nginx) but isolated startup failed because nginx could not resolve required backend upstream. Creating an isolated Docker network was blocked by daemon error “all predefined address pools have been fully subnetted”; no shared networks were changed. Production ingress/proxy trust, multi-instance rate limiting, vault/KMS rotation, backup/restore and rollback remain unverified. |
+
+### Advisory and dependency disposition
+
+The prior Boot 3 backend findings and JJWT finding belong to the superseded Boot 3 image. The Boot 4.2.1 image report contains no Scout findings across 238 indexed packages; the frontend report contains none across 22. JJWT was removed in favor of Nimbus JOSE through Spring Security. The reviewed JJWT advisory GHSA-j78m-9g88-c867/CVE-2026-142242 had no patched JJWT release through 0.13.0, so removal closes that affected dependency path. Do not call the old image findings “suppressed”: the image was replaced by the authorized Boot 4 migration and the new digest was independently scanned. Full reports: docker-scout-backend-boot4-20261225.md and docker-scout-frontend-boot4-20261225.md; migration/version sources: BOOT4-MIGRATION-REVIEW.md.
+
+### Release verdict
+
+**BLOCKED.** Backend, frontend, browser and performed image-scanning gates pass. Visual reference acceptance fails. Manual accessibility/native zoom and production-like integrated container/ingress/secret-store/backup checks remain blocked or incomplete. No claim of production readiness is made.

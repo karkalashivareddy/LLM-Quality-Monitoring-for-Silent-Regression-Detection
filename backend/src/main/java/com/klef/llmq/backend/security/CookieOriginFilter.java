@@ -1,6 +1,6 @@
 package com.klef.llmq.backend.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.klef.llmq.backend.api.dto.ErrorDtos.ProblemResponse;
 import com.klef.llmq.backend.observability.CorrelationIdFilter;
 import jakarta.servlet.FilterChain;

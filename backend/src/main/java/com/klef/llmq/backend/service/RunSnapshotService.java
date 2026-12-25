@@ -12,8 +12,9 @@ import com.klef.llmq.backend.repository.EvalRunRepository;
 import com.klef.llmq.backend.repository.ModelConfigRepository;
 import com.klef.llmq.backend.repository.PromptVersionRepository;
 import com.klef.llmq.backend.repository.RunSnapshotRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.SerializationFeature;
 import java.time.Instant;
 import java.security.MessageDigest;
 import java.util.List;
@@ -31,8 +32,8 @@ public class RunSnapshotService {
     private final ModelConfigRepository modelConfigs;
     private final MetricRegistry metricRegistry;
     private final SnapshotIntegrityService integrity;
-    private final ObjectMapper canonicalMapper = new ObjectMapper()
-            .findAndRegisterModules().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
+    private final ObjectMapper canonicalMapper = JsonMapper.builder()
+            .findAndAddModules().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).build();
 
     public RunSnapshotService(RunSnapshotRepository snapshots,
                               EvalRunRepository runs,
@@ -169,7 +170,7 @@ public class RunSnapshotService {
             return canonicalMapper.writeValueAsString(new SnapshotContent(2, runId, projectId, datasetVersionId,
                     promptVersionId, modelConfigId, promptTemplate, datasetHash, modelConfigSnapshot,
                     metricDefinitions, softwareVersions));
-        } catch (java.io.IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException("Could not serialize canonical run snapshot", e);
         }
     }

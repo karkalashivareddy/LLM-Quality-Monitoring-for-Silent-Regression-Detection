@@ -1,9 +1,9 @@
-﻿import { expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expectNoAccessibilityViolations } from "./a11y";
 
-const evidenceDirectory = resolve(process.cwd(), "../docs/qa/review-evidence");
+const evidenceDirectory = resolve(process.cwd(), "../docs/qa/final-visual-review");
 
 test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 

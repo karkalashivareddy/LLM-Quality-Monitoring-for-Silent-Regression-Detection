@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expectNoAccessibilityViolations } from "./a11y";
 
-const evidenceDirectory = resolve(process.cwd(), "../docs/qa/review-evidence");
+const evidenceDirectory = resolve(process.cwd(), "../docs/qa/final-visual-review");
 const projectId = "project-qa-1";
 const runCandidate = { id: "run-candidate", status: "COMPLETED", totalItems: 24, completedItems: 24, failedItems: 0, createdAt: "2026-01-25T10:24:00Z" };
 const metric = { name: "Answer quality", isBinary: false, baselineValue: 0.86, candidateValue: 0.79, diff: -0.07, pValue: 0.012, adjustedPValue: 0.012, ciLower: -0.11, ciUpper: -0.03, significant: true, practicallySignificant: true, sampleCount: 24, tolerance: 0.03, higherIsBetter: true, testMethod: "paired sign-flip", intervalMethod: "paired bootstrap", correctionMethod: "Holm", decision: "REGRESSION", details: "24 paired fixture cases" };
@@ -35,6 +35,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     if (path === "/projects/project-created" && method === "GET") return send(createdProject);
     if (path === `/projects/${projectId}` && method === "GET") return send(project);
     if (path.endsWith("/runs") && method === "GET") return send(page([{ ...runCandidate, datasetVersionId: "dataset-version-1", promptVersionId: "prompt-1", modelConfigId: "model-1" }, { id: "run-baseline", datasetVersionId: "dataset-version-1", promptVersionId: "prompt-1", modelConfigId: "model-1", status: "COMPLETED", totalItems: 24, completedItems: 24, failedItems: 0, createdAt: "2026-01-22T09:18:00Z" }]));
+    if (path.endsWith("/runs/run-baseline/items")) return send(page([{ id: "baseline-item-1", datasetItemId: "case-1", input: "Synthetic test prompt", expectedOutput: "Synthetic expected answer", output: "Synthetic baseline answer", status: "COMPLETED", latencyMs: 390, scores: [{ name: "Answer quality", value: 0.86 }] }]));
     if (path.endsWith("/runs/run-candidate/items")) return send(page([{ id: "item-1", datasetItemId: "case-1", input: "Synthetic test prompt", expectedOutput: "Synthetic expected answer", output: "Synthetic model answer", status: "COMPLETED", latencyMs: 412, scores: [{ name: "Answer quality", value: 0.79 }] }]));
     if (path.endsWith("/runs/run-candidate")) return send({ ...runCandidate, dataset_version_id: "dataset-version-1", prompt_version_id: "prompt-1", model_config_id: "model-1", total_items: 24, completed_items: 24, failed_items: 0 });
     if (path.endsWith("/comparisons") && method === "GET") return send(page([comparison]));
@@ -70,7 +71,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.history.pushState({}, "", route);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}`);
-  await expect(browser.getByRole("heading", { name: "Support AI synthetic" })).toBeVisible();
+  await expect(browser.getByRole("heading", { name: "Quality overview" })).toBeVisible();
   await expect(browser.getByText("REGRESSION", { exact: true }).first()).toBeVisible();
   await expect(browser.getByRole("heading", { name: "Historical quality" })).toBeVisible();
   await browser.setViewportSize({ width: 375, height: 812 });
@@ -200,8 +201,10 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.history.pushState({}, "", route);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}/comparisons/comparison-qa-1`);
-  await expect(browser.getByRole("heading", { name: "Comparison comparison-qa-1" })).toBeVisible();
-  await expect(browser.getByRole("img", { name: /95 percent confidence interval for Answer quality/ })).toBeVisible();
+  await expect(browser.getByRole("heading", { name: /Comparison run-base.*run-cand/ })).toBeVisible();
+  const intervals = browser.getByRole("img", { name: /95 percent confidence interval for Answer quality/ });
+  await expect(intervals).toHaveCount(1);
+  await expect(intervals).toBeVisible();
   await browser.screenshot({ path: resolve(evidenceDirectory, "comparison-final-desktop-1440x900.png"), fullPage: true });
   await browser.setViewportSize({ width: 375, height: 812 });
   await browser.waitForTimeout(250);
@@ -226,7 +229,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     window.history.pushState({}, "", route);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }, `/projects/${projectId}`);
-  await expect(browser.getByRole("heading", { name: "Support AI synthetic" })).toBeVisible();
+  await expect(browser.getByRole("heading", { name: "Quality overview" })).toBeVisible();
   await expect.poll(() => browser.evaluate(() => Math.round(document.querySelector("aside[aria-label='Main navigation']")?.getBoundingClientRect().left ?? NaN))).toBeLessThanOrEqual(-247);
   const dimensions = await browser.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport);
@@ -242,6 +245,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await browser.getByLabel("Description").fill("Created in browser workflow test");
   await browser.getByRole("button", { name: "Create Project" }).click();
   await expect(browser).toHaveURL(/\/projects\/project-created$/);
-  await expect(browser.getByRole("heading", { name: "Release monitor" })).toBeVisible();
+  await expect(browser.getByRole("heading", { name: "Quality overview" })).toBeVisible();
+  await expect(browser.getByRole("link", { name: "Release monitor Project workspace" })).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -1,6 +1,6 @@
 package com.klef.llmq.backend.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.klef.llmq.backend.api.dto.ErrorDtos.ProblemResponse;
 import com.klef.llmq.backend.observability.CorrelationIdFilter;
 import com.klef.llmq.backend.security.JwtAuthFilter;
@@ -56,7 +56,7 @@ public class SecurityConfig {
                 headers.contentTypeOptions(Customizer.withDefaults());
                 headers.frameOptions(frame -> frame.deny());
                 headers.referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER));
-                headers.permissionsPolicy(p -> p.policy("camera=(), microphone=(), geolocation=()"));
+                headers.permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=()"));
                 headers.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).preload(true));
                 headers.contentSecurityPolicy(csp -> csp.policyDirectives(
                     "default-src 'self'; " +

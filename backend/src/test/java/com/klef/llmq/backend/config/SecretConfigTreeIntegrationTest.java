@@ -17,6 +17,7 @@ class SecretConfigTreeIntegrationTest {
 
     @Test void productionProfileLoadsSyntheticSecretFilesAndPassesGuard() throws Exception {
         write("JWT_SECRET", "synthetic-config-tree-jwt-secret-at-least-thirty-two-bytes");
+        write("JWT_PREVIOUS_SECRET", "synthetic-previous-jwt-secret-at-least-thirty-two-bytes");
         write("LOGIN_THROTTLE_HMAC_SECRET", "synthetic-config-tree-login-hmac-secret-at-least-thirty-two-bytes");
         write("RATE_LIMIT_HMAC_SECRET", "synthetic-config-tree-rate-hmac-secret-at-least-thirty-two-bytes");
         write("CRYPTO_MASTER_KEY", Base64.getEncoder().encodeToString(new byte[32]));
@@ -26,8 +27,14 @@ class SecretConfigTreeIntegrationTest {
                 .run("--SECRETS_DIR=" + secretDirectory.toAbsolutePath() + "/")) {
             assertThat(context.getEnvironment().getProperty("app.security.jwt-secret"))
                 .isEqualTo("synthetic-config-tree-jwt-secret-at-least-thirty-two-bytes");
-            assertThat(context.getEnvironment().getProperty("server.forward-headers-strategy"))
+            assertThat(context.getEnvironment().getProperty("app.security.jwt-previous-secret"))
+                .isEqualTo("synthetic-previous-jwt-secret-at-least-thirty-two-bytes");
+            assertThat(context.getEnvironment().getProperty("server.request.header.forwarded.strategy"))
                 .isEqualTo("none");
+            assertThat(context.getEnvironment().getProperty("springdoc.api-docs.enabled", Boolean.class))
+                .isFalse();
+            assertThat(context.getEnvironment().getProperty("springdoc.swagger-ui.enabled", Boolean.class))
+                .isFalse();
         }
     }
 

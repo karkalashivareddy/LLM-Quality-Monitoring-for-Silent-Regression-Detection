@@ -1,22 +1,16 @@
 package com.klef.llmq.backend.metrics;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
-import java.util.Set;
+import com.networknt.schema.InputFormat;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
 
 public final class JsonSchemaMetric implements Metric {
-    private final JsonSchema schema;
-    private final ObjectMapper mapper = new ObjectMapper();
-
+    private final Schema schema;
     public JsonSchemaMetric(String schemaJson) {
         try {
-            JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012);
-            JsonNode schemaNode = mapper.readTree(schemaJson);
-            this.schema = factory.getSchema(schemaNode);
+            SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
+            this.schema = registry.getSchema(schemaJson, InputFormat.JSON);
         } catch (Exception e) {
             throw new IllegalArgumentException("Invalid JSON schema", e);
         }
@@ -34,9 +28,7 @@ public final class JsonSchemaMetric implements Metric {
             return 0.0;
         }
         try {
-            JsonNode outputNode = mapper.readTree(input.actualOutput());
-            Set<ValidationMessage> errors = schema.validate(outputNode);
-            return errors.isEmpty() ? 1.0 : 0.0;
+            return schema.validate(input.actualOutput(), InputFormat.JSON).isEmpty() ? 1.0 : 0.0;
         } catch (Exception e) {
             return 0.0;
         }

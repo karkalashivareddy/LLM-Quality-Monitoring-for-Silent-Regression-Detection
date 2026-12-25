@@ -1,4 +1,4 @@
-﻿server:
+server:
   port: ${SERVER_PORT:8080}
   error:
     include-message: never
@@ -10,13 +10,15 @@
 spring:
   application:
     name: llmq-backend
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/llmq?replicaSet=rs0}
   data:
     mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/llmq?replicaSet=rs0}
       auto-index-creation: false
   jackson:
-    serialization:
-      write-dates-as-timestamps: false
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
   servlet:
     multipart:
       max-file-size: 10MB
@@ -42,6 +44,7 @@ springdoc:
 app:
   security:
     jwt-secret: ${JWT_SECRET:}
+    jwt-previous-secret: ${JWT_PREVIOUS_SECRET:}
     access-token-minutes: ${ACCESS_TOKEN_MINUTES:15}
     refresh-token-days: ${REFRESH_TOKEN_DAYS:14}
     cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}

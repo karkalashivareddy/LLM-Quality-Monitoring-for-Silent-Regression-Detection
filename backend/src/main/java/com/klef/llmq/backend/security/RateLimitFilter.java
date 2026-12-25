@@ -1,6 +1,7 @@
 package com.klef.llmq.backend.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.klef.llmq.backend.api.dto.ErrorDtos.ProblemResponse;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -28,7 +29,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     public RateLimitFilter(int loginMax, int authMax, int executeMax, int compareMax, int defaultMax,
                            long windowMs, String hmacSecret, RateLimitCounter counter) {
         this(loginMax, authMax, executeMax, compareMax, defaultMax, windowMs, hmacSecret, counter,
-            new ObjectMapper().findAndRegisterModules());
+            JsonMapper.builder().findAndAddModules().build());
     }
 
     RateLimitFilter(int loginMax, int authMax, int executeMax, int compareMax, int defaultMax,

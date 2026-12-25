@@ -56,3 +56,6 @@ These screenshots use the deterministic synthetic browser fixture. They do not r
 ## Reference comparison notes
 
 The desktop captures were compared with all four supplied reference images. The landing and login retain the Radar Atlas artwork and typography. The landing has a taller page with additional sections and more whitespace than its reference. The dashboard and comparison pages have materially different content grouping and density than their references; treat reference fidelity as a failed release gate until those layouts are brought into alignment and re-reviewed. Screenshots in this folder document the current implementation rather than implying pixel parity.
+## Final review note — 2026-12-25
+
+The screenshots were refreshed during the final Playwright run (21/21 across Chromium, Firefox and WebKit). Current dimensions are 1440×900 desktop and 375×812 mobile for the main review set; supplemental landing captures include 320×720, 360×800, 390×844, 768×1024 and 1024×768. Authenticated list/detail states use the deterministic synthetic browser fixture. The one-pair comparison fixture is intentionally labelled incomplete; the reference's larger dataset is not invented. Landing compactness, dashboard information grouping/artwork/chart density, and comparison evidence density remain visibly different from the approved references. G4 remains FAIL.

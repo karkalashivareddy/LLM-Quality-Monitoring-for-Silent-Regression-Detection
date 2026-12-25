@@ -13,15 +13,15 @@ import com.klef.llmq.backend.support.AbstractIntegrationTest;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 @AutoConfigureMockMvc
 class ProjectServiceTransactionIntegrationTest extends AbstractIntegrationTest {
     @Autowired ProjectService projectService;
     @Autowired ProjectRepository projects;
     @Autowired ProjectMemberRepository members;
-    @SpyBean AuditLogRepository auditLogs;
+    @MockitoSpyBean AuditLogRepository auditLogs;
 
     @Test
     void auditFailureRollsBackProjectAndMembership() {

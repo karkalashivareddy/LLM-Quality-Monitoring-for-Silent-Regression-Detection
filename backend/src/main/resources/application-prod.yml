@@ -2,7 +2,15 @@ spring:
   config:
     import: "configtree:${SECRETS_DIR:/run/secrets/}"
 server:
-  forward-headers-strategy: none
+  request:
+    header:
+      forwarded:
+        strategy: none
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 app:
   security:
     jwt-secret: ${JWT_SECRET:}

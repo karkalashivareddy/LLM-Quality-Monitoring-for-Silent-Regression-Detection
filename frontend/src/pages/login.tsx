@@ -53,6 +53,7 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen bg-background px-4 text-foreground sm:px-7 lg:px-12">
+      <div data-testid="login-reference-frame" aria-hidden="true" className="pointer-events-none fixed inset-[6px] z-10 border border-foreground/70" />
       <header className="mx-auto flex min-h-24 max-w-[100rem] items-center justify-between border-b border-border">
         <Link to="/" className="flex items-center gap-5">
           <span className="font-display text-4xl font-bold tracking-tight sm:text-5xl">LLMQ</span>

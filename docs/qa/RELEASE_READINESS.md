@@ -325,3 +325,22 @@ Final post-release-ledger scan rerun (after commit ac8b16ad7089b66cb3e4dc9609c95
 - Final frontend image digest: `sha256:f7ae325cde77ca8f112c30c4baea747083cec252ca51ce4c19db82bacbd7cda6`; backend digest: `sha256:ee873662301b5240d84f55877a50e3e1a152f780b14490b504a19508fdffa379`. Docker Scout full scans found zero vulnerabilities in 22 frontend and 238 backend packages. SBOMs and scan evidence are in `docs/qa/security-evidence/`.
 - Final verification status remains G1 PASS (272 backend tests and coverage), G2 PASS (lint, 38 frontend tests, build, audit), G3 PASS for 36 tested cross-browser workflows, G4 FAIL (material reference composition differences), G5 PASS for local scans and tested controls, G6 BLOCKED (native 200% zoom and full manual assistive-technology review), G7 PASS for isolated local integration, G8 BLOCKED (production-only infrastructure checks), G9 PASS for covered statistical checks, G10 PASS for the local handoff. Overall release verdict: **BLOCKED**.
 - Working tree was clean after these commits; no push or deployment was performed.
+
+## Final pre-push verification - 2026-12-26
+
+Branch under test: `codex/radar-atlas-implementation`, based on the fetched `main` tip `7beb27f376ec4bdd11b2d68bf031e09ee6012c5e` (fast-forward ancestry; implementation HEAD was 28 commits ahead before this handoff commit). The full cross-browser suite completed after the login-frame snapshots were reviewed and corrected.
+
+| Gate | Result | Final evidence |
+|---|---|---|
+| G1 Backend | PASS | `backend\\mvnw.cmd -B verify --no-transfer-progress`: 272/272, no failures/errors/skips, Java 21.0.13.1, JaCoCo checks passed. The only CI change creates an ephemeral per-run encryption key and removes the injected JWT override; it does not change backend source. |
+| G2 Frontend | PASS | 41/41 unit tests; lint, TypeScript/Vite build, and `npm audit --audit-level=low` passed. |
+| G3 Browser | PASS | `npx playwright test --workers=2 --trace=off --reporter=line`: 42/42 in 5.3 minutes across Chromium, Firefox and WebKit. Initial failures were stale mobile login frame snapshots; inspected diffs showed only the reference perimeter. Focused Chromium 3/3 and final full suite 42/42 passed after updating those two snapshots. |
+| G4 Visual | FAIL | Same-size references and live captures are inventoried in `final-visual-review/README.md`. Landing/dashboard geometry is close; login frame is corrected. Comparison data is genuinely two metrics / 24 pairs versus four / 1,379 in the reference. Owner/design acceptance is still required; no data was fabricated. |
+| G5 Security | BLOCKED | Current source Gitleaks v8.30.1 scanned 30,512,451 bytes, 6.23 seconds, zero findings; empty report `security-evidence/gitleaks-source-final-20261226.json`. Final local image scans: backend `sha256:74574e4ed2349d96f01dff7ec2988b07741faade4b16245888f9139f5c546318` (238 packages, zero findings); frontend `sha256:aaf7945231ffe245adb332b6d69efeedc1055bafae2ddb049896c7a5b33121a6` (22 packages, zero findings). Four historical Gitleaks detections (two unique values, three locations) remain in history and already exist in the fetched `main` ancestry. Local-profile key use with any non-disposable data cannot be ruled out from repo evidence; operator provenance confirmation/rotation decision is still required. |
+| G6 Accessibility | BLOCKED | Automated and browser checks passed as recorded; native browser 200% zoom and human screen-reader/rendered contrast/focus-return review need an operator. Checklist is `MANUAL-RELEASE-CHECKLIST.md`. |
+| G7 Local integration | PASS | Compose stack healthy; frontend `http://127.0.0.1:5180/` returns HTTP 200. Integrated synthetic journey evidence remains in the motion JSON/WebM. |
+| G8 Production operations | BLOCKED | No production access. Target ingress/proxy trust, distributed limiter, secret-store/key rotation, production backup/restore and rollback remain operator checks. |
+| G9 Statistical integrity | PASS | Covered by the final 272 backend tests; no statistical implementation changed in this handoff. API-backed 24-pair evidence remains intact. |
+| G10 Documentation | PASS | This ledger, `docs/PROGRESS.md`, visual inventory and manual operator checklist are updated. |
+
+Overall release verdict: **BLOCKED**. Push authorization does not turn the unresolved visual, key-provenance, manual-accessibility or production-operation gates into PASS.

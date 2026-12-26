@@ -2,6 +2,18 @@
   "baseUrl": "http://127.0.0.1:5180",
   "viewport": "1280x800 CSS px; scale 1; Chromium; Windows 11 host",
   "loginStatus": 200,
+  "projectCountAtLogin": 8,
+  "switchedProject": "Visual review workspace",
+  "comparisonMetricOptions": [
+    {
+      "value": "exact_match",
+      "label": "exact_match"
+    },
+    {
+      "value": "latency_ms",
+      "label": "latency_ms"
+    }
+  ],
   "apiResponses": [
     {
       "method": "POST",
@@ -45,6 +57,11 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/datasets",
+      "status": 200
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/comparisons",
       "status": 200
     },
@@ -55,12 +72,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/prompts",
-      "status": 200
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/datasets",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/trends",
       "status": 200
     },
     {
@@ -70,12 +82,32 @@
     },
     {
       "method": "GET",
-      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/trends",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/prompts",
       "status": 200
     },
     {
       "method": "GET",
       "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/models",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects",
       "status": 200
     },
     {
@@ -92,19 +124,171 @@
       "method": "GET",
       "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/runs/b3080402-b414-4bdd-bbee-26010aab15cf/items",
       "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/alerts",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/trends",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/runs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/comparisons",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/prompts",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/datasets",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/4f193133-f9af-4007-8510-e10b940ae248",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/4f193133-f9af-4007-8510-e10b940ae248/comparisons",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/4f193133-f9af-4007-8510-e10b940ae248/runs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/4f193133-f9af-4007-8510-e10b940ae248/trends",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/4f193133-f9af-4007-8510-e10b940ae248/alerts",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/4f193133-f9af-4007-8510-e10b940ae248/prompts",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/4f193133-f9af-4007-8510-e10b940ae248/datasets",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/4f193133-f9af-4007-8510-e10b940ae248/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/gates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/comparisons",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/comparisons/3a8a027a-cc35-4f53-acf1-7fa4a29f17bb",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/runs/b3080402-b414-4bdd-bbee-26010aab15cf/items",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/c573f337-9bad-4f41-aa9d-d986496c22e7/runs/e4e93868-7359-43b8-9113-10bcb477797b/items",
+      "status": 200
     }
   ],
   "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+  ],
+  "unexpectedApiFailures": [],
+  "interactions": [
+    "landing: replayed the user-triggered conceptual radar sweep",
+    "landing: opened the sample analysis dialog and closed it with Escape",
+    "login: authenticated with the local synthetic account; response 200",
+    "dashboard: replayed the conceptual radar instrument",
+    "dashboard: hovered a historical quality point; tooltip visible=true",
+    "dashboard: switched project through the visible project selector",
+    "navigation: opened the project Quality Gates page from the sidebar",
+    "comparison: switched API-backed metric from exact_match to latency_ms",
+    "mobile: opened the navigation drawer and followed its Quality Gates link",
+    "motion: reduced-motion replay animation duration=1e-05s"
+  ],
   "comparisonId": "3a8a027a-cc35-4f53-acf1-7fa4a29f17bb",
   "scenario": [
-    "landing",
-    "radar replay",
-    "sample dialog open/escape close",
+    "landing and radar replay",
+    "sample dialog and Escape",
     "synthetic login",
-    "real project selection",
-    "populated dashboard",
-    "comparison detail",
-    "latency metric selector",
-    "mobile drawer open/escape close"
+    "project creation if required",
+    "real visible project switch",
+    "dashboard chart hover",
+    "quality gates navigation",
+    "comparison metric change",
+    "mobile drawer navigation",
+    "reduced-motion replay"
   ]
 }

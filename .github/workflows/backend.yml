@@ -74,12 +74,13 @@ jobs:
             sleep 2
           done
 
+      - name: Generate ephemeral test encryption key
+        run: echo "CRYPTO_MASTER_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
       - name: Build and Test
         working-directory: ./backend
         env:
           MONGODB_URI: mongodb://localhost:27017/llmq?replicaSet=rs0
-          JWT_SECRET: test-secret-key-for-ci-testing-purposes-only-32chars
-          CRYPTO_MASTER_KEY: dGVzdC1tYXN0ZXJrZXktdGhhdC1pcy0zMi1ieXRlcy1sb25nLQ==
         run: ./mvnw verify -B --no-transfer-progress
 
       - name: Upload JaCoCo Report

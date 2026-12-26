@@ -59,3 +59,29 @@ The page captures use 1440×900 desktop and 375×812 mobile viewports (full-page
 - Integrated motion capture: `radar-atlas-motion-navigation-final-2026-12-26.webm` with `motion-navigation-final-2026-12-26.json`. At 1280�800 CSS pixels on Windows 11/Chromium it shows landing, radar replay, sample dialog open/Escape close, synthetic login, project selection, populated dashboard, comparison, latency metric selection and mobile drawer Escape close. Recorded login status 200, 18 API responses and zero page errors.
 
 G4 remains **FAIL** until the owner/design reviewer accepts the remaining data-density and composition differences. These artifacts are review evidence, not approval.
+
+
+## Direct integrated comparison and motion pass - 2026-12-26, from c65d884
+
+The approved references in `docs/radar-atlas/screens/` were opened beside fresh screenshots captured from the running Compose application at the same 1672x941 CSS viewport. Browser: Chromium, Windows 11 host, device scale 1. Screenshot settings: CSS-pixel output, local synthetic account/data, no reference image used in the rendered page.
+
+| Screen | Reference-to-live measurement | Decision |
+|---|---|---|
+| Landing | Masthead rule is at y about 68 in both. Hero/workflow divider is at y about 548 in the reference and y about 549 live. Main action is about 392x60 px in both; radar circle radius is about 173-175 px and centers differ by about 4 px. The current page retains the real secondary "Inspect sample" action and owner/product footer details. | Geometry/artwork close; content additions are intentional. No further safe correction identified. |
+| Login | The new 1 px inset frame at 6 px now matches the reference frame. Main form/artwork divider, radar circle size and dish location are within roughly 10-12 px; live title begins about 6-9 px above the reference. | Frame defect fixed. Remaining small vertical alignment difference retained pending design acceptance. Before/after are `login-before-frame-1672x941.png` and `login-final-desktop-1672x941.png`. |
+| Dashboard | Sidebar is 176 px live vs about 174 px in the reference. KPI strip, historical chart/radar row and three activity groups occupy the same first-viewport positions. The live screenshot has actual 24-item runs, two recorded runs and current gate status; activity/quality point counts differ from the denser reference art. | Composition close. Data counts and current INCONCLUSIVE status come from the API; they are not replaced with reference values. |
+| Comparison | Header, five-part result strip, decision basis, paired scatter, uncertainty panel, metric evidence and item evidence keep the reference hierarchy. Current response has 2 metrics and 24 matched observations (10 on page 1); reference artwork shows 4 metrics and 1,379. | The API-backed difference is material but correct. No records or statistics were invented to imitate the reference. Human visual acceptance remains open. |
+
+Direct integrated screenshots: `live-integrated-landing-reference-1672x941.png`, `login-final-desktop-1672x941.png`, `live-integrated-dashboard-reference-1672x941.png`, and `live-integrated-comparison-reference-1672x941.png`. The approved source references were not edited. A 375x812 mobile comparison screenshot is `motion-comparison-mobile-375x812.png`; the Quality Gates mobile capture was taken after the drawer-close transition completed.
+
+The regenerated browser recording `radar-atlas-motion-navigation-final-2026-12-26.webm` is 5,188,964 bytes. Its JSON evidence records 49 API responses, successful login (200), zero JavaScript page errors and one expected pre-login `POST /api/v1/auth/refresh` 401 signed-out probe. Recorded actions include radar replay, sample dialog/Escape, real project switching, chart point hover with tooltip visible, Quality Gates navigation, metric switch from `exact_match` to `latency_ms`, and mobile drawer navigation. With `prefers-reduced-motion: reduce`, the replay animation duration computed to `1e-05s`.
+
+## Current issue disposition
+
+| Requirement | Finding | Action/evidence | Status |
+|---|---|---|---|
+| Login reference frame | Confirmed absent in the prior login capture. | Added a non-interactive, screen-reader-hidden 1 px frame; inspected same-size before/after and added a unit assertion. | Fixed |
+| Comparison metric switch | Recorder had assumed a metric value instead of using the API's available options. | Recorder now reads API-backed select options and switched `exact_match` to `latency_ms`. | Verified |
+| Mobile capture timing | Screenshot was captured during the 200 ms drawer close transition. | Recorder now waits for the dialog to close and the transition to settle before capture. | Fixed in evidence workflow |
+| CI encryption fixture | A static test-job `CRYPTO_MASTER_KEY` remained in current workflow and matched a historical CI detection. | Removed the literal and generate a per-run value with `openssl rand -base64 32` through `GITHUB_ENV`. | Fixed; backend verify rerun recorded in release ledger |
+| Visual acceptance | Remaining data-density difference reflects the actual 2-metric/24-pair report, not an implementation truncation. | Preserve API values and ask owner/design reviewer to accept or provide an approved representative fixture. | FAIL pending owner/design review |

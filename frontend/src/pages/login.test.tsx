@@ -38,6 +38,7 @@ describe("LoginPage", () => {
   it("places the submit button inside the form and submits on click", async () => {
     const user = userEvent.setup();
     renderLogin();
+    expect(screen.getByTestId("login-reference-frame")).toHaveAttribute("aria-hidden", "true");
     await fillCredentials(user);
 
     const form = screen.getByRole("form");

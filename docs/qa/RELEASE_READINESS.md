@@ -1,12 +1,12 @@
 # Release Readiness — 2026-12-11
 
-## Current local candidate addendum — 2026-12-26
+## Current local candidate addendum — 2026-12-27
 
-This is the current verification record for the isolated worktree on `codex/radar-atlas-implementation`, now at local checkpoint `e199590`. Earlier sections contain historical evidence; this addendum records fresh 2026-12-27 results and remaining release limits. No push or deployment was performed.
+This is the current verification record for the isolated worktree on `codex/radar-atlas-implementation`, now at local checkpoint `e592ee8`. Earlier sections contain historical evidence; this addendum records fresh 2026-12-27 results and remaining release limits. No push or deployment was performed.
 
 | Gate | Status | Current evidence and limits |
 |---|---|---|
-| G0 Repository/environment | PARTIAL | Isolated branch `codex/radar-atlas-implementation` at `e199590`; local MongoDB 7, Spring API and production frontend are healthy. Original checkout is untouched. Large pre-existing mixed worktree still needs path-by-path provenance review. |
+| G0 Repository/environment | PARTIAL | Isolated branch `codex/radar-atlas-implementation` at `e592ee8`; local MongoDB 7, Spring API and production frontend are healthy. Original checkout is untouched. Large pre-existing mixed worktree still needs path-by-path provenance review. |
 | G1 Backend correctness | PASS | Fresh `backend\\mvnw.cmd -B verify` under Temurin Java 21.0.13.1 on 2026-12-27: 282 tests, 0 failures/errors/skips; MongoDB 7 Testcontainers replica-set tests and actual browser-auth review passed; JaCoCo check met. First attempt inherited Java 25 and collided with the preview port 4174; rerun selected Java 21 and temporarily stopped the frontend container, then restored it. |
 | G2 Frontend functionality | PASS | Fresh `npm run lint`; `npm test -- --run`: 46/46; TypeScript/Vite production build passed. No package added. |
 | G3 Browser/navigation | PASS for tested cases | Focused authenticated workspace E2E rerun after inspecting and refreshing only comparison interval visual baselines: 3/3 passed across Chromium, Firefox and WebKit in 5.2 minutes. Persisted synthetic API project capture: 14 routes x 4 viewports, authenticated, zero browser errors or horizontal overflow. This is local synthetic-data integration evidence, not a production deployment. |

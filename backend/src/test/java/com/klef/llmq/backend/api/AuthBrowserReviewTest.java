@@ -18,9 +18,19 @@ import org.springframework.test.context.DynamicPropertySource;
 
 /** Runs the real frontend against this test's disposable Testcontainers-backed Spring context. */
 class AuthBrowserReviewTest extends AbstractIntegrationTest {
+    private static final int BROWSER_PORT = availablePort();
+
     @DynamicPropertySource
     static void browserOrigin(DynamicPropertyRegistry registry) {
-        registry.add("app.security.cors-allowed-origins", () -> "http://127.0.0.1:4174");
+        registry.add("app.security.cors-allowed-origins", () -> "http://127.0.0.1:" + BROWSER_PORT);
+    }
+
+    private static int availablePort() {
+        try (var socket = new java.net.ServerSocket(0, 0, java.net.InetAddress.getLoopbackAddress())) {
+            return socket.getLocalPort();
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException("Could not reserve a local port for the browser auth test", exception);
+        }
     }
     @Autowired UserRepository users;
     @Autowired PasswordEncoder passwordEncoder;
@@ -36,6 +46,7 @@ class AuthBrowserReviewTest extends AbstractIntegrationTest {
         browser.directory(new java.io.File("../frontend"));
         browser.redirectErrorStream(true);
         browser.environment().put("R7_API_BASE", "http://127.0.0.1:" + port + "/api/v1");
+        browser.environment().put("R7_FRONTEND_PORT", Integer.toString(BROWSER_PORT));
         browser.environment().put("VITE_API_BASE", "http://127.0.0.1:" + port + "/api/v1");
         browser.environment().put("R7_EMAIL", email);
         browser.environment().put("R7_PASSWORD", password);

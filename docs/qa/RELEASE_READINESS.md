@@ -2,10 +2,11 @@
 
 ## Current local candidate addendum — 2026-12-26
 
-This is the current verification record for the isolated worktree on `codex/radar-atlas-implementation`, based on `dbde4397eb542800ec6986b8f845c70e9a6c64a4` plus its pending local implementation/evidence changes. Final local commit and post-commit history scan are recorded below after commit. No push or deployment was performed.
+This is the current verification record for the isolated worktree on `codex/radar-atlas-implementation`, now at local checkpoint `e199590`. Earlier sections contain historical evidence; this addendum records fresh 2026-12-27 results and remaining release limits. No push or deployment was performed.
 
 | Gate | Status | Current evidence and limits |
 |---|---|---|
+| G0 Repository/environment | PARTIAL | Isolated branch `codex/radar-atlas-implementation` at `e199590`; local MongoDB 7, Spring API and production frontend are healthy. Original checkout is untouched. Large pre-existing mixed worktree still needs path-by-path provenance review. |
 | G1 Backend correctness | PASS | Fresh `backend\\mvnw.cmd -B verify` under Temurin Java 21.0.13.1 on 2026-12-27: 282 tests, 0 failures/errors/skips; MongoDB 7 Testcontainers replica-set tests and actual browser-auth review passed; JaCoCo check met. First attempt inherited Java 25 and collided with the preview port 4174; rerun selected Java 21 and temporarily stopped the frontend container, then restored it. |
 | G2 Frontend functionality | PASS | Fresh `npm run lint`; `npm test -- --run`: 46/46; TypeScript/Vite production build passed. No package added. |
 | G3 Browser/navigation | PASS for tested cases | Focused authenticated workspace E2E rerun after inspecting and refreshing only comparison interval visual baselines: 3/3 passed across Chromium, Firefox and WebKit in 5.2 minutes. Persisted synthetic API project capture: 14 routes x 4 viewports, authenticated, zero browser errors or horizontal overflow. This is local synthetic-data integration evidence, not a production deployment. |
@@ -14,16 +15,16 @@ This is the current verification record for the isolated worktree on `codex/rada
 | G6 Accessibility | BLOCKED for full manual acceptance | Automated axe-backed Playwright checks, tested keyboard flows, mobile drawer Escape/focus restoration, reduced-motion behavior and responsive reflow are covered. Native 200% browser zoom, human screen-reader review and complete rendered-state contrast/focus review remain operator checks in `MANUAL-RELEASE-CHECKLIST.md`. |
 | G7 Container integration | PASS locally | Final rebuilt frontend image and unchanged backend/MongoDB Compose services are healthy; frontend and backend run as `nginx` and `appuser`. Live smoke at `http://127.0.0.1:5180`: synthetic login HTTP 200, 18 API responses, zero page errors. Backend restart returned readiness `UP` after 5 polling attempts and frontend remained HTTP 200. Motion/video evidence is in `final-visual-review/radar-atlas-motion-navigation-final-2026-12-26.webm` and matching JSON. |
 | G8 Operations | BLOCKED for production acceptance | Synthetic local Compose evidence only. Target ingress/proxy trust, vault/KMS, distributed production topology, real backup retention/restore and rollback need authorized staging/operator evidence. |
-| G9 Statistical integrity | PASS for covered checks | Backend known-answer and statistical tests are part of the 272-test verification. Comparison fixture shows 24 API-backed matched pairs with 10 loaded rows per page; report-level totals remain distinct from item-level loaded counts. Metric-aware formatting displays quality in %/pp and latency in ms. |
-| G10 Documentation/reproducibility | PASS for local handoff after this addendum | Exact tests, local URL, screenshot inventory, scan/SBOM paths and manual operator checklist are recorded here and in the visual review inventory. |
+| G9 Documentation/delivery | PARTIAL | This ledger and `docs/PROGRESS.md` record current evidence; statistical correctness passed within the 282-test backend suite. Historical evidence and operator deployment details remain across existing docs; the full dirty worktree and evidence inventory still require final provenance review. |
 
 **Overall local release verdict: BLOCKED.** G4 owner/design acceptance, G5 historical key provenance/rotation, G6 human/native accessibility evidence, and G8 production operations evidence remain open. This is not production approval.
 
 ### Current local entry points and commands
 
-- Live integrated UI: `http://127.0.0.1:5180` (isolated synthetic test stack).
-- Backend readiness: `http://127.0.0.1:18080/actuator/health`.
-- Frontend: from `frontend`, run `npm ci`, `npm run dev -- --host 127.0.0.1 --port 5180` when the Compose stack is not in use.
+- Live integrated UI: `http://127.0.0.1:4174` (isolated local Docker preview).
+- Backend readiness: `http://127.0.0.1:8080/actuator/health`.
+- MongoDB 7 replica-set: `127.0.0.1:27017` (owned local Docker volume).
+- Frontend dev server: from `frontend`, run `npm ci`, then `npm run dev -- --host 127.0.0.1 --port 4173` when the production container is not in use.
 - Backend verification: from `backend`, set `JAVA_HOME` to a Java 21 installation and run `.\mvnw.cmd -B verify`.
 
 ## Historical handoff record

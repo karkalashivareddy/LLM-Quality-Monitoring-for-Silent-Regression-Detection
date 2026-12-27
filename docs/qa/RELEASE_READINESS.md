@@ -6,9 +6,9 @@ This is the current verification record for the isolated worktree on `codex/rada
 
 | Gate | Status | Current evidence and limits |
 |---|---|---|
-| G1 Backend correctness | PASS | `backend\\mvnw.cmd -B verify`, explicitly run with Temurin Java 21.0.13.1; 272 tests, 0 failures/errors/skips; JaCoCo checks met. Disposable MongoDB 7 replica-set tests. Full log: `backend/target/release-final-java21.log`; Java version: `backend/target/release-java-version.txt`. |
-| G2 Frontend functionality | PASS | `npm test -- --run`: 41/41; `npm run lint`: pass; `npm run build` (TypeScript + Vite): pass; `npm audit --audit-level=low`: 0 vulnerabilities. |
-| G3 Browser/navigation | PASS for tested cases | Final full Playwright run: `npm run test:e2e -- --workers=1 --trace=off --output=test-results/final-verified-all-browsers-20261226`, 42/42 passed across Chromium, Firefox and WebKit. Covers public routes, authentication error flow, project context and navigation failure/recovery, motion/reduced motion, responsive states, accessibility assertions and the authenticated workspace journey. |
+| G1 Backend correctness | PASS | Fresh `backend\\mvnw.cmd -B verify` under Temurin Java 21.0.13.1 on 2026-12-27: 282 tests, 0 failures/errors/skips; MongoDB 7 Testcontainers replica-set tests and actual browser-auth review passed; JaCoCo check met. First attempt inherited Java 25 and collided with the preview port 4174; rerun selected Java 21 and temporarily stopped the frontend container, then restored it. |
+| G2 Frontend functionality | PASS | Fresh `npm run lint`; `npm test -- --run`: 46/46; TypeScript/Vite production build passed. No package added. |
+| G3 Browser/navigation | PASS for tested cases | Focused authenticated workspace E2E rerun after inspecting and refreshing only comparison interval visual baselines: 3/3 passed across Chromium, Firefox and WebKit in 5.2 minutes. Persisted synthetic API project capture: 14 routes x 4 viewports, authenticated, zero browser errors or horizontal overflow. This is local synthetic-data integration evidence, not a production deployment. |
 | G4 Visual fidelity | FAIL pending owner/design acceptance | Matching 1672×941 CSS-pixel landing, login, dashboard and comparison captures are in `final-visual-review/`. Dashboard activity now returns to the first viewport; comparison item evidence starts within the first viewport. Landing composition is close. The reference depicts 4 metrics and 1,379 items while the supported synthetic review scenario has 2 metrics and 24 verified pairs; production data is not fabricated. Remaining reference composition/data-density differences and subjective owner approval remain. |
 | G5 Security | BLOCKED for complete secret assurance | Current candidate-tree Gitleaks v8.30.1 scan: no findings (26,161,937 bytes). Full history scan via a temporary read-only mirror covered 60 commits / 18,764,005 bytes and found 4 `generic-api-key` detections across 3 historical files: test `master-key`, CI `CRYPTO_MASTER_KEY`, and local-profile `master-key` values in commits `10de9e6`, `1fab4e1`, and `0ade865` (the test line also triggered a base64 decode finding). Raw values are omitted from `docs/qa/security-evidence/gitleaks-history-final-20261226.redacted.json`. They appear to be test/local master-key configuration, but their provenance and whether any were ever used outside disposable environments cannot be established from this workspace. Current tree has no matching findings. The project owner/operator must confirm provenance and rotate any potentially used key; removing them from history would require a separately authorized history rewrite, which was not performed. Final Docker Scout v1.28.0 scans: backend 238 packages/0 findings at `sha256:74574e4ed2349d96f01dff7ec2988b07741faade4b16245888f9139f5c546318`; frontend 22 packages/0 findings at `sha256:a77c3196b5bbf8ef3a00f8acb80dfe70b875707ad6bb3601e1ca51d4d0c61936`. Reports and SPDX SBOMs: `docs/qa/security-evidence/*release-candidate-20261226*`. |
 | G6 Accessibility | BLOCKED for full manual acceptance | Automated axe-backed Playwright checks, tested keyboard flows, mobile drawer Escape/focus restoration, reduced-motion behavior and responsive reflow are covered. Native 200% browser zoom, human screen-reader review and complete rendered-state contrast/focus review remain operator checks in `MANUAL-RELEASE-CHECKLIST.md`. |
@@ -344,3 +344,73 @@ Branch under test: `codex/radar-atlas-implementation`, based on the fetched `mai
 | G10 Documentation | PASS | This ledger, `docs/PROGRESS.md`, visual inventory and manual operator checklist are updated. |
 
 Overall release verdict: **BLOCKED**. Push authorization does not turn the unresolved visual, key-provenance, manual-accessibility or production-operation gates into PASS.
+
+## Dedicated frontend creative pass — 2026-12-26 (interim; release not ready)
+
+| Gate | Current result | Evidence and remaining scope |
+|---|---|---|
+| G1 Backend | Previously PASS; not rerun in this frontend-only pass | The latest recorded Java 21 Maven/JaCoCo evidence is retained. No backend or statistical implementation changed in this pass. |
+| G2 Frontend | IN PROGRESS | Final oxlint pass; 43/43 unit tests; TypeScript/Vite production build. `npm audit` was not rerun in this pass. |
+| G3 Browser/workflows | IN PROGRESS | 21/21 landing/login tests across Chromium, Firefox and WebKit; mobile overflow, sample dialog, public nav, animation and reduced-motion checks pass. The complete authenticated route/workflow suite was not rerun. |
+| G4 Visual | FAIL | Hero/login artwork, full-page desktop/mobile screenshots and video evidence were inspected. Authenticated designs were not freshly rendered after dashboard/sidebar source edits; route-wide design acceptance is incomplete. |
+| G5 Security | PENDING final-tree scan | No security source change was made in this visual pass. Existing recorded source/history scans remain prior evidence and need a post-change current-tree scan. |
+| G6 Accessibility | BLOCKED | Public axe checks pass across Chromium/WebKit after fixing the entrance contrast failure; Firefox functional check passes (axe skipped by existing documented engine incompatibility). Native 200% zoom and human assistive-technology checks remain missing. |
+| G7 Local integration | BLOCKED for current candidate runtime | Docker engine pipe is unavailable, Docker Desktop is absent at the standard install path, MongoDB 8.3 is stopped, and app ports 18081/5181 are closed. Previous integration evidence is retained but does not verify the latest shared/dashboard source. |
+| G8 Production operations | BLOCKED | No target production infrastructure or owner credentials are available. |
+| G9 Statistical integrity | Previously PASS; not rerun | The paired algorithms and backend code were not changed. Existing statistical known-answer, property and JaCoCo evidence is retained. |
+| G10 Documentation/evidence | PASS for this checkpoint | `PROGRESS.md`, the remediation register, artwork inventory, motion review and visual evidence index were updated. |
+
+Overall release verdict: **BLOCKED**. The 21 browser checks prove the public portion only, not every real authenticated workflow or visual route.
+
+### Public responsive evidence update — 2026-12-26
+
+The complete public-page browser run passed **21/21** after the responsive sign-in plate change (7 each in Chromium, Firefox and WebKit). It asserts the login artwork is visible at 1672, 768 and 375 CSS pixels, the frame only appears at the wide breakpoint, and public landing/login documents do not overflow horizontally. Full-page desktop and tablet captures are now present; the mobile recording includes the sign-in/art transition. G3 is still IN PROGRESS for the complete product because authenticated workflows were not run against this unavailable runtime. G4 remains FAIL. No overall readiness change.
+
+### Production preview measurements — 2026-12-26
+
+The actual production bundle has a six-run local Chromium sample at desktop/mobile sizes: median FCP/LCP 812ms/724ms and CLS 0, with raw results in the visual-review JSON. Lighthouse is not installed and no CPU/frame-time profile exists. This adds evidence but does not close formal performance/accessibility gates.
+
+### Authenticated visual checkpoint — 2026-12-26
+
+| Gate | Latest result | Evidence and remaining scope |
+|---|---|---|
+| G1 Backend correctness | **Prior PASS; not rerun** | Last recorded Java 21/MongoDB 7 verify was 272/272 with JaCoCo thresholds met. No backend code changed in this visual follow-up. |
+| G2 Frontend functionality | **PASS for current frontend** | oxlint PASS, Vitest 43/43, TypeScript/Vite build PASS. Latest Chromium workspace route run is 1/1 after the dashboard tablet capture addition. |
+| G3 Browser/navigation | **PASS for tested UI cases** | Public E2E remains 21/21 in Chromium/Firefox/WebKit. The authenticated synthetic route suite passed 3/3 across the engines, with desktop/tablet/mobile captures and 320–1920px overflow checks; a final Chromium-only run verifies the separately captured dashboard tablet page. This is not live API evidence. |
+| G4 Visual fidelity | **FAIL pending owner/design acceptance** | Authenticated routes now have desktop/tablet/mobile renders and reviewed dashboard, comparison and gate compositions. Approved-reference differences remain; synthetic data density is not replaced with invented production data. |
+| G5 Security | **BLOCKED for complete secret assurance** | Prior current-tree scan found no leak; the historical scan still has unresolved key provenance. Current-tree scan after the latest UI/test edits is still due. |
+| G6 Accessibility | **PARTIAL; human acceptance blocked** | Automated axe checks, keyboard navigation, drawer Escape/focus return, responsive overflow and reduced-motion checks pass in tested routes. Native 200% zoom and human screen-reader/contrast review remain. |
+| G7 Container integration | **Historical PASS; current candidate rerun blocked** | Previous isolated Compose smoke passed, but this host now has no reachable Docker daemon or API/Mongo listener. Current API-backed login cannot be demonstrated here. |
+| G8 Operations | **BLOCKED for production acceptance** | Target ingress, vault/KMS, backup retention/restore and rollback require authorized production/staging infrastructure. |
+| G9 Statistical integrity | **Prior PASS; not rerun** | Last backend known-answer/statistical verification and the synthetic comparison UI values remain recorded; no statistical code changed in this visual follow-up. |
+| G10 Documentation/reproducibility | **PASS for this checkpoint** | PROGRESS, issue register, remediation register and visual inventory now identify current evidence and the local API limitation. |
+
+The workspace recording `final-visual-review/radar-atlas-workspace-walkthrough-2026-12-26.webm` is an 85-second browser recording from synthetic Playwright API routes. It demonstrates UI navigation and comparison evidence behavior, not authenticated persistence against the backend. Fresh landing, mobile and reduced-motion recordings were also recaptured on the current frontend. The local UI is serving at `http://127.0.0.1:4173/`; there is no local API service, `.env`, or account to provide. The overall release verdict remains **BLOCKED**.
+
+### Current owner transition — 2026-12-26
+
+| Gate | Current status | Direct evidence / scope |
+|---|---|---|
+| G0 Preflight/worktree | PASS | Isolated candidate at `d8d10d7`; original main checkout and user artifacts preserved. Candidate diff remains broad and uncommitted. |
+| G1 Backend/statistics | PENDING current rerun | Previously recorded backend verification is historical. No backend code changed in this visual pass; local Mongo/Docker is unavailable. |
+| G2 Frontend checks | PASS | Latest lint, 10 files/44 Vitest tests, and TypeScript/Vite production build all pass. |
+| G3 Routes/API workflows | IN PROGRESS | Public route checks and responsive matrix pass. Login/refresh proxy fails `ECONNREFUSED` because port 8080 has no backend listener; authenticated workflow is not currently verifiable. |
+| G4 Visual acceptance | FAIL | Fresh screenshots/videos are under `final-visual-review/urgent-correction-2026-12-26/`. Reference and owner acceptance, plus authenticated current-runtime review, remain. |
+| G5 Security | PENDING full current candidate scan | Auth behavior preserved; no fallback or credentials added. Prior source/backend evidence is not represented as a new full scan. |
+| G6 Accessibility | IN PROGRESS | Axe spot checks on landing/login/sample had zero violations; responsive/reduced-motion checks passed. Native 200% zoom, authenticated routes and human screen-reader review remain. |
+| G7 Integrated runtime | BLOCKED locally | Vite is at `http://127.0.0.1:4174/`; Spring/Mongo/Docker unavailable. No successful sign-in is claimed. |
+| G8 Deployment operations | BLOCKED | Vercel URL was unreachable. Authorized staging ingress, production secrets/KMS, backup, rollout and rollback access unavailable; no deploy attempted. |
+| G9 Evidence/handoff | IN PROGRESS | Progress, remediation and this gate table updated. Diff provenance/staging and complete authenticated evidence remain. |
+
+Fresh focused frontend verification: lint PASS; 44/44 tests PASS; production build PASS. At 320, 375, 390, 768, 1024, 1280, 1440 and 1920 CSS px, Chromium/Firefox/WebKit checks found no horizontal document overflow; reduced-motion reports no animation on tested public routes. These checks do not establish full-product release readiness.
+
+Cross-browser regression follow-up (2026-12-26): corrected test locators now match “Inspect a sample” and “Replay sample calculation”; targeted route/dialog checks passed 6/6 across Chromium/Firefox/WebKit. The earlier full 21-case run had 13 pass / 8 fail. Three still-relevant visual baseline mismatches are recorded under Playwright `test-results/`: desktop landing, mobile landing, and the same baseline assertion in the sample test (roughly 7–11% pixel difference, small full-page height changes). Baselines remain unchanged pending a human review. Do not treat the targeted 6/6 as full-suite pass.
+
+The full public suite was subsequently rerun with snapshot update disabled and passed **21/21**: Chromium 7/7, Firefox 7/7, WebKit 7/7. Landing/login visual comparisons, sample dialog, mobile navigation/anchors, responsive overflow, replay/reduced-motion and uncaught-page-error checks passed. Snapshot files were refreshed after native-resolution review of the expected/current diff. This closes the public-page regression only; authenticated API integration, owner visual acceptance and production gates remain open.
+
+### One-hour owner update — 2026-12-26
+
+- Current front-end gates: G2 PASS (lint, 44 unit tests, TypeScript/Vite build); G3 public 21/21 across three browsers and fixture-backed workspace 18/18, with the post-change comparison route 3/3. These are UI fixture checks; actual API integration is blocked. G4 remains FAIL pending full reference/owner acceptance. G6 is partial: tested axe/public routes and keyboard/focus cases pass, but native 200% zoom/human assistive-tech coverage is missing.
+- G1/G5 are historical or pending a new whole-repo run; this pass did not change statistical/backend source. G7 is blocked in this host due unavailable Docker/backend. G8 remains blocked for staging/production credentials and operations. G9 docs are updated; broad diff provenance and safe commits remain.
+- Latest front-end build passes; no Lighthouse or animation frame-time trace was collected this hour. Do not use transfer/build size as a runtime performance claim.
+- Vercel rewrite/configuration is not present in the repo; Vercel dashboard configuration is unknown and the host could not be reached. Existing container Nginx /api/ reverse proxy is not a Vercel/Render deployment. Deployment readiness is not claimed.

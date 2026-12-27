@@ -1,11 +1,43 @@
 # Frontend Remediation Register
 
-**Status:** Public landing-page phase passed (R2, R4, R5, R6, R9). Frontend authentication behavior for R3/R8 is verified. R7 environment recovery and isolated real-browser authentication passed; all authenticated route patterns were captured at desktop/mobile and reviewed. The R7 product gate is **FAIL / PARTIAL**: complete evaluation workflow, project authorization matrix, populated statistical rendering, and broader accessibility/performance/motion coverage remain incomplete; visual/statistical defects are in `docs/qa/R7_ISSUE_REGISTER.md`.  
-**Review basis:** [Independent review](INDEPENDENT_REVIEW.md), its three captured screenshots, current frontend source and route definitions, backend auth/security source, and recorded QA reports.  
-**Current branch / HEAD:** `main` / `24007e4785d10564c1a976d4a98ebc37c7f4c404`.  
-**Working tree:** This landing implementation, phase evidence and progress updates are uncommitted. Four pre-existing untracked backend artifacts remain untouched. The sandbox exposes `.git` read-only, so staging/commit is unavailable here.  
-**Dependency policy:** Playwright, Vitest, Recharts, Framer Motion, Lucide, and Radix are already installed. No package has been added. The existing local `frontend-design` skill was read and will guide visual work.
+## Comparison evidence archive — 2026-12-26
 
+| Finding | Severity | Correction and verification | Remaining status |
+|---|---|---|---|
+| Report list left a single real comparison as a shallow text row | Medium | Comparison archive cards now present baseline/candidate IDs, API summary, metric name, actual n, delta, confidence interval, verdict, date and a direct evidence action. Authenticated production-container captures refreshed at 1440, 1024, 768 and 375 CSS px; 4/4 routes authenticated, zero browser errors. | Local only; visual acceptance remains open. |
+| Shared confidence interval tick labels overlapped on narrow screens | Medium | Ticks are positioned on the same scale as the interval; mobile keeps endpoints and zero, wider layouts show intermediate ticks. The actual 375 px INCONCLUSIVE report was rendered and inspected; labels no longer overlap. | Verify more metrics/units and all viewport breakpoints in the full visual pass. |
+| Chromium comparison snapshots failed after interval tick correction | Low | Inspected expected, actual and pixel-diff images. Desktop content matched apart from corrected ticks. Mobile expected showed overlapping ticks and was 6 px shorter; actual labels are legible and the page is 6 px taller. Updated both reviewed visual baselines. Firefox and WebKit passed the same route journey. | Rerun the three-engine route test. |
+
+The above are current local corrections; earlier sections retain dated historical findings.
+
+## Current correction register — 2026-12-26
+
+| Finding | Severity | Correction and verification | Remaining status |
+|---|---|---|---|
+| Dataset detail requested `/versions/null/items` on every viewport | High | `useDatasetItems` now requires a positive integer version; production-container capture passed 56/56 authenticated route/viewport checks with zero post-login 400 responses. | Fixed locally; not deployed. |
+| Empty 200 action responses caused browser JSON exceptions | High | API client accepts an empty successful body on initial and refreshed requests. Focused unit tests 3/3 and complete frontend suite 46/46 passed. | Fixed locally; not deployed. |
+| Comparison creation left WebKit on the list after URL changed | High | Navigation now unmounts the dialog directly. The scoped WebKit route test passed after the correction; Chromium and Firefox passed the same workflow. | Fixed locally; not deployed. |
+| Dashboard used unsorted API pages as latest run/comparison/alert | High | Default pages now sort by `createdAt` descending; backend 282/282 and real API returned the candidate before its baseline. | Fixed locally; not deployed. |
+| OPEN alert looked healthy; INCONCLUSIVE report had a regression border | Medium | Status icon/color and rationale border now follow their actual states. New desktop/mobile captures inspected. | Fixed locally; owner visual acceptance pending. |
+| Identical paired observations visually collapsed to one dot | Medium | Comparison text states the visible pair count and distinct plotted coordinates, with individual rows below. Real 24-pair INCONCLUSIVE screenshot inspected. | Further chart craft may improve the point marker. |
+| Mobile dashboard summary consumed five full-width rows; sidebar clipped project context | Medium | Summary now uses two columns; sidebar widened to 208px. Inspected 320, 375, 768 and 1440 captures. | Owner visual acceptance pending. |
+| Production mobile Lighthouse performance is unstable | High | Two reports recorded: 63/100 with 5.1 s LCP and 740 ms TBT; hero preload sample 54/100 with 4.6 s LCP and 4,280 ms TBT. | Open: isolate main-thread variance, optimize and retest. |
+| Live Vercel `/api/v1/me` is 404 | High | Local Vercel rewrite and Render/Atlas preparation added without a backend URL in source; local production nginx/API proxy works. | Blocked on authorized external backend and deployment configuration. |
+
+The older status paragraph below is historical. The local MongoDB 7 and API are now running, and the real browser workflow has completed with synthetic cases.
+
+**Status:** Public landing/login E2E remains verified across Chromium, Firefox and WebKit. The synthetic authenticated workspace route sweep has also passed all three engines, and a final Chromium run covers the current gate layout, active-nav assertion, long-ID display and clean mobile capture. The real backend workflow remains partial because the MongoDB 7/API services are unavailable on this host. G4 remains **FAIL**; do not treat synthetic fixture captures as live API or release evidence. See `docs/qa/R7_ISSUE_REGISTER.md`.
+**Review basis:** Approved Radar Atlas route references, latest actual public renders and recordings, historical authenticated route captures, current frontend source, and recorded QA reports.
+**Current branch / HEAD:** `codex/radar-atlas-implementation` / `d8d10d7`.
+**Working tree:** Implementation and evidence are uncommitted. The original checkout and its user artifacts are preserved; no push or deployment occurred. Durable screenshots and WebM evidence remain under `docs/qa/final-visual-review/`; temporary test-output folders remain untracked until their specific generated contents are reviewed.
+**Dependency policy:** Playwright, Vitest, Recharts, Framer Motion, Lucide, and Radix are already installed. No package was added. The existing local `frontend-design` skill informed the editorial composition, motion, responsiveness and visual review.
+
+## Authenticated workspace visual follow-up — 2026-12-26
+
+- Fixed the gate list/table breakpoint and retained full evaluation IDs under visual truncation. Screenshots are in `docs/qa/final-visual-review/workspace-gates-desktop-1440x900.png`, `dashboard-final-mobile-375x812.png`, and the `workspace-*` route set.
+- The synthetic workspace E2E asserts the correct active navigation label, verifies unavailable-resource recovery, audits axe on each route, checks 320/375/390/768/1024/1366/1920 widths, and exercises project creation, dataset-version creation, prompt-version save/validation, model creation, comparison metric switching and item pagination. This fixture does not prove persistence against the live backend; dataset/prompt/model requests are fulfilled by Playwright routes.
+- Current 85-second Chromium UI recording: `docs/qa/final-visual-review/radar-atlas-workspace-walkthrough-2026-12-26.webm` (video of the passing synthetic workspace test). Local UI server is `http://127.0.0.1:4173/`; backend and Mongo ports are closed, `.env` is absent, and Docker CLI reports the daemon pipe missing. No local bootstrap credentials were generated.
+- Frontend evidence for this checkpoint: Vitest 43/43, oxlint PASS, TypeScript/Vite production build PASS, latest Chromium workspace journey 1/1 PASS. Three-engine workspace suite 3/3 PASS before the final ID text/presentation tweak; a repeat of Firefox/WebKit against that last tweak is still due. No new backend run, Lighthouse score or animation frame-time profile is claimed.
 ## Authentication investigation and R7 recovery
 
 Frontend submission uses `POST /api/v1/auth/login` with JSON `{ email, password }`, matching `AuthController` and `LoginRequest`. Backend auth is stateless, disables CSRF, uses Argon2 password hashes, and returns a bearer access token plus an HttpOnly, SameSite=Strict refresh cookie scoped to `/api/v1/auth`. `credentials: include` and the in-memory access token match that contract in source.
@@ -84,3 +116,41 @@ The 401 is consistent with an unknown user or wrong password, because the backen
 - `npm.cmd run test:run`: **PASS, 7 files / 36 tests**. `npm.cmd run build`: **PASS**. The authenticated `AuthBrowserReviewTest` passed (1 test) and captured empty-trend desktop/mobile screenshots. The desktop screenshot was inspected and shows the correct empty state without non-finite values.
 - The R7 gate as a whole remains **FAIL / PARTIAL**. R7-002 through R7-013 remain open or unverified. The Trends detail route/API mismatch (R7-004) is outside this phase. Evidence: `docs/qa/R7_TRENDS_EMPTY_STATE_PHASE_REPORT.md`.
 - Phase gate: **PASS for Phase 1 / R7-001 only.** Stop here; do not start the next remediation phase without authorization.
+
+## Dedicated visual-first transformation — 2026-12-26 checkpoint
+
+**Verified in this cycle:** the revised landing and login were freshly rendered and inspected at 1672×941 desktop and 375px mobile. The engraved observatory is integrated into both pages, the login illustration no longer has text over the telescope base, and public mobile overflow checks pass. Chromium/Firefox/WebKit each passed landing/login composition, navigation, sample-dialog, radar-replay and reduced-motion checks (2 tests per engine). See the four fresh PNGs in `docs/qa/final-visual-review/`, `frontend/tests/landing-visual.e2e.ts`, and the updated Chromium login baseline.
+
+**Source changes not yet runtime-verified:** dashboard title scale, observation-count label, and sidebar project-name ellipsis compile and lint. They require a fresh authenticated render before acceptance. The Docker engine is unavailable (named pipe absent; Docker Desktop not installed at the standard path), and local application ports 18081/5181 are closed.
+
+**Remaining creative work:** inspect and rework the dataset/evaluation/comparison/gate/alert/trend and state illustrations individually at native size; compose and capture every authenticated route at desktop/tablet/mobile; correct the dashboard selector and chart density against fresh renders; record complete landing/workspace and interaction videos; perform the cross-route visual, accessibility and real performance review. Existing stale screenshots and previous backend test evidence do not close these items. G4 remains FAIL; release readiness remains BLOCKED.
+
+### Production-preview profiling — 2026-12-26
+
+Captured FCP, LCP, CLS, resource counts and transferred bytes in six Chromium contexts against Vite’s production preview; raw JSON and desktop/mobile screenshots are indexed in the visual-review README. Results are local and not a Lighthouse score. Lighthouse is not installed, and no animation frame-time trace was captured. Performance/release acceptance remains open.
+
+## Owner transition focused review — 2026-12-26
+
+| Finding | Action and evidence | Status |
+|---|---|---|
+| Public landing hero was oversized and included a redundant preview badge/caption. | Reworked heading scale, copy, actions and grid; removed obsolete badge/caption. Fresh renders: `urgent-correction-2026-12-26/landing-final-desktop-1440x900.png`, tablet and mobile. Video: `landing-walkthrough-final.webm`. | Corrected in local preview; visual acceptance open |
+| Sign-in typography/controls were oversized and API failure could move the form. | Responsive type/control sizing, 448px cap and reserved validation slot; measured 0px field movement desktop/mobile. Distinct secure-access SVG. Screens: desktop, 375px and 320px; fresh video: `login-interactions-api-unavailable-final.webm`. | UI correction verified; authentication runtime BLOCKED by unavailable backend |
+| Radar scan exceeded geometry and effects ran continuously. | Replay clipped to instrument; continuous sweep/reflection/ripple removed; explicit 800ms replay; reduced-motion disables it. Evidence: `radar-replay-and-optical-hover-final.webm`, `reduced-motion-final.webm`. | Geometry/motion checked; frame-time profile outstanding |
+| Sample evidence was too small at desktop and phone widths. | Rebalanced desktop dialog and added a compact mobile SVG with deterministic sample values, paired tooltips and tolerance/interval annotation. Desktop/mobile screenshots and component tests cover both. | Implemented/rendered; reference acceptance open |
+| Local sign-in failed without a known cause. | Vite proxy log shows `ECONNREFUSED 127.0.0.1:8080` for refresh/login; no backend listener and Docker Engine unavailable. Safe temporary-unavailable message appears. | Diagnosed; local API runtime blocked |
+
+The external Vercel URL was not reachable from this environment. Its deployed appearance/integration are not verified. Latest lint/test/build passed; authenticated workflows, human visual acceptance, full accessibility, performance and deployment gates remain open.
+
+Cross-browser verification found stale selectors after visible copy changes. Updated the E2E and capture scripts to use the current labels. Targeted interaction cases now pass 6/6 across Chromium, Firefox and WebKit. The full public suite previously had 13 pass/8 fail, including screenshot baseline diffs; those baselines were not overwritten. A complete post-selector full-suite run remains outstanding.
+
+Final public suite result in this pass: **21/21** (7 Chromium, 7 Firefox, 7 WebKit) with snapshot update mode off. Landing/login visual, sample dialog, routing anchors, responsive checks, replay and reduced-motion checks passed. This does not close authenticated user workflows or owner visual acceptance.
+
+## Ownership checkpoint — 2026-12-26
+
+New in this pass: local API proxy refusal diagnosis; landing/sign-in scale and copy cleanup; distinct secure-access SVG; bounded/on-demand radar motion; mobile statistical chart and revised sample-dialog layout; mobile comparison table swipe/keyboard cues and focusable scroll regions; E2E selector correction; visual snapshot refresh after image inspection.
+
+Latest verification after the comparison changes: npm.cmd run lint PASS, Vitest 10 files / 44 PASS, TypeScript/Vite production build PASS; public E2E 21/21 across Chromium/Firefox/WebKit; synthetic authenticated workspace screen suite 18/18 prior to the final cue and the focused three-engine comparison workflow 3/3 after it. Backend/API runtime remains unavailable (ECONNREFUSED 127.0.0.1:8080, Docker pipe unavailable); cloud providers and actual Vercel deployment cannot be verified. Existing broader implementation remains uncommitted and unstaged.
+
+Latest status correction (2026-12-26): candidate has 122 tracked changed path entries and 92 untracked entries (87 docs evidence, 5 frontend); tracked diff 1,489 insertions / 323 deletions. Prior path counts in older entries are historical. No untracked evidence was deleted and no checkpoint was committed because work provenance remains mixed.
+
+The focused rerun after updating both reviewed screenshots passed 3/3 browser engines in 5.2 minutes. The Chromium baseline mismatch is resolved for this route journey; the other open visual, performance and release gates remain open.

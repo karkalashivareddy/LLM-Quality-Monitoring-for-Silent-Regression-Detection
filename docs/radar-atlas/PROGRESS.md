@@ -594,6 +594,8 @@ This is the current hardening evidence register; earlier entries describe histor
 | Docker backend prefetch | FIXED | Removed redundant Maven go-offline step | Both images built; isolated MongoDB, API and frontend healthy with temporary external network override |
 | Frontend CSP | FIXED | Removed unsafe-inline from script-src in nginx and Vercel | Built browser smoke had no CSP violation; running nginx curl header confirms script-src self |
 | Vercel routes plus headers | NOT A BUG | Configuration retained | Current platform configuration supports both |
+| Vercel header application and API fallback | FIXED | Header routes run with continue before proxy; SPA fallback excludes `/api/` | Live Vercel `/` returns CSP and frame policy; `/api/v1/me` returns 404 and private no-store when no backend is configured |
+| Public-page accessibility | FIXED | Interactive mobile SVG exposed as labelled group with focusable points | Built public routes `/`, `/login`, 404: axe zero serious/critical with reduced motion; three focused Playwright tests passed |
 | Real local workflow | FIXED | Existing mock-provider stack used in real browser | Two completed 24-item runs and INCONCLUSIVE comparison; no alert claimed |
 | Visual snapshots and Linux baselines | UNVERIFIED | Existing Windows login baseline retained | About 3% mismatch; matching Linux image unavailable locally |
 | Firefox/WebKit and manual screen-reader review | UNVERIFIED | No assertion made | Not rerun on this candidate |

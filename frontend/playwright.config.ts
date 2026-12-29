@@ -11,7 +11,7 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: "**/*.e2e.ts",
   testIgnore: "**/r7-auth.e2e.ts",
-  fullyParallel: true,
+  fullyParallel: false,
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:4173",
@@ -26,7 +26,7 @@ export default defineConfig({
   webServer: {
     command,
     url: "http://127.0.0.1:4173",
-    reuseExistingServer: true,
+    reuseExistingServer: false,
     timeout: 30_000,
   },
 });

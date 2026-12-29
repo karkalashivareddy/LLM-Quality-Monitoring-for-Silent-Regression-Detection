@@ -11,7 +11,7 @@ const comparison = { id: "comparison-qa-1", baselineRunId: "run-baseline", candi
 const createdComparison = { ...comparison, id: "comparison-created" };
 const pairedRunItems = (runId: string, score: number, status: string) => Array.from({ length: 24 }, (_, index) => ({
   id: `${runId}-item-${index + 1}`,
-  datasetItemId: `case-${String(index + 1).padStart(2, "0")}`,
+  datasetItemId: index === 9 ? `case-10-${"paired-evidence-".repeat(8)}` : `case-${String(index + 1).padStart(2, "0")}`,
   input: index === 0 ? "Synthetic test prompt" : `Synthetic comparison case ${index + 1}`,
   expectedOutput: "Synthetic expected answer",
   output: `Synthetic ${status.toLowerCase()} answer ${index + 1}`,
@@ -146,6 +146,12 @@ test("Phase 14 comparison notebook uses only reported and matched evidence", asy
   for (const width of [1024, 768, 390, 375, 320]) {
     await browser.setViewportSize({ width, height: 850 });
     await expect.poll(() => browser.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
+    if (width === 390) {
+      await browser.getByRole("button", { name: "Previous", exact: true }).last().click();
+      const longId = browser.locator(".atlas-pair-select").filter({ hasText: "case-10-" });
+      await expect(longId).toHaveAttribute("title", /case-10-paired-evidence-/);
+      expect(await longId.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThan(30);
+    }
     if (width === 768) await browser.screenshot({ path: resolve(evidenceDirectory, "phase14-report-tablet-synthetic.png"), fullPage: true });
     if (width === 390) await browser.screenshot({ path: resolve(evidenceDirectory, "phase14-report-mobile-synthetic.png"), fullPage: true });
   }

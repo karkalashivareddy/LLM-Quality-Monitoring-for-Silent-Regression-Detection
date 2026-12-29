@@ -1438,7 +1438,7 @@
 .atlas-comparison-hero > div:nth-child(2){padding-left:130px}
 .atlas-pair-tooltip{display:grid;gap:3px;max-width:260px;padding:9px 11px;border:1px solid #a1844b;background:#fff9ed;box-shadow:0 6px 20px #192d2422;color:#102d20;font:12px Georgia,serif;overflow-wrap:anywhere}
 .atlas-pair-row--selected{background:#e8eddc!important;box-shadow:inset 3px 0 #346e4b}
-.atlas-pair-select{max-width:230px;overflow-wrap:anywhere;text-align:left;text-decoration:underline;text-decoration-color:#a1844b;text-underline-offset:3px}
+.atlas-pair-select{display:block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;text-decoration:underline;text-decoration-color:#a1844b;text-underline-offset:3px}
 .atlas-pair-select:focus-visible{outline:2px solid #17452e;outline-offset:2px}
 .atlas-comparison-missing{padding:25px;border:1px solid #c7b797;background:#fff9ed}.atlas-comparison-missing h1{font:700 1.7rem Georgia,serif;color:#102d20}.atlas-comparison-missing p{margin:8px 0 18px}.atlas-comparison-missing a{text-decoration:underline;color:#17452e}
 @media(max-width:700px){.atlas-comparison-archive-header{min-height:0;flex-wrap:wrap;padding:18px}.atlas-comparison-archive-header img{left:auto;right:4px;top:0;opacity:.2}.atlas-comparison-archive-header > div{position:relative;z-index:1;width:100%}.atlas-comparison-archive-header button{position:relative;z-index:1}.atlas-comparison-hero{min-height:0}.atlas-comparison-caliper{right:0;left:auto;width:75px;height:67px;opacity:.25}.atlas-comparison-hero > div:nth-child(2){padding-left:0}.atlas-comparison-hero > div:last-child{margin-left:0}.atlas-comparison-run-pages{flex-wrap:wrap}}

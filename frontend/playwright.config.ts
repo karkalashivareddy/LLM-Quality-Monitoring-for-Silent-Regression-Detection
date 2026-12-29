@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Keep generated browser evidence out of tracked release documentation.
+process.env.LLMQ_EVIDENCE_DIR ??= "artifacts/evidence";
+
 const command = process.platform === "win32"
   ? "npm.cmd run dev -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock"
   : "npm run dev -- --host 127.0.0.1 --port 4173 --strictPort --bypass-lock";

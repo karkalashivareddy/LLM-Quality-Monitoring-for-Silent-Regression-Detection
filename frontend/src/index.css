@@ -672,6 +672,7 @@
 .atlas-observation-nav__stages button:focus-visible { outline:2px solid #17452e; outline-offset:2px; }
 #method { max-width:none; padding-inline:clamp(22px,5vw,84px); }
 @media(max-width:800px) { .atlas-observation-nav { display:block; padding:11px 20px; }.atlas-observation-nav__stages { margin-top:4px; overflow-x:auto; justify-content:flex-start; }.atlas-observation-nav__stages button { flex:none; } }
+@media(max-width:639px) { .atlas-observation-nav__stages { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; overflow:visible; }.atlas-observation-nav__stages button { min-width:0; min-height:44px; justify-content:flex-start; white-space:normal; line-height:1.2; } }
 @media(max-width:600px) { .atlas-public-header__cta { display:none; } }
 
 /* Living Atlas public navigation */

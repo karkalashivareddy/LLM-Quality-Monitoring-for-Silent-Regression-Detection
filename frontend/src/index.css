@@ -1196,10 +1196,10 @@
 .atlas-login__water::after{position:absolute;inset:65% 48% 14% 18%;content:"";background:repeating-linear-gradient(178deg,transparent 0 8px,#fff9dc31 9px 10px,transparent 11px 22px);transform-origin:center;opacity:.7}
 .atlas-login__door-light{position:absolute;z-index:1;left:65%;top:39%;width:26%;height:43%;border-radius:50%;background:radial-gradient(ellipse at 65% 48%,#f6d58672,transparent 65%);mix-blend-mode:screen;pointer-events:none}
 .atlas-login__telescope-light{position:absolute;z-index:1;left:59%;top:44%;width:22%;height:17%;transform:rotate(-21deg);background:linear-gradient(90deg,transparent,#fff2c64a 47%,transparent 75%);clip-path:polygon(10% 42%,88% 15%,100% 42%,18% 75%);pointer-events:none}
-.atlas-login__form{position:relative;z-index:2;align-self:center;isolation:isolate;width:min(calc(100% - 64px),440px);min-height:0;margin:34px auto;padding:38px 36px 34px;border:1px solid #ab9368;border-radius:3px;background:#fff8ed6b;box-shadow:none;backdrop-filter:none}
+.atlas-login__form{position:relative;z-index:2;align-self:center;isolation:isolate;overflow:hidden;width:min(calc(100% - 64px),440px);min-height:0;margin:34px auto;padding:38px 36px 34px;border:1px solid #ab9368;border-radius:3px;background:#fff8ed6b;box-shadow:none;backdrop-filter:none}
 .atlas-login__form::before,.atlas-login__form::after{position:absolute;z-index:-1;width:100px;height:100px;content:"";background:url('/art/living-atlas-botanicals.webp') center/contain no-repeat;pointer-events:none;opacity:.42}
-.atlas-login__form::before{right:-20px;top:-28px;mask-image:linear-gradient(90deg,#000 0 45%,transparent 70%);transform-origin:85% 88%}
-.atlas-login__form::after{right:-23px;bottom:-26px;mask-image:linear-gradient(90deg,transparent 40%,#000 70%);transform-origin:20% 82%}
+.atlas-login__form::before{right:0;top:0;mask-image:linear-gradient(90deg,#000 0 45%,transparent 70%);transform-origin:85% 88%}
+.atlas-login__form::after{right:0;bottom:0;mask-image:linear-gradient(90deg,transparent 40%,#000 70%);transform-origin:20% 82%}
 .atlas-login__title{font-size:clamp(2.2rem,3vw,2.6rem)}
 .atlas-login__title::after{margin:15px 0 0}
 .atlas-login__form .auth-input{height:50px;border:1px solid #9d865a;background:#fffaf1;transition:border-color 180ms ease,box-shadow 180ms ease}

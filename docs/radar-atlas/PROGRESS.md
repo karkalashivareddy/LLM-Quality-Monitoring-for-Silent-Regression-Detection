@@ -553,3 +553,10 @@ After the new synthetic workspace recording and final screenshot updates, Git re
 - GitHub reported Vercel success on `99f734f`. The production domain rendered title `LLMQ Radar Atlas — Model Quality Evidence` and heading `Trace every shift in model quality.` in Chromium. Final live capture: `docs/qa/vercel-live-final-99f.png`.
 - The public Vercel site provides illustrative frontend analysis. A remote private-workspace backend and public demo account were not provisioned. Owner visual acceptance and a new complete local data-to-alert run remain open.
 - The remaining local paths are mostly review media and working evidence. Browser trace archives were excluded pending privacy review. Do not stage or delete the remaining mixed-provenance worktree wholesale.
+
+## 2026-12-29 � Phase 1 generated-file cleanup
+
+- Removed 22 tracked generated SPDX SBOM JSON files and the tracked jqwik cache from the index; local copies remain on disk and in the verified recovery backup. No documentation tree or visual baseline was removed.
+- Added narrow ignore rules for those generated files. The existing frontend and backend CI workflows already upload build and JaCoCo artifacts; SBOM generation/upload remains unimplemented.
+- Verification: reference search found no source or test consumer of these SBOM files or the jqwik cache; git diff --check passed. Full backend verify passed earlier on this candidate with Java 21 (298 tests, coverage gates met); frontend unit tests (52) and build passed before this documentation-only change.
+- Phase 1 remains open: referenced QA paths, duplicated documentation, artifact routing and curated screenshots still require migration.

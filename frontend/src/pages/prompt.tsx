@@ -201,7 +201,6 @@ function PromptList({
                   type="button"
                   className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => navigate(`/projects/${projectId}/prompts/${prompt.id}`)}
-                  aria-label={`View prompt ${prompt.name}`}
                 >
                   <span className="flex items-center justify-between gap-3">
                     <span className="min-w-0 break-words font-semibold">{prompt.name}</span>

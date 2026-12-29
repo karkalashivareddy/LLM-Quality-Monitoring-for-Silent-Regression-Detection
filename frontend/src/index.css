@@ -61,7 +61,7 @@
     --ok-foreground: 43 54% 96%;
     --regression: 7 69% 40%;
     --regression-foreground: 43 54% 96%;
-    --inconclusive: 203 43% 38%;
+    --inconclusive: 203 43% 34%;
     --inconclusive-foreground: 43 54% 96%;
   }
 
@@ -91,7 +91,7 @@
     --ok-foreground: 43 54% 96%;
     --regression: 7 69% 40%;
     --regression-foreground: 43 54% 96%;
-    --inconclusive: 203 43% 38%;
+    --inconclusive: 203 43% 34%;
     --inconclusive-foreground: 43 54% 96%;
   }
 

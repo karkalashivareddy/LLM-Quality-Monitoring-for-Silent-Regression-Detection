@@ -336,7 +336,6 @@ export function DatasetPage() {
                       type="button"
                       onClick={() => handleDatasetClick(dataset.id)}
                       className="w-full rounded-xl border border-border bg-card p-4 text-left transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label={`Open dataset ${dataset.name}`}
                     >
                       <span className="block font-semibold">{dataset.name}</span>
                       <span className="mt-1 block text-sm text-muted-foreground">{dataset.description || "—"}</span>

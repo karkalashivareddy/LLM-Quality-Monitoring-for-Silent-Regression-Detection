@@ -11,6 +11,12 @@ export interface MetricDisplaySpec {
   decimals: number;
 }
 
+export function metricChangeOutcome(delta: number, higherIsBetter?: boolean): "improvement" | "regression" | "neutral" {
+  if (!Number.isFinite(delta) || delta === 0 || higherIsBetter === undefined) return "neutral";
+  const improved = higherIsBetter ? delta > 0 : delta < 0;
+  return improved ? "improvement" : "regression";
+}
+
 const percentageMetricNames = new Set([
   "accuracy",
   "answer_quality",
@@ -32,22 +38,26 @@ export function metricDisplaySpec(metric: MetricDisplayInput): MetricDisplaySpec
 }
 
 export function formatMetricLevel(value: number, spec: MetricDisplaySpec): string {
+  if (!Number.isFinite(value)) return "Unavailable";
   const decimals = spec.decimals;
   return `${(value * spec.scale).toFixed(decimals)}${spec.levelUnit}`;
 }
 
 export function formatMetricChange(value: number, spec: MetricDisplaySpec): string {
+  if (!Number.isFinite(value)) return "Unavailable";
   const scaled = value * spec.scale;
   const decimals = spec.percentage ? 1 : spec.decimals;
   return `${scaled > 0 ? "+" : ""}${scaled.toFixed(decimals)}${spec.changeUnit}`;
 }
 
 export function formatMetricTolerance(value: number, spec: MetricDisplaySpec): string {
+  if (!Number.isFinite(value)) return "Unavailable";
   const decimals = spec.percentage ? 1 : spec.decimals;
   return `\u00b1${Math.abs(value * spec.scale).toFixed(decimals)}${spec.changeUnit}`;
 }
 
 export function formatMetricInterval(lower: number, upper: number, spec: MetricDisplaySpec): string {
+  if (!Number.isFinite(lower) || !Number.isFinite(upper) || lower > upper) return "Unavailable";
   const decimals = spec.percentage ? 1 : spec.decimals;
   return `[${(lower * spec.scale).toFixed(decimals)}, ${(upper * spec.scale).toFixed(decimals)}]${spec.changeUnit}`;
 }

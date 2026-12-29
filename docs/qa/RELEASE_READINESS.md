@@ -415,3 +415,40 @@ The full public suite was subsequently rerun with snapshot update disabled and p
 - G1/G5 are historical or pending a new whole-repo run; this pass did not change statistical/backend source. G7 is blocked in this host due unavailable Docker/backend. G8 remains blocked for staging/production credentials and operations. G9 docs are updated; broad diff provenance and safe commits remain.
 - Latest front-end build passes; no Lighthouse or animation frame-time trace was collected this hour. Do not use transfer/build size as a runtime performance claim.
 - Vercel rewrite/configuration is not present in the repo; Vercel dashboard configuration is unknown and the host could not be reached. Existing container Nginx /api/ reverse proxy is not a Vercel/Render deployment. Deployment readiness is not claimed.
+
+## Final local convergence addendum � 2026-12-28
+
+| Gate | Status | Current evidence and limitation |
+|---|---|---|
+| Frontend build, lint, unit | PASS | Final `npm.cmd run build`, `npm.cmd run lint`, and `npm.cmd run test:run`; 46/46 unit tests. |
+| Cross-browser frontend | PARTIAL / targeted retries passed | Full 42-case Playwright matrix was 40/42. Both failures were Firefox/WebKit 768px landing overflow; after root fix, the targeted landing visual case passed in all three engines. No complete matrix rerun was performed. Authenticated workspace routes use synthetic fixtures. |
+| Visual fidelity | OWNER ACCEPTANCE OPEN | Four current 1672x941 reference pairs are in `docs/qa/final-visual-review/approved-reference-comparison-2026-12-28.png`. Landing callout no longer overlaps telescope; dashboard masthead is shorter; comparison order matches. Proportions and data density still differ from references. |
+| Accessibility | AUTOMATED CHECKS PASS; HUMAN REVIEW OPEN | Lighthouse mobile accessibility 1.00 in provided-throttling run; axe-backed landing/login/workspace checks and keyboard/reduced-motion cases passed. Native zoom and human screen-reader acceptance remain outstanding. |
+| Performance and motion | ENVIRONMENT-LIMITED | Lighthouse mobile provided run: .99 performance, 1.5s LCP, 0ms TBT, CLS 0. Simulated mobile and desktop scores varied heavily while shared host CPU measured 37-73%. Frame sample p95 was 350ms in that load; no quiet-host motion profile is claimed. |
+| Live integration | BLOCKED | API unavailable at 127.0.0.1:8080; authentication/live workflow is unverified. No credentials were bypassed. |
+| Preservation/checkpoint | PRESERVED IN WORKTREE | Mixed provenance prevents safe scoped staging. No commit, push or deploy was performed; source and evidence remain in the existing branch/worktree. |
+
+## Current candidate verification addendum — 2026-12-29
+
+Scope: current local implementation worktree on `codex/radar-atlas-implementation`, HEAD `3c490bffd3fd16e7021a6096d5c76dfc0628ebd3`; no publication. Frontend `npm.cmd test` passed 50/50, lint and TypeScript/Vite build exited 0. Backend `backend\mvnw.cmd -B verify` passed 295 tests, no failures/errors/skips, JaCoCo checks met; MongoDB 7 Testcontainers integration and browser-auth tests ran. Runtime JDK was Java 25 while the project targets Java 21. ArchUnit 1.3 produced unsupported class-file major version 69 warnings; its test still passed, so verify once with Java 21. Lint has existing warnings. The genuine deterministic-provider browser journey is incomplete: it stopped at a report-heading locator after policy/comparison creation; no complete workflow or generated-alert/trend claim. Clean-checkout, full Chromium/Firefox/WebKit, current security scans, public-demo isolation, and owner visual review remain open. Worktree has 423 mixed-provenance dirty paths and nothing staged; no safe publication candidate was prepared. Local release verdict remains BLOCKED/PARTIAL; no push occurred.
+
+
+## Fresh acceptance status — 2026-12-29
+
+Current worktree source is not a release candidate yet. Full Playwright: 63/93 pass and 30 fail (three-engine run, 29 min). Focused Chromium: landing sample/a11y 1/1, cross-page selector 1/1 and Settings 1/1 pass. Workspace walkthrough still requires rerun after route-level accessibility fixes. Full backend Maven verify: 298 tests, no failures/errors/skips, JaCoCo passed; executed using Java 25 while project target is Java 21. Do not report full browser, clean-checkout, Java-21, security-scanner, public-demo, or publication gates as passed. Mixed-provenance worktree remains unstaged; no commit/push.
+
+
+
+## 2026-12-29 source-gate update
+
+Frontend unit tests 51/51 PASS; lint PASS (15 warnings); TypeScript/Vite build PASS. Full Playwright is FAIL at 63/93; focused fixture checks include Chromium landing/reduced motion 2/2, Settings 1/1, cross-page selection 1/1 and Firefox/WebKit responsive smoke 2/2. The long workspace fixture remains unresolved and the latest gate-text correction has not been rerun. Backend Maven 298 tests pass under Java 25 rather than target Java 21. Local release remains BLOCKED/PARTIAL by the browser suite, Java 21 verification, complete real workflow gates, security/clean-checkout/provenance work. No publication.
+
+
+## 2026-12-29 — Corrected Radar Atlas publication
+
+- Published the current observatory frontend and integration source to `origin/main` at `0db299ef3aa4c1d7ae1cd847212c4a60c07cae84` (114 scoped application files plus 10 reviewed visual baselines). This replaced the older hybrid preview on the public frontend.
+- Verified a detached clean checkout: `npm ci`, `npm run build`, and the focused Chromium landing/sign-in and reduced-motion checks (2 passed). The local API was unavailable during those public-page checks.
+- Fetched remote source independently: the landing heading is `Trace every shift in model quality.`; the new sign-in, dashboard, styles and 16 art assets are present.
+- Opened the Vercel production domain in Chromium and confirmed the same heading and observatory scene. Screenshot: `docs/qa/vercel-live-check.png`. This public deployment remains frontend-only; private login requires the local backend.
+- Frontend CI passed for `0db299e`. Docker Build was still running at this checkpoint. Backend CI failed before creating jobs; the unsupported service `healthcheck` field has been removed for the next verification run.
+- The worktree still contains unpublished documentation, evidence and other mixed-provenance changes. Preserve and classify them before any broader publication. Owner visual acceptance and full local workflow acceptance remain open.

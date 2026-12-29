@@ -20,11 +20,6 @@ jobs:
         image: mongo:7.0
         ports: ['27017:27017']
         options: --replSet rs0 --bind_ip_all
-        healthcheck:
-          test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 }).ok"]
-          interval: 5s
-          timeout: 10s
-          retries: 30
 
     steps:
       - uses: actions/checkout@v4

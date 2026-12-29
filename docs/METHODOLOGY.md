@@ -1,0 +1,26 @@
+# Evaluation and decision methodology
+
+LLMQ compares a candidate run with a baseline run on the same dataset-version items. Statistical input is paired by stable dataset item ID. Each pair contributes one baseline score and one candidate score for the same metric. The displayed effect is candidate minus baseline; interpretation also uses the metric's declared direction.
+
+## Metric tests and intervals
+
+- **Binary metrics:** use the exact two-sided conditional McNemar test on discordant pairs. The interval is a simultaneous Hoeffding interval. No discordant pairs yield a p-value of 1, not evidence of equivalence.
+- **Continuous metrics:** use a paired sign-flip permutation test with 20,000 seeded draws and a plus-one p-value correction. The interval resamples the paired differences with a seeded percentile bootstrap (10,000 resamples).
+- **Multiple configured metrics:** the configured family alpha is divided across metrics for interval construction, and p-values receive Holm–Bonferroni adjustment.
+- **Effect and tolerance:** the mean paired difference is compared with each policy's practical tolerance. Statistical evidence and practical magnitude are both required for a regression or improvement label.
+
+## Decisions
+
+For a higher-is-better metric, an adverse change has a negative candidate-minus-baseline difference. For a lower-is-better metric, an adverse change is positive. A regression or improvement requires the adjusted test to be significant and the corresponding interval to lie beyond the configured tolerance in that direction. `INCONCLUSIVE` is used when evidence is insufficient or the interval does not resolve the configured decision. `PASS` requires the implementation's minimum-pair adequacy rule and a non-inferiority interval within tolerance. `PASS` is a policy result for the evaluated data and configuration, not a guarantee of general model safety.
+
+## Data and limitations
+
+- Runs snapshot their evaluation configuration and materialize item-level results. Failed or incomplete paired items are not silently treated as completed evidence.
+- Missing score records and invalid/non-finite measurements cannot be used to manufacture pairs or a passing result.
+- Statistical non-significance is not proof of equality. The interface may estimate additional samples, but this estimate depends on the current sample and policy assumptions; it is not a promise of power or future outcome.
+- Confidence metadata is reported from the configured method where available. The API does not expose one universal confidence-level field for every report, so a level must not be assumed from the word “interval.”
+- Binary exact-match and numeric latency are separate metrics. Their units and directions are not combined on a shared scale.
+
+## Source and verification
+
+Primary implementation: `backend/src/main/java/com/klef/llmq/backend/detect/RegressionDetector.java`, `backend/src/main/java/com/klef/llmq/backend/stats/`, and `backend/src/main/java/com/klef/llmq/backend/service/ComparisonService.java`. Known-answer and edge-case tests are in the corresponding `backend/src/test/java/.../stats`, `detect`, and `service` packages. Test counts and the exact verified revision are recorded in [`qa/RELEASE_READINESS.md`](qa/RELEASE_READINESS.md).

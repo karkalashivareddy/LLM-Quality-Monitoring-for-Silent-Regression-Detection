@@ -1,6 +1,6 @@
 # LLMQ Architecture
 
-**Status:** As-built overview reconciled to the current source tree on 2026-12-12. This describes the implementation that exists in the worktree; it is not a production certification. See `docs/qa/RELEASE_READINESS.md` for verification gaps and release status.
+**Status:** As-built overview reconciled against the current source on 2026-12-29. It describes the local implementation, not production certification. See `docs/qa/RELEASE_READINESS.md` for revision-specific evidence and open gates.
 
 ## System context
 
@@ -55,9 +55,9 @@ The comparison path matches observations by dataset item. Binary metrics use pai
 
 ## Frontend
 
-The frontend uses React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Radix-based components, Motion and Recharts. `src/App.tsx` defines the routes; the shared layout provides project navigation and page framing; `src/api/client.ts` and `src/api/hooks.ts` integrate with the backend. Access tokens are used for API requests and refresh requests include credentials for the HttpOnly cookie.
+The frontend uses React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Radix-based components, Motion and Recharts. `src/App.tsx` defines the routes; the shared layout provides project navigation and page framing; `src/api/client.ts` and `src/api/hooks.ts` integrate with the backend. Access tokens are held in application memory and refresh requests include credentials for the HttpOnly cookie.
 
-The Quality Gates view follows the supplied purple/lavender visual reference. Browser, responsive, keyboard and accessibility verification have not yet been performed; see release readiness report.
+The current product visual direction is Radar Atlas: parchment, forest green, brass and engraved scientific artwork. Browser evidence is captured for selected routes and workflows, but it does not amount to complete visual acceptance, a full native-zoom check or human screen-reader verification; see the release readiness report.
 
 ## Security boundaries
 

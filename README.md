@@ -1,4 +1,10 @@
-﻿# LLMQ
+# LLMQ
+
+![Radar Atlas engraved observatory](frontend/public/art/living-atlas-hero.webp)
+
+[Explore the public frontend showcase](https://llm-quality-monitoring-for-silent-r.vercel.app/) · [Local setup](#local-setup) · [Methodology](docs/METHODOLOGY.md)
+
+The public showcase includes illustrative sample analysis. Private projects and evaluation execution require the local backend and MongoDB.
 
 **LLMQ — LLM Quality Monitoring for Silent Regression Detection** helps teams compare paired model evaluations, quantify uncertainty, and apply explicit release gates. The Radar Atlas interface presents statistical evidence alongside each decision. Project owner: **Karkala Shiva Reddy**.
 

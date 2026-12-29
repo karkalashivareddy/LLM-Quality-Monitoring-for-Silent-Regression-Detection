@@ -1,4 +1,4 @@
-# Active continuation — 2026-12-29
+# Active continuation ï¿½ 2026-12-29
 
 Work only in `C:\Users\karka\LLMQ-Radar-Atlas-Implementation`. Branch `codex/radar-atlas-implementation`; HEAD `3c490bffd3fd16e7021a6096d5c76dfc0628ebd3`. Latest inventory: 414 dirty paths, zero staged, mixed provenance. Preserve the worktree. The isolated `llmq_phase19_20261228` Compose stack was running at frontend `http://127.0.0.1:38080`, backend `http://127.0.0.1:18081`, Mongo host port `37017`; recheck image freshness. Ignored local credentials and secrets must never be printed or staged.
 
@@ -151,7 +151,7 @@ All sample data must remain clearly labelled and statistically truthful. Follow 
 
 ## 2026-12-29 active correction
 
-Latest verified worktree inventory is 422 dirty paths, zero staged. Focused Chromium Settings test now passes: failure was that Settings heading omitted its project name; updated to “Settings for {project.name}” and assertion verifies visible content. Browser test also covers tab URL/back, failed save then successful retry, actual API-shaped member list, add-member wording, and Escape cancellation of removal dialog. This is fixture backed; API persistence and permission denied remain to verify.
+Latest verified worktree inventory is 422 dirty paths, zero staged. Focused Chromium Settings test now passes: failure was that Settings heading omitted its project name; updated to ï¿½Settings for {project.name}ï¿½ and assertion verifies visible content. Browser test also covers tab URL/back, failed save then successful retry, actual API-shaped member list, add-member wording, and Escape cancellation of removal dialog. This is fixture backed; API persistence and permission denied remain to verify.
 
 INT-04 paired endpoint now validates report and both run project/dataset scope, matches identities before pagination, corrects missing-side counts, rejects duplicate score records as invalid, and handles large page offsets without integer overflow. Backend `ComparisonEvidenceControllerTest` and frontend comparison fixture test pass. Frontend now consumes that endpoint; no independent run-item queries are made on comparison report. Cross-page comparison selection and policy paging retain selected records; dedicated browser test passed. Evaluation wizard now pages datasets, dataset versions, prompts and models; dedicated selection test and existing evaluation flow (3/3 Chromium) pass.
 
@@ -159,7 +159,7 @@ Prompt persistence now has explicit `lineageId` and `parentVersionId`, a project
 
 At interruption, isolated Compose rebuild of backend/frontend was in progress from current source. Resume by polling that build, confirm health and image IDs, then exercise new lineage and paired endpoint against Mongo. Last frontend production build passed after these source changes. Keep unresolved gate status explicit.
 
-### Workflow status update — 2026-12-29
+### Workflow status update ï¿½ 2026-12-29
 
 The current source rebuilt successfully into the isolated Docker stack; Mongo volume was reused and backend health returned 200. `seed-local-review-data.mjs` was adapted to the current route labels and wizard. It has created multiple disposable synthetic demo projects due retries, and at least one attempt completed both deterministic mock-provider evaluations; then it timed out waiting for the policy POST because the button selector was stale. The selector is corrected but not yet rerun. Do not present the workflow as end-to-end complete. Before retry, modify the script to find/reuse one project labelled for this demo rather than creating another duplicate. Current owner review can use `http://127.0.0.1:38080`, but the current populated workflow is not yet confirmed.
 
@@ -214,3 +214,12 @@ Security/remote note for continuation: npm audit currently reports 0 vulnerabili
 - Opened the Vercel production domain in Chromium and confirmed the same heading and observatory scene. Screenshot: `docs/qa/vercel-live-check.png`. This public deployment remains frontend-only; private login requires the local backend.
 - Frontend CI passed for `0db299e`. Docker Build was still running at this checkpoint. Backend CI failed before creating jobs; the unsupported service `healthcheck` field has been removed for the next verification run.
 - The worktree still contains unpublished documentation, evidence and other mixed-provenance changes. Preserve and classify them before any broader publication. Owner visual acceptance and full local workflow acceptance remain open.
+
+## 2026-12-29 â€” Final publication correction and verification
+
+- Remote application source is published on `origin/main`: the new landing heading, entrance sign-in, dashboard, comparison API hooks and 16 Radar Atlas art assets were fetched back from GitHub. The publication correction changed 139 unique paths since `ff58fbf`, including application source, documentation and CI.
+- A detached clean checkout of the application commit completed `npm ci`, `npm run build` and two focused Chromium landing/sign-in/motion checks. The later HTML metadata update built locally and passed Frontend CI.
+- GitHub Frontend CI passed on `17ef9ab`; Backend CI passed on `1b1d161` with Java 21 tests, browser integration, coverage upload and Gitleaks; Docker Build passed on `99f734f` for both images. Later documentation does not change application source.
+- GitHub reported Vercel success on `99f734f`. The production domain rendered title `LLMQ Radar Atlas â€” Model Quality Evidence` and heading `Trace every shift in model quality.` in Chromium. Final live capture: `docs/qa/vercel-live-final-99f.png`.
+- The public Vercel site provides illustrative frontend analysis. A remote private-workspace backend and public demo account were not provisioned. Owner visual acceptance and a new complete local data-to-alert run remain open.
+- The remaining local paths are mostly review media and working evidence. Browser trace archives were excluded pending privacy review. Do not stage or delete the remaining mixed-provenance worktree wholesale.

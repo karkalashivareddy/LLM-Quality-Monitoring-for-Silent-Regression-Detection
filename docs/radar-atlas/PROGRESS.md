@@ -1,4 +1,4 @@
-﻿# Implementation progress
+# Implementation progress
 
 Baseline revision 7beb27f376ec4bdd11b2d68bf031e09ee6012c5e.
 
@@ -544,3 +544,12 @@ After the new synthetic workspace recording and final screenshot updates, Git re
 - Opened the Vercel production domain in Chromium and confirmed the same heading and observatory scene. Screenshot: `docs/qa/vercel-live-check.png`. This public deployment remains frontend-only; private login requires the local backend.
 - Frontend CI passed for `0db299e`. Docker Build was still running at this checkpoint. Backend CI failed before creating jobs; the unsupported service `healthcheck` field has been removed for the next verification run.
 - The worktree still contains unpublished documentation, evidence and other mixed-provenance changes. Preserve and classify them before any broader publication. Owner visual acceptance and full local workflow acceptance remain open.
+
+## 2026-12-29 — Final publication correction and verification
+
+- Remote application source is published on `origin/main`: the new landing heading, entrance sign-in, dashboard, comparison API hooks and 16 Radar Atlas art assets were fetched back from GitHub. The publication correction changed 139 unique paths since `ff58fbf`, including application source, documentation and CI.
+- A detached clean checkout of the application commit completed `npm ci`, `npm run build` and two focused Chromium landing/sign-in/motion checks. The later HTML metadata update built locally and passed Frontend CI.
+- GitHub Frontend CI passed on `17ef9ab`; Backend CI passed on `1b1d161` with Java 21 tests, browser integration, coverage upload and Gitleaks; Docker Build passed on `99f734f` for both images. Later documentation does not change application source.
+- GitHub reported Vercel success on `99f734f`. The production domain rendered title `LLMQ Radar Atlas — Model Quality Evidence` and heading `Trace every shift in model quality.` in Chromium. Final live capture: `docs/qa/vercel-live-final-99f.png`.
+- The public Vercel site provides illustrative frontend analysis. A remote private-workspace backend and public demo account were not provisioned. Owner visual acceptance and a new complete local data-to-alert run remain open.
+- The remaining local paths are mostly review media and working evidence. Browser trace archives were excluded pending privacy review. Do not stage or delete the remaining mixed-provenance worktree wholesale.

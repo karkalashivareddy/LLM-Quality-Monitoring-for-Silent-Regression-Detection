@@ -197,7 +197,7 @@ export function LandingPage() {
           </div>
           <div className="atlas-landscape__trail" aria-label="Illustrative observation points"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M20 93 C 190 80, 263 37, 420 60 S 697 16, 980 34" /></svg>{observationIndices.map((index, point) => <button key={index} type="button" className={`atlas-landscape__point atlas-landscape__point--${point}`} aria-label={`Observation ${point + 1}, ${analysis.observations[index].id}: baseline ${analysis.observations[index].baseline.toFixed(2)}, candidate ${analysis.observations[index].candidate.toFixed(2)}`} aria-pressed={selectedObservation === point} onClick={() => setSelectedObservation(point)}><span>{point + 1}</span></button>)}</div>
           <div className="atlas-evidence" aria-label="Deterministic sample evidence interval" aria-live="polite">
-            <strong>{observation ? `Observation ${observation.id}` : "Evidence interval"}</strong><span>Illustrative paired sample · n={analysis.sampleSize}</span>
+            <strong>{observation ? `Observation ${observation.id}` : "Evidence interval"}</strong><span>Illustrative paired sample · n={analysis.sampleSize} · Select a green point to inspect a case</span>
             {observation && <p className="atlas-evidence__case">Baseline {observation.baseline.toFixed(2)} · Candidate {observation.candidate.toFixed(2)} · Case difference {(observation.candidate - observation.baseline).toFixed(2)}</p>}
             <StatisticalInterval label="Sample candidate minus baseline" estimate={analysis.meanDifference} lower={analysis.ciLower} upper={analysis.ciUpper} tolerance={analysis.tolerance} unit="score" decision={analysis.verdict} />
             <small>Overall Δ {analysis.meanDifference.toFixed(3)} score · 95% paired interval [{analysis.ciLower.toFixed(3)}, {analysis.ciUpper.toFixed(3)}] · tolerance ±{analysis.tolerance.toFixed(3)}</small>
@@ -275,7 +275,7 @@ export function LandingPage() {
               <a href={repoUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub repository (opens in a new tab)">GitHub repository <span aria-hidden="true">&#8599;</span></a>
             </nav>
           </div>
-          <div className="atlas-landing-footer__end"><span>Living Radar Atlas</span><span>Illustrative sample data is labelled throughout.</span></div>
+          <div className="atlas-landing-footer__end"><span>LLMQ Radar Atlas</span><span>Illustrative sample data is labelled throughout.</span></div>
         </div>
       </footer>
         <DialogContent id="sample-analysis-dialog" onCloseAutoFocus={(event) => {

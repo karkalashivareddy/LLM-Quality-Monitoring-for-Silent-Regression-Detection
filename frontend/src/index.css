@@ -689,13 +689,14 @@
 .atlas-public-header__compass svg { display:block; width:100%; height:100%; }
 .atlas-public-header__rule { flex:1 1 120px; height:1px; min-width:25px; background:#8d754d; opacity:.8; }
 .atlas-public-header__links { flex:none; gap:clamp(23px,3vw,48px); }
-.atlas-public-header__links .nav-link { color:#102d20; font:600 1.05rem Georgia,serif; white-space:nowrap; }
+.atlas-public-header__links .nav-link { display:inline-flex; min-height:44px; align-items:center; color:#102d20; font:600 1.05rem Georgia,serif; white-space:nowrap; }
 .atlas-public-header__links .nav-link::after { bottom:-6px; height:2px; background:#9b7936; }
 .atlas-public-header__actions { flex:none; gap:clamp(12px,1.8vw,28px); }
 .atlas-public-header__actions button[aria-controls="landing-menu"] { width:44px; height:44px; border-radius:5px; color:#102d20; transition:background-color 180ms ease,transform 180ms ease; }
 .atlas-public-header__actions button[aria-controls="landing-menu"]:hover { background:#eee5d3; }
 .atlas-public-header__actions button[aria-controls="landing-menu"]:active { transform:translateY(1px); }
-.atlas-public-header > nav a[href='/login']:not(.atlas-public-header__cta) { display:inline-flex; align-items:center; border:1px solid #183b2a; border-radius:6px; height:42px; padding:0 19px; background:transparent; transition:background-color 180ms ease,transform 180ms ease; }
+.atlas-public-header > nav a[href='/login']:not(.atlas-public-header__cta) { display:inline-flex; align-items:center; border:1px solid #183b2a; border-radius:6px; min-height:44px; padding:0 19px; background:transparent; transition:background-color 180ms ease,transform 180ms ease; }
+#landing-menu a { display:inline-flex; min-height:44px; align-items:center; }
 .atlas-public-header a[href='/login']:not(.atlas-public-header__cta):hover { background:#e9dfcb; }
 .atlas-public-header a[href='/login']:not(.atlas-public-header__cta):active,.atlas-public-header__cta:active { transform:translateY(1px); }
 .atlas-public-header .atlas-public-header__cta { position:relative; overflow:hidden; height:44px; border-radius:7px; padding:0 18px; background:#153e2a; white-space:nowrap; box-shadow:0 3px 8px #102d2020; transition:background-color 180ms ease,transform 180ms ease,box-shadow 180ms ease; }

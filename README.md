@@ -31,6 +31,8 @@ Captures are evidence of the recorded viewport and fixture; they do not by thems
 
 ## Architecture
 
+![LLMQ Radar Atlas component architecture](docs/assets/radar-atlas-architecture.svg)
+
 ```mermaid
 flowchart LR
   Browser[React 19 + TypeScript + Vite] -->|HTTP / secure session| Web[Nginx frontend]

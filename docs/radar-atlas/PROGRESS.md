@@ -560,3 +560,9 @@ After the new synthetic workspace recording and final screenshot updates, Git re
 - Added narrow ignore rules for those generated files. The existing frontend and backend CI workflows already upload build and JaCoCo artifacts; SBOM generation/upload remains unimplemented.
 - Verification: reference search found no source or test consumer of these SBOM files or the jqwik cache; git diff --check passed. Full backend verify passed earlier on this candidate with Java 21 (298 tests, coverage gates met); frontend unit tests (52) and build passed before this documentation-only change.
 - Phase 1 remains open: referenced QA paths, duplicated documentation, artifact routing and curated screenshots still require migration.
+
+### Phase 1 continuation
+
+- Consolidated developer setup into root DEV_SETUP.md and updated README link; removed redundant docs/DEV_SETUP.md. Historical inventory references remain historical records.
+- Playwright configuration now defaults generated browser evidence to ignored frontend/artifacts/evidence; explicit LLMQ_EVIDENCE_DIR remains supported. Playwright discovery found 93 tests in 20 files. The Chromium login test wrote evidence to the ignored directory, then failed its existing Windows screenshot comparison (3% differing pixels); no snapshot was updated.
+- Tracked documentation inventory after generated SBOM removal: docs/qa has 285 files (about 51 MiB), docs/radar-atlas has 69 files (about 80 MiB), docs/frontend-audit has two Markdown files. Design specifications, referenced review media, baselines, and release summaries remain tracked. Further media reduction requires reference migration and review.

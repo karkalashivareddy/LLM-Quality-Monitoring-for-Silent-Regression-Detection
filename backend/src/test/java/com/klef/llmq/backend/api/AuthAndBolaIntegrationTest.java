@@ -16,6 +16,7 @@ import com.klef.llmq.backend.domain.UserStatus;
 import com.klef.llmq.backend.repository.UserRepository;
 import com.klef.llmq.backend.support.AbstractIntegrationTest;
 import java.time.Instant;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,11 +46,12 @@ class AuthAndBolaIntegrationTest extends AbstractIntegrationTest {
     void loginRefreshAndBolaProtection() throws Exception {
         String tokenA = login("a@example.com");
         String tokenB = login("b@example.com");
+        String slug = "p1-" + UUID.randomUUID().toString().substring(0, 8);
 
         MvcResult created = mvc.perform(post("/api/v1/projects")
                 .header("Authorization", "Bearer " + tokenA)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"name\":\"P1\",\"slug\":\"p1\",\"description\":\"d\"}"))
+                .content("{\"name\":\"P1\",\"slug\":\"" + slug + "\",\"description\":\"d\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.id").exists())
             .andReturn();
@@ -57,7 +59,7 @@ class AuthAndBolaIntegrationTest extends AbstractIntegrationTest {
 
         mvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer " + tokenA))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.slug").value("p1"));
+            .andExpect(jsonPath("$.slug").value(slug));
 
         mvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer " + tokenB))
             .andExpect(status().isForbidden())

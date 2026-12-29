@@ -8,6 +8,7 @@ import com.klef.llmq.backend.domain.UserStatus;
 import com.klef.llmq.backend.repository.UserRepository;
 import com.klef.llmq.backend.support.AbstractIntegrationTest;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +43,10 @@ class AuthBrowserReviewTest extends AbstractIntegrationTest {
         String password = UUID.randomUUID() + "-R7!";
         users.save(new User(User.newId(), email, passwordEncoder.encode(password), Role.ADMIN, UserStatus.ACTIVE, Instant.now()));
 
-        ProcessBuilder browser = new ProcessBuilder("cmd.exe", "/c", "npm.cmd", "exec", "playwright", "test", "tests/r7-auth.e2e.ts", "--", "--config=playwright.r7.config.ts", "--workers=1", "--reporter=list");
+        boolean windows = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
+        ProcessBuilder browser = windows
+            ? new ProcessBuilder("cmd.exe", "/c", "npm.cmd", "exec", "playwright", "test", "tests/r7-auth.e2e.ts", "--", "--config=playwright.r7.config.ts", "--workers=1", "--reporter=list")
+            : new ProcessBuilder("npx", "playwright", "test", "tests/r7-auth.e2e.ts", "--config=playwright.r7.config.ts", "--workers=1", "--reporter=list");
         browser.directory(new java.io.File("../frontend"));
         browser.redirectErrorStream(true);
         browser.environment().put("R7_API_BASE", "http://127.0.0.1:" + port + "/api/v1");

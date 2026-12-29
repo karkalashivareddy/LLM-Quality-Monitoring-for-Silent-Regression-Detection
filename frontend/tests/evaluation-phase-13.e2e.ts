@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const evidence = resolve(process.cwd(), "../docs/qa/evaluation-phase-13");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "artifacts/evidence");
 const project = { id: "eval-project", name: "Synthetic evaluation project", role: "ADMIN" };
 const dataset = { id: "dataset-1", name: "Synthetic cases", description: "Fixture", createdAt: "2026-01-20T10:00:00Z" };
 const version = { id: "dataset-version-1", version: 2, itemCount: 2, description: "Two synthetic cases", createdAt: "2026-01-21T10:00:00Z" };

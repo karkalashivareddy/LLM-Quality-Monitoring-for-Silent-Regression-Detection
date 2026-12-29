@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const evidence = resolve(process.cwd(), "../docs/qa/prompt-phase-11");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "artifacts/evidence");
 const project = { id: "prompt-project", name: "Prompt research synthetic", description: "Synthetic fixture", role: "ADMIN", created_at: "2026-01-20T10:00:00Z" };
 const original = { id: "prompt-1", name: "Support answer", template: "Answer the synthetic support request: {{input}}", description: "Synthetic fixture", version: 1, lineageId: "prompt-1", parentVersionId: null as string | null, createdAt: "2026-01-20T10:00:00Z" };
 test.beforeAll(() => mkdirSync(evidence, { recursive: true }));

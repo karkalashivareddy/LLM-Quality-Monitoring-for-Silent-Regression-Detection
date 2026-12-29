@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expectNoAccessibilityViolations } from "./a11y";
 
-const evidence = resolve(process.cwd(), "../docs/qa/trend-phase-17");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "artifacts/evidence");
 const projectId = "phase17-project";
 const points = [
   ...Array.from({ length: 8 }, (_, index) => ({ id: `quality-${index + 1}`, metricName: "quality", value: index === 3 ? null : 0.7 + index * 0.01, runId: `run-quality-${index + 1}`, recordedAt: `2026-01-${String(index + 1).padStart(2, "0")}T10:00:00Z` })),

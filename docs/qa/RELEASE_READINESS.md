@@ -1,4 +1,6 @@
-# Release Readiness — 2026-12-11
+# Release Readiness — historical record
+
+The dated sections below document earlier candidates and are not a release certificate for the current canonical `main`. Current hardening results and unresolved gates are recorded in [Radar Atlas progress](../radar-atlas/PROGRESS.md) and [known limitations](../KNOWN_LIMITATIONS.md). The latest local Compose build required an isolated network override because Docker's default address pools were exhausted; the first build also failed during an unrelated Maven `go-offline` download. After removing that prefetch step, both images built and the isolated MongoDB, backend and frontend passed health checks. A real browser flow created 24 paired cases, completed baseline and candidate runs and produced an INCONCLUSIVE comparison; this does not demonstrate alert generation.
 
 ## Current local candidate addendum — 2026-12-27
 

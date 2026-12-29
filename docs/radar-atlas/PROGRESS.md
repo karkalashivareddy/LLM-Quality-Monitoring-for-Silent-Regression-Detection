@@ -578,3 +578,23 @@ After the new synthetic workspace recording and final screenshot updates, Git re
 - Phase 2: removed unused msw, tailwindcss-animate, Autoprefixer and starter assets after usage search; retained framer-motion because comparison imports it. Moved PostCSS and Tailwind to devDependencies (Docker build runs npm ci). Optimized navbar foliage from 1,728,258-byte PNG to 16,590-byte 1x and 57,410-byte 2x lossless WebP. Landing-only image request test passed. npm ci, 54 unit tests, build and npm audit passed; audit found zero vulnerabilities. Lint warnings remained for Phase 3.
 - Phase 3: explicit Vite showcase mode is used by Vercel buildCommand. Built showcase browser check on /, /login, missing route and protected redirect observed zero API requests and zero page errors. Normal-mode refresh restoration and showcase isolation focused tests passed. Production build guard rejected a temporary dummy public/local-demo.json file. Lint now reports zero warnings; 56 unit tests and build passed after warning fixes. Observation stage test passed at 320, 375, 390, 640, 768, 800, 1024, 1280 and 1440 CSS px. Small text audit at 390 px found no visible labels below 12 px after fixes. Login florals were contained; the branded 404 test passed.
 - Open: browser visual baseline mismatch, full responsive/authenticated review, security/deployment review, README pass and final verification. The local full-stack Vite mode still attempts cookie refresh when its backend is absent, by design; the Vercel showcase mode avoids that request. New scoped commits are local and unpublished pending consolidated review.
+
+### Phases 3–7 current gate — 2026-12-29
+
+This is the current hardening evidence register; earlier entries describe historical candidates.
+
+| Item | Status | Correction or source | Verification |
+| --- | --- | --- | --- |
+| Public showcase authentication calls | FIXED | Explicit showcase mode preserves normal refresh-cookie restoration | Built public and protected-entry smoke: zero API requests/page errors; normal refresh unit test passed |
+| 404, loading, mobile navigation and observation points | FIXED | Branded recovery, status skeleton, two-column stage rail, visible legend | Focused tests; widths 320–1440 checked without document overflow |
+| Long mobile paired item IDs | FIXED | One-line ellipsis with full title | Focused Chromium test passed at five widths; 390px row below 30px |
+| Frontend lint/build/dependencies | FIXED | Corrected hooks, removed verified unused packages | Zero warnings, 56/56 unit tests, build, npm audit zero vulnerabilities |
+| Functional browser isolation | FIXED | Separate Playwright functional config and CI job | 29/29 Chromium tests passed; focused paired-evidence test reran after latest CSS change |
+| Backend page bound | FIXED | Spring pageable max size 100 | Failing authenticated test reproduced 1000, then passed at 100; Java 21 verify 299/299 and JaCoCo checks passed |
+| Docker backend prefetch | FIXED | Removed redundant Maven go-offline step | Both images built; isolated MongoDB, API and frontend healthy with temporary external network override |
+| Frontend CSP | FIXED | Removed unsafe-inline from script-src in nginx and Vercel | Built browser smoke had no CSP violation; running nginx curl header confirms script-src self |
+| Vercel routes plus headers | NOT A BUG | Configuration retained | Current platform configuration supports both |
+| Real local workflow | FIXED | Existing mock-provider stack used in real browser | Two completed 24-item runs and INCONCLUSIVE comparison; no alert claimed |
+| Visual snapshots and Linux baselines | UNVERIFIED | Existing Windows login baseline retained | About 3% mismatch; matching Linux image unavailable locally |
+| Firefox/WebKit and manual screen-reader review | UNVERIFIED | No assertion made | Not rerun on this candidate |
+| Production operations and historical key rotation | BLOCKED | Outside local frontend showcase | Cloud backend and credential provenance not verified |

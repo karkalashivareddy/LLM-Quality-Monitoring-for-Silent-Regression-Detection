@@ -5,7 +5,7 @@ This document is a short developer entry point. The complete, current setup—in
 ## Prerequisites
 
 - Java 21
-- Node.js 20 or newer with npm
+- Node.js 22 or newer with npm
 - Docker Desktop or Docker Engine with Compose v2
 - Playwright browser dependencies for browser tests
 

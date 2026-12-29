@@ -4,11 +4,15 @@
 
 [Explore the public frontend showcase](https://llm-quality-monitoring-for-silent-r.vercel.app/) · [Local setup](#local-setup) · [Methodology](docs/METHODOLOGY.md)
 
+[![Frontend CI](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/frontend.yml/badge.svg)](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/frontend.yml) [![Backend CI](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/backend.yml/badge.svg)](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/backend.yml) [![Docker Build](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/docker.yml/badge.svg)](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/docker.yml)
+
 The public showcase includes illustrative sample analysis. Private projects and evaluation execution require the local backend and MongoDB.
 
 **LLMQ — LLM Quality Monitoring for Silent Regression Detection** helps teams compare paired model evaluations, quantify uncertainty, and apply explicit release gates. The Radar Atlas interface presents statistical evidence alongside each decision. Project owner: **Karkala Shiva Reddy**.
 
-> Release status: **BLOCKED for production acceptance.** Local implementation and test results are listed in [`docs/qa/RELEASE_READINESS.md`](docs/qa/RELEASE_READINESS.md). Visual acceptance and manual/production checks are not represented as passed.
+## Project status
+
+The public Vercel deployment is a frontend showcase with illustrative data; authenticated workflows require the local backend and MongoDB. On the current local hardening candidate, frontend lint has zero warnings, 56 unit tests, 29 fixture-backed Chromium functional tests and 299 Java 21 backend tests passed with the existing coverage gates. An isolated Compose stack built and passed health checks; a separate real-backend browser run completed two 24-item mock-provider evaluations and produced an INCONCLUSIVE comparison. These are local results, not claims about a newer GitHub CI run. Windows visual snapshot review, other browser engines, alert generation and production operations remain open; see the [release-readiness record](docs/qa/RELEASE_READINESS.md).
 
 ## What it does
 
@@ -66,7 +70,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/API_CONTRACT.md`](
 ### Prerequisites
 
 - Java 21
-- Node.js 20 or newer and npm
+- Node.js 22 or newer and npm
 - Docker Engine with Compose v2
 - Playwright browser dependencies for browser tests
 
@@ -127,8 +131,11 @@ npm run lint
 npm run build
 npm audit --audit-level=low
 
-# browser suite (starts its configured local test server)
-npm run test:e2e -- --workers=2
+# fixture-backed functional browser suite (starts a fresh local test server)
+npm run test:e2e:functional -- --project=chromium --workers=1
+
+# visual browser suite, reviewed separately against platform baselines
+npm run test:e2e:visual -- --project=chromium --workers=1
 ```
 
 Playwright covers Chromium, Firefox and WebKit. The exact final results, browser capture inventory, container digests and limitations belong in the release ledger, not inferred from these commands.

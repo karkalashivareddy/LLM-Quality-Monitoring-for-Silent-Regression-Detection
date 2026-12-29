@@ -92,6 +92,23 @@ class DatasetControllerTest {
     }
 
     @Test
+    void viewerCanReadDatasetDetailWithinProjectAndCrossProjectLookupIsRejected() {
+        when(members.findByProjectIdAndUserId("p1", "user-1")).thenReturn(Optional.of(member(Role.VIEWER)));
+        when(service.getByIdAndProjectId("d1", "p1")).thenReturn(dataset("d1"));
+
+        DatasetController.DatasetResponse response = controller.get("p1", "d1", http);
+        assertEquals("d1", response.id());
+        assertEquals("Support data", response.name());
+        assertEquals("test data", response.description());
+
+        when(service.getByIdAndProjectId("d1", "p2")).thenThrow(new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.NOT_FOUND, "Dataset not found"));
+        when(members.findByProjectIdAndUserId("p2", "user-1")).thenReturn(Optional.of(member(Role.VIEWER)));
+        assertEquals(404, assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> controller.get("p2", "d1", http)).getStatusCode().value());
+    }
+
+    @Test
     void editorCanLockAndDeleteDataset() {
         when(members.findByProjectIdAndUserId("p1", "user-1")).thenReturn(Optional.of(member(Role.ADMIN)));
         controller.lockVersion("p1", "d1", 1, http);

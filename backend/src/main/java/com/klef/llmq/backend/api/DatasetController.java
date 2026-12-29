@@ -73,6 +73,13 @@ public class DatasetController {
                 .map(d -> new DatasetResponse(d.getId(), d.getName(), d.getDescription(), d.getCreatedAt()));
     }
 
+    @GetMapping("/{datasetId}")
+    public DatasetResponse get(@PathVariable String projectId, @PathVariable String datasetId, HttpServletRequest http) {
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
+        Dataset dataset = datasetService.getByIdAndProjectId(datasetId, projectId);
+        return new DatasetResponse(dataset.getId(), dataset.getName(), dataset.getDescription(), dataset.getCreatedAt());
+    }
+
     @PostMapping("/{datasetId}/versions")
     @ResponseStatus(HttpStatus.CREATED)
     public DatasetVersionResponse createVersion(@PathVariable String projectId, @PathVariable String datasetId,

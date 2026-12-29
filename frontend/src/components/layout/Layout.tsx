@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
-  AlertTriangle, ArrowLeft, Bell, Boxes, ChartNoAxesCombined, ChevronDown, CircleGauge,
+  AlertTriangle, ArrowLeft, Bell, Boxes, ChartNoAxesCombined, ChevronDown, ChevronRight, CircleGauge, Compass,
   FlaskConical, FolderKanban, GitCompareArrows, Layers3, LogOut, Menu,
   MessageSquareText, RefreshCw, ShieldCheck, SlidersHorizontal, X,
 } from "lucide-react";
@@ -10,7 +10,7 @@ import { useProject, useProjects } from "@/api/hooks";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { getWorkspaceHref, isWorkspaceRouteSegment } from "@/lib/navigation";
+import { getPageTitle, getWorkspaceHref, isWorkspaceRouteSegment } from "@/lib/navigation";
 
 const sections = [
   { label: "Overview", icon: CircleGauge, path: "overview" },
@@ -36,12 +36,20 @@ export function Layout() {
   const project = projectQuery.data?.id === projectId ? projectQuery.data : undefined;
   const projects = projectsQuery.data ?? [];
   const location = useLocation();
+  const atlasSection = location.pathname.split("/")[3] ?? (projectId ? "overview" : "projects");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const menuWasOpenRef = useRef(false);
   const userInitial = (user?.name || user?.email || "U").slice(0, 1).toUpperCase();
   const projectReady = !!projectId && !reservedProjectSegment && projectQuery.isSuccess && !!project;
+  const pageTitle = getPageTitle(location.pathname);
+  const projectBase = projectId ? `/projects/${encodeURIComponent(projectId)}` : "/projects";
+  const isDetail = location.pathname.split("/").filter(Boolean).length > 3;
+  const detailTitle: Record<string, string> = { comparisons: "Report", datasets: "Dataset", prompts: "Prompt", models: "Model", runs: "Evaluation", gates: "Gate", alerts: "Alert", trends: "Metric" };
+  const projectLabel = projectReady ? project.name : projectId ? "Checking project" : "Projects";
 
   const selectProject = (nextProjectId: string) => {
     navigate(nextProjectId ? `/projects/${encodeURIComponent(nextProjectId)}` : "/projects");
@@ -65,12 +73,28 @@ export function Layout() {
         : "LLMQ could not confirm this project. Check your connection and retry.";
 
   useEffect(() => {
+    setMobileMenuOpen(false);
+    setAccountOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const dismiss = (event: MouseEvent) => { if (accountRef.current && !accountRef.current.contains(event.target as Node)) setAccountOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setAccountOpen(false); };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", dismiss); document.removeEventListener("keydown", escape); };
+  }, [accountOpen]);
+
+  useEffect(() => {
     if (!mobileMenuOpen) {
       if (menuWasOpenRef.current) menuTriggerRef.current?.focus();
       menuWasOpenRef.current = false;
       return;
     }
     menuWasOpenRef.current = true;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const sidebar = sidebarRef.current;
     const focusable = () => sidebar?.querySelectorAll<HTMLElement>(
       'a[href]:not([aria-disabled="true"]), button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -95,11 +119,11 @@ export function Layout() {
       }
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => { document.removeEventListener("keydown", onKeyDown); document.body.style.overflow = previousOverflow; };
   }, [mobileMenuOpen]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="atlas-workspace min-h-screen bg-background text-foreground">
       {mobileMenuOpen && (
         <button
           className="fixed inset-0 z-40 bg-[#102c20]/65 backdrop-blur-[2px] lg:hidden"
@@ -114,15 +138,16 @@ export function Layout() {
         aria-modal={mobileMenuOpen ? true : undefined}
         aria-label={mobileMenuOpen ? "Workspace navigation" : "Main navigation"}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[176px] flex-col border-r border-[#678171]/40 bg-[#102c20] text-[#f6f1e6] shadow-2xl shadow-black/20 transition-transform duration-200 ease-out motion-reduce:transition-none",
+          "atlas-sidebar fixed inset-y-0 left-0 z-50 flex w-[228px] flex-col border-r border-[#678171]/40 bg-[#102c20] text-[#f6f1e6] shadow-2xl shadow-black/20 transition-transform duration-200 ease-out motion-reduce:transition-none",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
-        <div className="flex min-h-[6.8rem] items-start justify-between border-b border-[#678171]/40 px-5 py-5">
-          <NavLink to="/projects" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3">
-            <span className="leading-tight">
-              <span className="block font-display text-3xl font-bold tracking-tight">LLMQ</span>
-              <span className="mt-2 block max-w-36 font-mono text-[0.68rem] leading-[1.45] text-[#e0e5d7]">LLM Quality Monitoring for Silent Regression Detection</span>
+        <div className="atlas-shell-brand flex items-center justify-between border-b px-4 py-4">
+          <NavLink to="/projects" onClick={() => setMobileMenuOpen(false)} className="atlas-shell-brand__link flex min-w-0 items-center gap-2.5">
+            <Compass className="size-8 shrink-0" strokeWidth={1.35} aria-hidden="true" />
+            <span className="min-w-0 leading-tight">
+              <strong className="block font-display text-xl tracking-tight">LLMQ</strong>
+              <span className="block text-xs tracking-wide">Radar Atlas</span>
             </span>
           </NavLink>
           <button
@@ -134,8 +159,7 @@ export function Layout() {
           </button>
         </div>
 
-        <div className="px-4 pt-5">
-          <p className="editorial-kicker px-3 pb-2 text-[#c8d2bd]">Project</p>
+        <div className="atlas-shell-project px-3 pt-4">
           <label className="relative block">
             <span className="sr-only">Select project</span>
             <select
@@ -143,35 +167,46 @@ export function Layout() {
               title={projectReady ? project.name : "Choose a project workspace"}
               value={projectId && projectReady ? projectId : ""}
               onChange={(event) => selectProject(event.target.value)}
-              className="w-full appearance-none border border-[#90a18d]/65 bg-[#173e2b] py-2.5 pl-3 pr-8 text-sm text-[#fbf8ef] outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-[#dce7d5]"
+              className="atlas-shell-project__select min-w-0 w-full truncate appearance-none border py-2 pl-3 pr-8 text-sm outline-none"
             >
               <option value="">All projects</option>
               {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               {projectReady && !projects.some((item) => item.id === projectId) && <option value={project.id}>{project.name}</option>}
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[#c8d2bd]" aria-hidden="true" />
-            <span className="mt-1 block text-xs text-[#c8d2bd]">{projectReady ? "Project workspace" : "Workspace overview"}</span>
+            {projectsQuery.isError && <span className="mt-1 block text-xs" role="status">Project list unavailable</span>}
+            {projectsQuery.isSuccess && projects.length === 0 && <span className="mt-1 block text-xs">No projects yet</span>}
           </label>
         </div>
 
-        <nav className="mt-5 flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Workspace">
+        <nav className="atlas-shell-nav mt-4 min-h-0 flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Workspace">
           {sections.map(({ label, icon: Icon, path }) => {
             const target = getWorkspaceHref(projectId, path);
             const disabledForNoProject = !projectId && path !== "projects";
             const disabledForUnverifiedProject = !!projectId && !projectReady;
             const disabled = disabledForNoProject || disabledForUnverifiedProject;
+            const active = !disabled && (
+              location.pathname === target
+              || (path !== "overview" && path !== "projects" && location.pathname.startsWith(`${target}/`))
+            );
 
             return (
-              <NavLink
+              <Link
                 key={path}
-                to={disabled ? "/projects" : target}
-                end={path === "overview" || path === "projects"}
-                onClick={() => setMobileMenuOpen(false)}
+                to={target}
+                onClick={(event) => {
+                  if (disabled) {
+                    event.preventDefault();
+                    return;
+                  }
+                  setMobileMenuOpen(false);
+                }}
                 aria-disabled={disabled || undefined}
+                aria-current={active ? "page" : undefined}
                 tabIndex={disabled ? -1 : undefined}
-                className={({ isActive }) => cn(
-                  "group flex items-center gap-3 border-l-2 px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#dce7d5]",
-                  isActive && !disabled
+                className={cn(
+                  "atlas-shell-nav__link group flex min-h-9 items-center gap-2.5 border-l-2 px-3 py-1.5 text-sm font-medium focus-visible:outline-none",
+                  active
                     ? "border-[#b6cd82] bg-[#31593d] text-white"
                     : "border-transparent text-[#d6ddce] hover:bg-white/10 hover:text-white",
                   disabled && "pointer-events-none cursor-not-allowed text-[#c8d2bd]",
@@ -179,12 +214,12 @@ export function Layout() {
               >
                 <Icon className="size-[1.1rem] shrink-0" aria-hidden="true" />
                 <span>{label}</span>
-              </NavLink>
+              </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-[#678171]/40 p-3">
+        <div className="atlas-shell-footer border-t p-3">
           <div className="flex items-center gap-3 bg-white/[0.05] p-2.5">
             <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[#bacb9f]/50 bg-[#31593d] font-semibold text-white">
               {userInitial}
@@ -206,49 +241,32 @@ export function Layout() {
         </div>
       </aside>
 
-      <main className="min-h-screen lg:pl-[176px]">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#a9ad99] bg-[#f6f1e6]/95 px-4 backdrop-blur-xl sm:px-7">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              ref={menuTriggerRef}
-              className="rounded-sm p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation"
-              aria-expanded={mobileMenuOpen}
-            >
+      <main inert={mobileMenuOpen} className="min-h-screen lg:pl-[228px]">
+        <header className="atlas-topbar sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button ref={menuTriggerRef} className="atlas-shell-control grid size-10 shrink-0 place-items-center lg:hidden" onClick={() => setMobileMenuOpen(true)} aria-label="Open navigation" aria-expanded={mobileMenuOpen}>
               <Menu className="size-5" />
             </button>
-            <div>
-              <p className="editorial-kicker text-muted-foreground">LLM Quality Monitoring</p>
-              <p className="truncate font-display text-lg font-bold text-foreground">{projectReady ? project.name : projectId ? (projectQuery.isPending || projectQuery.isFetching ? "Checking project access" : "Project unavailable") : "All projects"}</p>
+            <nav aria-label="Breadcrumb" className="min-w-0">
+              <ol className="flex min-w-0 items-center gap-1.5 text-sm sm:gap-2">
+                <li className="min-w-0"><Link className="atlas-breadcrumb-link block max-w-32 truncate sm:max-w-48" to="/projects" title="Projects">Projects</Link></li>
+                {projectId && <><li aria-hidden="true"><ChevronRight className="size-3.5" /></li><li className="min-w-0"><Link className="atlas-breadcrumb-link block max-w-28 truncate sm:max-w-52" to={projectBase} title={projectLabel}>{projectLabel}</Link></li></>}
+                {projectId && pageTitle === "Overview" && <><li aria-hidden="true"><ChevronRight className="size-3.5" /></li><li className="atlas-breadcrumb-current" aria-current="page">Overview</li></>}
+                {projectId && pageTitle !== "Overview" && <><li aria-hidden="true"><ChevronRight className="size-3.5" /></li><li className="min-w-0">{isDetail ? <Link className="atlas-breadcrumb-link block max-w-24 truncate sm:max-w-40" to={getWorkspaceHref(projectId, atlasSection)}>{pageTitle}</Link> : <span className="atlas-breadcrumb-current block max-w-24 truncate sm:max-w-48" aria-current="page">{pageTitle}</span>}</li></>}
+                {projectId && isDetail && <><li aria-hidden="true"><ChevronRight className="size-3.5" /></li><li className="atlas-breadcrumb-current min-w-0 max-w-24 truncate sm:max-w-40" aria-current="page" title={detailTitle[atlasSection] ?? "Detail"}>{detailTitle[atlasSection] ?? "Detail"}</li></>}
+                {!projectId && <li className="sr-only" aria-current="page">Projects</li>}
+              </ol>
+            </nav>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {projectReady ? <NavLink to={getWorkspaceHref(projectId, "alerts")} className="atlas-shell-control grid size-9 place-items-center" aria-label="View alerts"><Bell className="size-[1.1rem]" /></NavLink> : <button type="button" disabled title="Select a project to view alerts" className="atlas-shell-control grid size-9 place-items-center opacity-50" aria-label="Alerts unavailable until a project is selected"><Bell className="size-[1.1rem]" aria-hidden="true" /></button>}
+            <div ref={accountRef} className="relative">
+              <button type="button" className="atlas-shell-account grid size-9 place-items-center rounded-full text-sm font-semibold" aria-label="Account menu" aria-expanded={accountOpen} aria-haspopup="menu" onClick={() => setAccountOpen(!accountOpen)}>{userInitial}</button>
+              {accountOpen && <div className="atlas-shell-account-menu absolute right-0 top-full mt-2 w-56 border p-2 shadow-lg" role="menu"><p className="truncate px-2 py-1 text-sm font-medium" title={user?.email}>{user?.name || user?.email || "Account"}</p><p className="truncate px-2 pb-2 text-xs" title={user?.email}>{user?.email}</p><button type="button" role="menuitem" className="atlas-shell-account-action flex w-full items-center gap-2 px-2 py-2 text-sm" onClick={() => void logout()}><LogOut className="size-4" />Log out</button></div>}
             </div>
           </div>
-          <div className="flex items-center gap-2 sm:gap-3">
-            {projectReady ? (
-              <NavLink
-                to={getWorkspaceHref(projectId, "alerts")}
-                className="relative grid size-10 place-items-center border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="View alerts"
-              >
-                <Bell className="size-[1.1rem]" />
-              </NavLink>
-            ) : (
-              <button
-                type="button"
-                disabled
-                title="Select a project to view alerts"
-                className="relative grid size-10 place-items-center border border-border bg-card text-muted-foreground opacity-60"
-                aria-label="Alerts unavailable until a project is selected"
-              >
-                <Bell className="size-[1.1rem]" aria-hidden="true" />
-              </button>
-            )}
-            <span className="grid size-9 place-items-center rounded-full border border-primary/30 bg-primary text-sm font-semibold text-primary-foreground">
-              {userInitial}
-            </span>
-          </div>
         </header>
-        <div className="page-atmosphere min-h-[calc(100vh-4rem)] p-4 sm:p-5 xl:p-6">
+        <div className="page-atmosphere min-h-[calc(100vh-4rem)] p-4 sm:p-5 xl:p-6" data-atlas-section={atlasSection}>
           {reservedProjectSegment ? (
             <Navigate to="/projects" replace />
           ) : projectId && (projectQuery.isPending || (!projectReady && projectQuery.isFetching)) ? (

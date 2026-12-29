@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { DemoAnalysis } from "@/lib/observatory-demo";
+import { StatisticalInterval } from "@/components/statistical-interval";
 
 const scoreMin = 0.65;
 const scoreMax = 1;
@@ -32,6 +34,8 @@ function pairedY(value: number): number {
 }
 
 export function RegressionObservatory({ analysis, revision }: { analysis: DemoAnalysis; revision: number }) {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selected = analysis.observations[selectedIndex];
   const baselineBins = histogram(analysis.observations.map(({ baseline }) => baseline));
   const candidateBins = histogram(analysis.observations.map(({ candidate }) => candidate));
   const maxCount = Math.max(...baselineBins, ...candidateBins, 1);
@@ -52,13 +56,14 @@ export function RegressionObservatory({ analysis, revision }: { analysis: DemoAn
           Illustrative sample data
         </span>
       </figcaption>
-      <p className="mb-3 text-xs text-muted-foreground">24 paired answer-quality scores · higher is better · candidate minus baseline</p>
+      <p className="mb-3 text-xs text-muted-foreground">{analysis.sampleSize} plotted of {analysis.sampleSize} paired cases · higher scores are better</p>
 
-      <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" role="region" aria-label="Scrollable statistical artwork" tabIndex={0}>
+      <div className="hidden overflow-x-auto sm:block">
       <svg
-        className="h-auto w-full min-w-[620px] sm:min-w-0"
+        className="hidden h-auto w-full sm:block"
         viewBox="0 0 760 500"
-        role="img"
+        role="group"
+        aria-label="Interactive paired score chart"
         aria-labelledby="observatory-title"
         aria-describedby="observatory-description"
       >
@@ -95,10 +100,11 @@ export function RegressionObservatory({ analysis, revision }: { analysis: DemoAn
 
         <text x="60" y="218" fill="#17231E" fontSize="13" fontWeight="600">Paired observations</text>
         <line x1="60" y1="360" x2="350" y2="230" stroke="#526158" strokeDasharray="4 5" />
-        {analysis.observations.map(({ id, baseline, candidate }) => (
+        {analysis.observations.map(({ id, baseline, candidate }, index) => (
           <g key={id}>
+            <title>{`${id}: baseline ${baseline.toFixed(3)}, candidate ${candidate.toFixed(3)}, change ${(candidate - baseline).toFixed(3)}`}</title>
             <line x1={pairedX(baseline)} y1={pairedY(baseline)} x2={pairedX(baseline)} y2={pairedY(candidate)} stroke="#286345" strokeOpacity="0.38" />
-            <circle cx={pairedX(baseline)} cy={pairedY(candidate)} r="3.3" fill="#286345" stroke="#FCF8EF" strokeWidth="1" />
+            <circle cx={pairedX(baseline)} cy={pairedY(candidate)} r={selectedIndex === index ? 6 : 4} fill="#286345" stroke={selectedIndex === index ? "#a47b36" : "#FCF8EF"} strokeWidth={selectedIndex === index ? 3 : 1} role="button" tabIndex={0} aria-label={`Select ${id}: baseline ${baseline.toFixed(3)}, candidate ${candidate.toFixed(3)}`} aria-pressed={selectedIndex === index} onClick={() => setSelectedIndex(index)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedIndex(index); } }} className="atlas-observation-dot" />
           </g>
         ))}
         <line x1="60" y1="360" x2="350" y2="360" stroke="#A9AD99" />
@@ -115,9 +121,9 @@ export function RegressionObservatory({ analysis, revision }: { analysis: DemoAn
         <line x1={thresholdX} y1="425" x2={thresholdX} y2="464" stroke="#B42E20" strokeDasharray="3 3" />
         <line x1={positiveThresholdX} y1="425" x2={positiveThresholdX} y2="464" stroke="#B42E20" strokeDasharray="3 3" />
         <line x1={differenceX(0)} y1="425" x2={differenceX(0)} y2="464" stroke="#526158" strokeOpacity="0.72" />
-        <line x1={intervalX} y1="445" x2={intervalEndX} y2="445" stroke="#286345" strokeWidth="5" strokeLinecap="round" />
-        <line x1={intervalX} y1="437" x2={intervalX} y2="453" stroke="#286345" strokeWidth="2" />
-        <line x1={intervalEndX} y1="437" x2={intervalEndX} y2="453" stroke="#286345" strokeWidth="2" />
+        <line x1={intervalX} y1="445" x2={intervalEndX} y2="445" stroke={analysis.verdict === "REGRESSION" ? "#a33123" : "#286345"} strokeWidth="5" strokeLinecap="round" />
+        <line x1={intervalX} y1="437" x2={intervalX} y2="453" stroke={analysis.verdict === "REGRESSION" ? "#a33123" : "#286345"} strokeWidth="2" />
+        <line x1={intervalEndX} y1="437" x2={intervalEndX} y2="453" stroke={analysis.verdict === "REGRESSION" ? "#a33123" : "#286345"} strokeWidth="2" />
         <circle cx={meanX} cy="445" r="5" fill="#17231E" stroke="#FCF8EF" strokeWidth="2" />
         {differenceTicks.map((tick) => (
           <g key={`difference-tick-${tick}`}>
@@ -129,10 +135,44 @@ export function RegressionObservatory({ analysis, revision }: { analysis: DemoAn
         <text x={positiveThresholdX + 5} y="428" fill="#B42E20" fontSize="9">+ tolerance</text>
         <text x={differenceX(0) + 5} y="428" fill="#526158" fontSize="9">0</text>
       </svg>
+
       </div>
-      <p className="mt-1 text-[11px] text-muted-foreground sm:hidden">Swipe the chart horizontally to inspect its labels.</p>
+      <div className="space-y-5 sm:hidden">
+        <div>
+          <h3 className="text-sm font-semibold">Score distributions</h3>
+          <p className="mt-1 text-xs text-muted-foreground">Baseline <span className="inline-block size-2 bg-[#526158]" aria-hidden="true" /> and candidate <span className="inline-block size-2 bg-[#286345]" aria-hidden="true" /> quality scores across {analysis.sampleSize} paired cases.</p>
+          <div className="mt-3 grid h-[86px] grid-cols-10 items-end gap-1 border-b border-border" aria-hidden="true">
+            {baselineBins.map((count, index) => <div key={index} className="flex items-end gap-0.5"><span className="w-1/2 bg-[#526158]/70" style={{ height: `${(count / maxCount) * 74}px` }} /><span className="w-1/2 bg-[#286345]" style={{ height: `${(candidateBins[index] / maxCount) * 74}px` }} /></div>)}
+          </div>
+          <div className="flex justify-between font-mono text-[11px] text-muted-foreground"><span>0.65</span><span>0.75</span><span>0.85</span><span>0.95</span><span>1.00</span></div>
+        </div>
+        <div>
+          <h3 className="text-sm font-semibold">Paired observations</h3>
+          <p className="mt-1 text-xs text-muted-foreground">Each dot is one case. Dots below the equality line have lower candidate scores.</p>
+          <svg viewBox="0 0 300 185" className="mx-auto mt-2 block h-auto w-full max-w-[320px]" role="img" aria-label={`Scatter plot of ${analysis.sampleSize} baseline and candidate paired quality scores`}>
+            <line x1="34" y1="150" x2="264" y2="38" stroke="#526158" strokeDasharray="4 4" />
+            <line x1="34" y1="150" x2="264" y2="150" stroke="#a9ad99" />
+            <line x1="34" y1="38" x2="34" y2="150" stroke="#a9ad99" />
+            {analysis.observations.map(({ id, baseline, candidate }, index) => <circle key={id} cx={34 + ((baseline - scoreMin) / (scoreMax - scoreMin)) * 230} cy={150 - ((candidate - scoreMin) / (scoreMax - scoreMin)) * 112} r={selectedIndex === index ? 6 : 4} fill="#286345" stroke={selectedIndex === index ? "#a47b36" : "#FCF8EF"} strokeWidth={selectedIndex === index ? 3 : 1} role="button" tabIndex={0} aria-label={`Select ${id}: baseline ${baseline.toFixed(3)}, candidate ${candidate.toFixed(3)}`} aria-pressed={selectedIndex === index} onClick={() => setSelectedIndex(index)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedIndex(index); } }} className="atlas-observation-dot"><title>{`${id}: baseline ${baseline.toFixed(3)}, candidate ${candidate.toFixed(3)}`}</title></circle>)}
+            <text x="34" y="164" fill="#526158" fontSize="10">0.65</text><text x="264" y="164" textAnchor="end" fill="#526158" fontSize="10">1.00</text>
+            <text x="149" y="182" textAnchor="middle" fill="#526158" fontSize="11">Baseline score</text>
+            <text x="11" y="95" textAnchor="middle" fill="#526158" fontSize="10" transform="rotate(-90 11 95)">Candidate</text>
+          </svg>
+        </div>
+        <div className="border-t border-border pt-3">
+          <h3 className="text-sm font-semibold">Mean difference and 95% interval</h3>
+          <p className="mt-1 text-xs text-muted-foreground">Candidate minus baseline: {analysis.meanDifference.toFixed(3)} score; interval [{analysis.ciLower.toFixed(3)}, {analysis.ciUpper.toFixed(3)}].</p>
+          <StatisticalInterval label="Illustrative paired score difference" estimate={analysis.meanDifference} lower={analysis.ciLower} upper={analysis.ciUpper} tolerance={analysis.tolerance} unit="score" decision={analysis.verdict} />
+        </div>
+      </div>
+      <div className="atlas-observatory-cases" aria-label={`Showing 5 of ${analysis.sampleSize} paired cases`}>
+        <div className="atlas-observatory-cases__head"><strong>Case</strong><strong>Baseline</strong><strong>Candidate</strong><strong>Δ score</strong></div>
+        {analysis.observations.slice(0, 5).map((item, index) => <button key={item.id} type="button" aria-pressed={selectedIndex === index} onClick={() => setSelectedIndex(index)}><span>{item.id}</span><span>{item.baseline.toFixed(2)}</span><span>{item.candidate.toFixed(2)}</span><strong>{(item.candidate - item.baseline).toFixed(2)}</strong></button>)}
+        <small>Showing 5 of {analysis.sampleSize} paired cases · all {analysis.sampleSize} inform the interval</small>
+      </div>
+      <div className="atlas-observatory-selection" role="status" aria-live="polite"><strong>{selected.id}</strong><span>Baseline {selected.baseline.toFixed(3)} · Candidate {selected.candidate.toFixed(3)} · Case change {(selected.candidate - selected.baseline).toFixed(3)} score</span></div>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        The forest interval is the seeded paired-bootstrap result. Vermilion rules mark the configured tolerance; the ink marker is the observed mean difference.
+        The interval uses all {analysis.sampleSize} pairs. Dashed rules mark tolerance; the ink marker shows the mean difference.
       </p>
     </figure>
   );

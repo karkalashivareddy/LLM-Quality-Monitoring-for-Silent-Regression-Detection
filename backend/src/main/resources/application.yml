@@ -51,7 +51,7 @@ app:
     jwt-previous-secret: ${JWT_PREVIOUS_SECRET:}
     access-token-minutes: ${ACCESS_TOKEN_MINUTES:15}
     refresh-token-days: ${REFRESH_TOKEN_DAYS:14}
-    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:4174}
     cookie-secure: ${COOKIE_SECURE:true}
     rate-limit:
       login-max: ${RATE_LIMIT_LOGIN_MAX:5}

@@ -40,7 +40,13 @@ public class PromptVersionController {
     public record CreatePromptRequest(@NotBlank @Size(max = 200) String name,
                                       @NotBlank @Size(max = 50000) String template,
                                       @Size(max = 2000) String description) {}
-    public record PromptResponse(String id, String name, String template, String description, int version, Instant createdAt) {}
+    public record PromptResponse(String id, String name, String template, String description, int version,
+                                 String lineageId, String parentVersionId, Instant createdAt) {}
+
+    private static PromptResponse toResponse(PromptVersion prompt) {
+        return new PromptResponse(prompt.getId(), prompt.getName(), prompt.getTemplate(), prompt.getDescription(),
+                prompt.getVersion(), prompt.getLineageId(), prompt.getParentVersionId(), prompt.getCreatedAt());
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -48,8 +54,7 @@ public class PromptVersionController {
                                  HttpServletRequest http) {
         requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
         PromptVersion prompt = promptService.create(projectId, req.name(), req.template(), req.description());
-        return new PromptResponse(prompt.getId(), prompt.getName(), prompt.getTemplate(),
-                prompt.getDescription(), prompt.getVersion(), prompt.getCreatedAt());
+        return toResponse(prompt);
     }
 
     @GetMapping
@@ -57,8 +62,7 @@ public class PromptVersionController {
                                      HttpServletRequest http) {
         requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         return promptService.findByProjectId(projectId, pageable)
-                .map(p -> new PromptResponse(p.getId(), p.getName(), p.getTemplate(),
-                        p.getDescription(), p.getVersion(), p.getCreatedAt()));
+                .map(PromptVersionController::toResponse);
     }
 
     @GetMapping("/{promptId}")
@@ -66,8 +70,25 @@ public class PromptVersionController {
                               HttpServletRequest http) {
         requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         PromptVersion prompt = promptService.getByIdAndProjectId(promptId, projectId);
-        return new PromptResponse(prompt.getId(), prompt.getName(), prompt.getTemplate(),
-                prompt.getDescription(), prompt.getVersion(), prompt.getCreatedAt());
+        return toResponse(prompt);
+    }
+
+    @PostMapping("/{promptId}/versions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public PromptResponse createVersion(@PathVariable String projectId, @PathVariable String promptId,
+                                        @Valid @RequestBody CreateVersionRequest req, HttpServletRequest http) {
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR));
+        return toResponse(promptService.createVersion(projectId, promptId, req.template(), req.description()));
+    }
+
+    public record CreateVersionRequest(@NotBlank @Size(max = 50000) String template,
+                                       @Size(max = 2000) String description) {}
+
+    @GetMapping("/{promptId}/versions")
+    public Page<PromptResponse> lineage(@PathVariable String projectId, @PathVariable String promptId,
+                                         @PageableDefault(size = 20, sort = "version", direction = org.springframework.data.domain.Sort.Direction.DESC) Pageable pageable, HttpServletRequest http) {
+        requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
+        return promptService.findLineage(projectId, promptId, pageable).map(PromptVersionController::toResponse);
     }
 
     @DeleteMapping("/{promptId}")

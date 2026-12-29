@@ -39,7 +39,7 @@ public class ModelConfigService {
                               Map<String, Object> parameters, String apiKey) {
         Instant now = Instant.now();
         ModelConfig mc = new ModelConfig(ModelConfig.newId(), projectId, name.trim(),
-                provider, model, sanitizeParameters(parameters), encryptionService.encrypt(apiKey), now);
+                provider, model, sanitizeParameters(parameters, provider), encryptionService.encrypt(apiKey), now);
         return models.save(mc);
     }
 
@@ -50,7 +50,7 @@ public class ModelConfigService {
         existing.setName(name.trim());
         existing.setProvider(provider);
         existing.setModel(model);
-        existing.setParameters(sanitizeParameters(parameters));
+        existing.setParameters(sanitizeParameters(parameters, provider));
         if (apiKeyOrNull != null && !apiKeyOrNull.isBlank()) {
             existing.setEncryptedApiKey(encryptionService.encrypt(apiKeyOrNull));
         }
@@ -64,7 +64,7 @@ public class ModelConfigService {
         models.delete(existing);
     }
 
-    private Map<String, Object> sanitizeParameters(Map<String, Object> parameters) {
+    private Map<String, Object> sanitizeParameters(Map<String, Object> parameters, String provider) {
         if (parameters == null || parameters.isEmpty()) return Map.of();
         if (parameters.size() > 16) throw new IllegalArgumentException("At most 16 model parameters are allowed");
         Set<String> allowed = Set.of("temperature", "maxTokens", "max_tokens", "baseUrl", "base_url", "top_p");
@@ -72,6 +72,13 @@ public class ModelConfigService {
         for (Map.Entry<String, Object> entry : parameters.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
+            if ("mockDegraded".equals(key)) {
+                if (!"mock".equalsIgnoreCase(provider) || !(value instanceof Boolean)) {
+                    throw new IllegalArgumentException("mockDegraded is supported only as a boolean for the mock provider");
+                }
+                safe.put(key, value);
+                continue;
+            }
             if (!allowed.contains(key)) throw new IllegalArgumentException("Unsupported model parameter: " + key);
             if (key.equals("baseUrl") || key.equals("base_url")) {
                 if (!(value instanceof String url) || url.length() > 2048) throw new IllegalArgumentException("Invalid provider base URL");

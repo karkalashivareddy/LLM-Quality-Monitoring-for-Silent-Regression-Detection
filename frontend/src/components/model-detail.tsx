@@ -1,344 +1,45 @@
+"use client";
+
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Loader2, Zap, AlertCircle, CheckCircle2, Key, Copy, Eye, EyeOff } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { AlertCircle, ArrowLeft, CheckCircle2, KeyRound, Loader2, Pencil, SlidersHorizontal, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import type { ModelConfig } from "@/api/hooks";
-import { useTestModelConnection } from "@/api/hooks";
+import { useTestModelConnection, useUpdateModel, useDeleteModel } from "@/api/hooks";
+import { ModelDialog } from "./model-dialog";
 
-interface ModelDetailProps {
-  model: ModelConfig;
-  projectId: string;
-}
-
-function maskApiKey(key: string | undefined): string {
-  if (!key) return "••••••••";
-  if (key.length <= 8) return "••••••••";
-  return key.slice(0, 4) + "••••••••" + key.slice(-4);
-}
-
-export function ModelDetail({ model, projectId }: ModelDetailProps) {
+export function ModelDetail({ model, projectId }: { model: ModelConfig; projectId: string }) {
   const navigate = useNavigate();
-  const [_dialogOpen, _setDialogOpen] = useState(false); void _dialogOpen; void _setDialogOpen;
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [rotateKeyDialogOpen, setRotateKeyDialogOpen] = useState(false);
-  const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
-  const [newApiKey, setNewApiKey] = useState("");
-  const [showKey, setShowKey] = useState(false);
-  const [rotateKeyError, setRotateKeyError] = useState("");
-  const [editForm, setEditForm] = useState({
-    name: model.name,
-    provider: model.provider,
-    modelName: model.model,
-    temperature: model.parameters?.temperature ?? 0.7,
-    maxTokens: model.parameters?.max_tokens ?? 4096,
-    baseUrl: model.parameters?.base_url ?? "",
-  });
-
-  const testConnection = useTestModelConnection(projectId);
-
-  const handleTestConnection = async () => {
-    setTesting(true);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [testResult, setTestResult] = useState<{ success: boolean; message: string; latency?: number } | null>(null);
+  const test = useTestModelConnection(projectId);
+  const update = useUpdateModel(projectId);
+  const remove = useDeleteModel(projectId);
+  const listPath = `/projects/${projectId}/models`;
+  async function runTest() {
+    if (test.isPending) return;
     setTestResult(null);
     try {
-      const result: any = await testConnection.mutateAsync(model.id);
-      setTestResult({
-        success: !!result?.success,
-        message: result?.success
-          ? `Success: ${result?.model_name || model.name} (${result?.latency_ms ?? 0}ms)`
-          : (result?.error || 'Test failed'),
-      });
-    } catch (err: any) {
-      setTestResult({ success: false, message: err?.message || "Test connection failed" });
-    } finally {
-      setTesting(false);
-    }
-  };
-
-  const handleRotateKey = async () => {
-    setRotateKeyError("");
-    if (!newApiKey.trim()) {
-      setRotateKeyError("New API key is required");
-      return;
-    }
-    try {
-      await (await import('@/api/client')).api.patch(`/projects/${projectId}/models/${model.id}`, {
-        name: model.name,
-        provider: model.provider,
-        model: (model as any).model ?? (model as any).modelName,
-        parameters: (model as any).parameters || {},
-        apiKey: newApiKey.trim(),
-      });
-      setRotateKeyDialogOpen(false);
-      setNewApiKey("");
-      setTestResult({ success: true, message: "API key updated." });
-    } catch (e: any) {
-      setRotateKeyError(e?.message || "Failed to rotate key");
-    }
-  };
-
-  const handleUpdateModel = async () => {
-    try {
-      await (await import('@/api/client')).api.patch(`/projects/${projectId}/models/${model.id}`, {
-        name: editForm.name,
-        provider: editForm.provider,
-        model: editForm.modelName,
-        parameters: { temperature: parseFloat(editForm.temperature) || 0.7, maxTokens: parseInt(editForm.maxTokens) || 1024, baseUrl: editForm.baseUrl || undefined },
-        apiKey: undefined,
-      });
-      setEditDialogOpen(false);
-      setTestResult({ success: true, message: "Model updated." });
-    } catch (e: any) {
-      setTestResult({ success: false, message: e?.message || "Model update failed" });
-      setEditDialogOpen(false);
-    }
-  };
-
-  const formatParameters = (params: Record<string, any>) => {
-    return Object.entries(params)
-      .map(([k, v]) => `${k}: ${v}`)
-      .join(", ");
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Back to models">
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <div className="min-w-0">
-            <h1 className="break-words text-3xl font-display font-bold">{model.name}</h1>
-            <p className="text-muted-foreground">{model.provider} · {model.model}</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setEditDialogOpen(true)}>
-            Update Config
-          </Button>
-          <Button variant="outline" onClick={() => setRotateKeyDialogOpen(true)}>
-            <Key className="mr-2 h-4 w-4" />Rotate Key
-          </Button>
-        </div>
-      </div>
-
-      {testResult && (
-        <Alert variant={testResult.success ? "success" : "destructive"} className="mb-4">
-          <AlertDescription className="flex items-center gap-2">
-            {testResult.success ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
-            {testResult.message}
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Configuration</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid gap-2">
-              <div>
-                <Label className="text-xs text-muted-foreground">Provider</Label>
-                <Badge variant="outline">{model.provider}</Badge>
-              </div>
-              <div>
-                <Label className="text-xs text-muted-foreground">Model</Label>
-                <p className="font-mono text-sm">{model.model}</p>
-              </div>
-              <div>
-                <Label className="text-xs text-muted-foreground">Parameters</Label>
-                <p className="text-sm text-muted-foreground font-mono">{formatParameters(model.parameters)}</p>
-              </div>
-              <div>
-                <Label className="text-xs text-muted-foreground">Created</Label>
-                <p className="text-sm text-muted-foreground">{new Date(model.created_at).toLocaleDateString()}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">API Key</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <Label htmlFor="stored-api-key" className="text-xs text-muted-foreground">Encrypted Key</Label>
-              <div className="flex items-center gap-2">
-                <Input
-                  id="stored-api-key"
-                  value={showKey ? "********" : maskApiKey(undefined)}
-                  readOnly
-                  className="flex-1 font-mono"
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setShowKey(!showKey)}
-                  aria-label={showKey ? "Hide key" : "Show key"}
-                >
-                  {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => navigator.clipboard.writeText(maskApiKey(undefined))} aria-label="Copy masked API key">
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">API key is encrypted at rest and write-only in the API</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Connection Test</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">Test the model connection to verify configuration</p>
-            <Button
-              onClick={handleTestConnection}
-              disabled={testing}
-              className="w-full"
-            >
-              {testing ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Testing...
-                </>
-              ) : (
-                <>
-                  <Zap className="mr-2 h-4 w-4" />
-                  Test Connection
-                </>
-              )}
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Update Model Configuration</DialogTitle>
-          </DialogHeader>
-          <div className="p-6 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="edit-name">Name</Label>
-                <Input
-                  id="edit-name"
-                  value={editForm.name}
-                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="edit-provider">Provider</Label>
-                <Input
-                  id="edit-provider"
-                  value={editForm.provider}
-                  readOnly
-                  className="bg-muted"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="edit-model">Model</Label>
-                <Input
-                  id="edit-model"
-                  value={editForm.modelName}
-                  onChange={(e) => setEditForm({ ...editForm, modelName: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="edit-temperature">Temperature</Label>
-                <Input
-                  id="edit-temperature"
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="2"
-                  value={editForm.temperature}
-                  onChange={(e) => setEditForm({ ...editForm, temperature: parseFloat(e.target.value) || 0 })}
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="edit-maxTokens">Max Tokens</Label>
-                <Input
-                  id="edit-maxTokens"
-                  type="number"
-                  step="1"
-                  min="1"
-                  value={editForm.maxTokens}
-                  onChange={(e) => setEditForm({ ...editForm, maxTokens: parseInt(e.target.value) || 0 })}
-                />
-              </div>
-              {(editForm.provider === "custom" || editForm.provider === "openai-compatible") && (
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="edit-baseUrl">Base URL</Label>
-                  <Input
-                    id="edit-baseUrl"
-                    type="url"
-                    value={editForm.baseUrl}
-                    onChange={(e) => setEditForm({ ...editForm, baseUrl: e.target.value })}
-                    placeholder="https://api.example.com/v1"
-                  />
-                </div>
-              )}
-            </div>
-
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button onClick={handleUpdateModel}>Update</Button>
-            </DialogFooter>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={rotateKeyDialogOpen} onOpenChange={setRotateKeyDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Rotate API Key</DialogTitle>
-          </DialogHeader>
-          <div className="p-6 space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Enter a new API key to replace the current one. The old key will be invalidated immediately.
-            </p>
-            <div className="space-y-1.5">
-              <Label htmlFor="new-api-key">New API Key</Label>
-              <Input
-                id="new-api-key"
-                type="password"
-                value={newApiKey}
-                onChange={(e) => { setNewApiKey(e.target.value); setRotateKeyError(""); }}
-                placeholder="sk-..."
-                error={rotateKeyError}
-              />
-              {rotateKeyError && <p className="text-sm text-destructive" role="alert">{rotateKeyError}</p>}
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => { setRotateKeyDialogOpen(false); setNewApiKey(""); }}>
-                Cancel
-              </Button>
-              <Button onClick={handleRotateKey} disabled={!newApiKey.trim()}>
-                Rotate Key
-              </Button>
-            </DialogFooter>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
+      const result = await test.mutateAsync(model.id);
+      setTestResult({ success: result.success, message: result.success ? "The connection test returned successfully." : result.error?.includes("disabled") ? "Live external provider checks are unavailable in this server build." : "The connection test failed. Check the configuration and retry.", latency: result.success ? result.latency_ms : undefined });
+    } catch (error) { const status = (error as { status?: number }).status; setTestResult({ success: false, message: status === 429 ? "The test is rate limited. Try again later." : status === 408 || status === 504 ? "The test timed out. Try again later." : "The connection test could not complete. Check the service and retry." }); }
+  }
+  async function deleteModel() {
+    if (remove.isPending) return;
+    setDeleteError("");
+    try { await remove.mutateAsync(model.id); navigate(listPath); }
+    catch { setDeleteError("This model could not be deleted. It may be in use or the service is unavailable."); }
+  }
+  const params = Object.entries(model.parameters ?? {}).filter(([key]) => !/key|secret|token|password/i.test(key));
+  return <div className="atlas-model-detail">
+    <header className="atlas-model-detail__masthead"><div><Link className="atlas-model-back" to={listPath}><ArrowLeft className="h-4 w-4" /> Back to models</Link><h1>{model.name}</h1><p>{model.provider} · <span title={model.model}>{model.model}</span></p></div><div className="atlas-model-detail__art" aria-hidden="true"><img src="/art/model-optical-bench.svg" alt="" /><span /></div></header>
+    <div className="atlas-model-detail__actions"><Button variant="outline" onClick={() => setEditOpen(true)}><Pencil className="h-4 w-4" /> Edit configuration</Button><Button variant="outline" onClick={() => setDeleteOpen(true)}><Trash2 className="h-4 w-4" /> Delete model</Button></div>
+    <div className="atlas-model-detail__grid"><section className="atlas-model-dossier"><h2><SlidersHorizontal /> Configuration</h2><dl><div><dt>Provider</dt><dd>{model.provider}</dd></div><div><dt>Model identifier</dt><dd>{model.model}</dd></div>{model.created_at && !Number.isNaN(Date.parse(model.created_at)) && <div><dt>Created</dt><dd>{new Date(model.created_at).toLocaleDateString()}</dd></div>}{params.map(([key,value]) => <div key={key}><dt>{key.replaceAll('_',' ')}</dt><dd>{String(value)}</dd></div>)}</dl><div className="atlas-model-secret-note"><KeyRound className="h-4 w-4" /><p>Credentials are write-only. To replace a key, use Edit configuration and enter a new value. The stored key cannot be viewed or copied.</p></div></section>
+    <section className={`atlas-model-test atlas-model-test--${test.isPending ? 'pending' : testResult?.success ? 'success' : testResult ? 'failure' : 'idle'}`}><div className="atlas-model-test__instrument" aria-hidden="true"><span className="atlas-model-test__lens" /><span className="atlas-model-test__reticle" /></div><h2>Connection test</h2><p>{test.isPending ? 'Testing the configured connection…' : testResult ? testResult.message : 'No connection test in this session. A saved configuration does not establish provider availability.'}</p>{testResult && <p className="atlas-model-test__result" role="status">{testResult.success ? <CheckCircle2 /> : <AlertCircle />}{testResult.success ? 'Test succeeded' : 'Test failed'}{testResult.latency != null ? ` · ${testResult.latency} ms` : ''}</p>}<Button onClick={() => void runTest()} disabled={test.isPending}>{test.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}{test.isPending ? 'Testing…' : 'Test connection'}</Button><small>{model.provider === 'mock' ? 'Local mock provider only; no external provider call.' : 'This server build does not perform live external provider checks.'}</small></section></div>
+    <ModelDialog open={editOpen} onOpenChange={setEditOpen} editingModel={model} onSubmit={async () => {}} onUpdate={async (id,data) => { await update.mutateAsync({ id, data }); setTestResult(null); }} />
+    <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}><DialogContent className="atlas-model-delete"><DialogHeader><DialogTitle>Delete {model.name}?</DialogTitle><DialogDescription>Evaluations may refer to this configuration. Deletion may be blocked when the model is in use. This action cannot be undone.</DialogDescription></DialogHeader>{deleteError && <p role="alert" className="text-destructive text-sm">{deleteError}</p>}<DialogFooter><Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={remove.isPending}>Cancel</Button><Button variant="destructive" onClick={() => void deleteModel()} disabled={remove.isPending}>{remove.isPending ? 'Deleting…' : 'Delete model'}</Button></DialogFooter></DialogContent></Dialog>
+  </div>;
 }

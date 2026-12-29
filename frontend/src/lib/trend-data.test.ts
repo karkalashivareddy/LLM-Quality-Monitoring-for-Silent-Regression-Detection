@@ -39,6 +39,11 @@ describe("trend data normalization and summaries", () => {
     expect(summary).toMatchObject({ validCount: 2, unavailableCount: 1, min: 0, max: 3.5 });
   });
 
+  it("pads finite non-constant domains so observations at either extreme remain visible", () => {
+    expect(trendChartDomain([0, 1])).toEqual([-0.05, 1.05]);
+    expect(trendChartDomain([-1, 1])).toEqual([-1.1, 1.1]);
+  });
+
   it.each([undefined, null, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, "0", {}])(
     "does not normalize invalid API value %s into a number",
     (value) => {

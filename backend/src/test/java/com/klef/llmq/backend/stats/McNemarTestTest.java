@@ -79,6 +79,23 @@ class McNemarTestTest {
     }
 
     @Test
+    void binomialCdfHandlesDegenerateProbabilitiesAndSupportBoundaries() {
+        assertEquals(1.0, McNemarTest.binomialCdf(0, 4, 0.0));
+        assertEquals(0.0, McNemarTest.binomialCdf(0, 4, 1.0));
+        assertEquals(1.0, McNemarTest.binomialCdf(4, 4, 0.37));
+        assertEquals(1.0, McNemarTest.binomialCdf(0, 0, 0.37));
+        assertEquals(0.6875, McNemarTest.binomialCdf(2, 4, 0.5), 1e-12);
+    }
+
+    @Test
+    void binomialCdfRejectsInvalidParameters() {
+        assertThrows(IllegalArgumentException.class, () -> McNemarTest.binomialCdf(-1, 4, 0.5));
+        assertThrows(IllegalArgumentException.class, () -> McNemarTest.binomialCdf(0, -1, 0.5));
+        assertThrows(IllegalArgumentException.class, () -> McNemarTest.binomialCdf(0, 4, Double.NaN));
+        assertThrows(IllegalArgumentException.class, () -> McNemarTest.binomialCdf(0, 4, 1.01));
+    }
+
+    @Test
     void resultRecord() {
         McNemarTest.Result r = new McNemarTest.Result(18, 12);
         assertEquals(18, r.b());

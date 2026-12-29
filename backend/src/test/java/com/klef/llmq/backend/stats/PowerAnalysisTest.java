@@ -123,4 +123,26 @@ class PowerAnalysisTest {
         double power = PowerAnalysis.mcNemarPower(20, 1.0, 2.0, 0.05);
         assertTrue(Double.isFinite(power) && power >= 0.0 && power <= 1.0);
     }
+
+    @Test
+    void samplePlanningReportsSaturationWhenEffectIsTooSmallToRepresent() {
+        assertEquals(Integer.MAX_VALUE, PowerAnalysis.pairedTTestRequiredN(1e-200, 0.05, 0.8));
+    }
+
+    @Test
+    void pairedPowerValidatesEveryInputAndSupportsLargeEffects() {
+        assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.pairedTTestPower(0, 0.5, 0.05));
+        assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.pairedTTestPower(10, 0.0, 0.05));
+        assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.pairedTTestPower(10, Double.NaN, 0.05));
+        assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.pairedTTestPower(10, 0.5, 1.0));
+        assertThrows(IllegalArgumentException.class, () -> PowerAnalysis.pairedTTestRequiredN(0.5, 0.05, Double.NaN));
+        assertEquals(Integer.MAX_VALUE, PowerAnalysis.pairedTTestRequiredN(1e-200, 0.05, 0.8));
+        assertTrue(PowerAnalysis.pairedTTestPower(1, 100.0, 0.05) > 0.999);
+    }
+
+    @Test
+    void exactMcNemarPowerHandlesZeroDiscordanceProbabilityMassAtBoundaries() {
+        assertTrue(PowerAnalysis.mcNemarPower(10, 1.0, 1e200, 0.05) >= 0.0);
+        assertTrue(PowerAnalysis.mcNemarPower(10, 1.0, 1e-200, 0.05) >= 0.0);
+    }
 }

@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
@@ -94,7 +95,7 @@ public class EvalRunController {
     }
 
     @GetMapping
-    public Page<RunResponse> list(@PathVariable String projectId, @PageableDefault(size = 20) Pageable pageable,
+    public Page<RunResponse> list(@PathVariable String projectId, @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
                                   HttpServletRequest http) {
         requireRole(projectId, http, EnumSet.of(Role.ADMIN, Role.EDITOR, Role.VIEWER));
         return runService.findByProjectId(projectId, pageable)

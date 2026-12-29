@@ -37,7 +37,7 @@ public final class PowerAnalysis {
         validateDiscordantProbability(pDiscordant);
         validateOddsRatio(oddsRatio);
         validateAlpha(alpha);
-        validateProbability(power, "target power", false);
+        validateProbability(power, "target power");
         if (oddsRatio == 1.0) return MAX_REQUIRED_N;
 
         int upper = 1;
@@ -70,7 +70,7 @@ public final class PowerAnalysis {
             throw new IllegalArgumentException("effect size must be positive and finite");
         }
         validateAlpha(alpha);
-        validateProbability(power, "target power", false);
+        validateProbability(power, "target power");
         double critical = normalQuantile(1.0 - alpha / 2.0);
         double targetZ = normalQuantile((1.0 + power) / 2.0);
         double required = Math.pow((critical + targetZ) / effectSize, 2.0);
@@ -132,7 +132,6 @@ public final class PowerAnalysis {
     }
 
     private static double binomialPmf(int n, int k, double p) {
-        if (p == 0.0) return k == 0 ? 1.0 : 0.0;
         if (p == 1.0) return k == n ? 1.0 : 0.0;
         double log = logGamma(n + 1.0) - logGamma(k + 1.0) - logGamma(n - k + 1.0)
                 + k * Math.log(p) + (n - k) * Math.log1p(-p);
@@ -218,8 +217,8 @@ public final class PowerAnalysis {
         }
     }
 
-    private static void validateProbability(double value, String label, boolean allowZero) {
-        if (!Double.isFinite(value) || value < (allowZero ? 0.0 : Double.MIN_VALUE) || value >= 1.0) {
+    private static void validateProbability(double value, String label) {
+        if (!Double.isFinite(value) || value <= 0.0 || value >= 1.0) {
             throw new IllegalArgumentException(label + " must be finite and in (0, 1)");
         }
     }

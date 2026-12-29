@@ -54,7 +54,14 @@ export function trendChartDomain(values: readonly number[]): [number, number] {
 
   const min = finite.reduce((value, next) => Math.min(value, next), Number.POSITIVE_INFINITY);
   const max = finite.reduce((value, next) => Math.max(value, next), Number.NEGATIVE_INFINITY);
-  if (min !== max) return [min, max];
+  if (min !== max) {
+    const span = max - min;
+    const magnitude = Math.max(Math.abs(min), Math.abs(max), 1);
+    const padding = Number.isFinite(span) ? span * 0.05 : magnitude * 0.05;
+    const lower = Math.max(-Number.MAX_VALUE, min - padding);
+    const upper = Math.min(Number.MAX_VALUE, max + padding);
+    return lower < upper ? [lower, upper] : [min, max];
+  }
 
   const padding = min === 0 ? 1 : Math.max(Math.abs(min) * 0.05, Number.MIN_VALUE);
   const lower = Math.max(-Number.MAX_VALUE, min - padding);

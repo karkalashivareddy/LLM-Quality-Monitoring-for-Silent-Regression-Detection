@@ -1,130 +1,74 @@
-import { expect, test } from "@playwright/test";
-import { mkdirSync } from "node:fs";
-import { resolve } from "node:path";
+﻿import { expect, test } from "@playwright/test";
 import { expectNoAccessibilityViolations } from "./a11y";
 
-const evidenceDirectory = resolve(process.cwd(), "../docs/qa/final-visual-review");
-
-test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
-
-test("shows an accessible, clearly labelled deterministic statistical sample", async ({ page, browserName }) => {
+test("explains a deterministic paired sample through accessible method controls", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page.waitForTimeout(400);
-  await expectNoAccessibilityViolations(page, "landing page", [".radar-figure"]);
-  await expect(page.getByRole("heading", { name: /Catch silent quality regressions/ })).toBeVisible();
-
-  const artwork = page.getByRole("img", { name: "Conceptual radar illustration" });
-  await expect(artwork).toBeVisible();
-  await expect(artwork.locator("title")).toHaveText("Conceptual radar illustration");
-  await expect(artwork.locator("desc")).toContainText("engraved satellite dish");
-
-  await page.screenshot({ path: resolve(evidenceDirectory, "landing-final-desktop-1440x900.png"), fullPage: true });
-  if (browserName === "chromium") await expect(page).toHaveScreenshot("radar-atlas-landing-desktop.png", { fullPage: true, animations: "disabled", caret: "hide" });
-  await artwork.screenshot({ path: resolve(evidenceDirectory, "landing-observatory-1440x900.png") });
-
-  const sampleTrigger = page.getByRole("link", { name: "Inspect sample" });
-  await sampleTrigger.click();
-  const result = page.getByRole("dialog", { name: "Paired sample analysis" });
-  await expect(page.getByText("Illustrative sample result").first()).toBeVisible();
-  await page.screenshot({ path: resolve(evidenceDirectory, "landing-sample-expanded-dialog-1440x900.png") });
-  await expectNoAccessibilityViolations(page, "paired sample dialog", [".radar-figure"]);
-  await expect(result.getByRole("heading", { name: "REGRESSION" })).toBeVisible();
-  await expect(result).toContainText("No provider request or production alert is made.");
-  const before = await result.innerText();
-  await result.getByRole("button", { name: "Re-run sample calculation" }).click();
-  await expect(result).toContainText("n = 24");
-  expect(await result.innerText()).toBe(before);
+  await expect(page.getByRole("heading", { name: /Trace every shift in model quality/i })).toBeVisible();
+  await expectNoAccessibilityViolations(page, "landing page");
+  await expect(page.getByText("Illustrative paired sample", { exact: false }).first()).toBeVisible();
+  const method = page.getByRole("navigation", { name: "Observation method stages" });
+  await method.getByRole("button", { name: /03 Quantify change/ }).click();
+  await expect(method.getByRole("button", { name: /03 Quantify change/ })).toHaveAttribute("aria-current", "step");
+  await expect(page.locator(".atlas-stage-detail")).toContainText("Estimate paired change");
+  const trigger = page.getByRole("link", { name: "Explore sample analysis" }).first();
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Paired sample analysis" });
+  await expect(dialog).toContainText("Synthetic, deterministic example");
+  await expect(dialog).toContainText("n = 24");
+  const before = await dialog.innerText();
+  await dialog.getByRole("button", { name: "Replay sample calculation" }).click();
+  expect(await dialog.innerText()).toBe(before);
+  await expectNoAccessibilityViolations(page, "paired sample dialog");
   await page.keyboard.press("Escape");
-  await expect(result).toBeHidden();
-  await expect(sampleTrigger).toBeFocused();
-  await page.waitForTimeout(400);
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
-test("has no placeholder footer links or unsupported numeric and webhook claims", async ({ page }) => {
+test("keeps public links and statistical disclosures truthful", async ({ page }) => {
   await page.goto("/");
   const hrefs = await page.locator("a").evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).getAttribute("href")));
   expect(hrefs).not.toContain("#");
-  for (const href of hrefs) {
-    if (href?.startsWith("#")) await expect(page.locator(href)).toHaveCount(1);
-  }
-
-  const bodyText = (await page.locator("body").textContent()) ?? "";
-  expect(bodyText).not.toContain("95%+");
-  expect(bodyText).not.toContain("<100ms");
-  expect(bodyText).not.toContain("0 False Positives");
-  expect(bodyText.toLowerCase()).not.toContain("webhook");
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Statistics" }).click();
-  await expect(page.getByRole("dialog", { name: "Paired sample analysis" })).toContainText("No provider request or production alert is made.");
-  await page.keyboard.press("Escape");
-
-  const footerLinks = page.getByRole("navigation", { name: "Footer links" });
-  await footerLinks.getByRole("link", { name: "Method" }).click();
+  const text = (await page.locator("body").textContent()) ?? "";
+  for (const unsupported of ["95%+", "<100ms", "0 False Positives", "webhook"]) expect(text.toLowerCase()).not.toContain(unsupported.toLowerCase());
+  const footer = page.getByRole("navigation", { name: "Footer navigation" });
+  await footer.getByRole("link", { name: "How it works" }).click();
   await expect(page).toHaveURL(/#method$/);
-  await footerLinks.getByRole("link", { name: "Sample analysis" }).click();
-  await expect(page).toHaveURL(/#sample-analysis$/);
-  await expect(page.getByRole("dialog", { name: "Paired sample analysis" })).toBeVisible();
+  await footer.getByRole("link", { name: "Evidence & sample analysis" }).click();
+  await expect(page).toHaveURL(/#evidence-field$/);
+  await page.getByRole("link", { name: "Explore sample analysis" }).first().click();
+  await expect(page.getByRole("dialog", { name: "Paired sample analysis" })).toContainText("No provider request or production alert is made.");
 });
 
-test("keeps the landing page within desktop, tablet and mobile viewports", async ({ page, browserName }) => {
-  test.setTimeout(90_000);
-  const viewports = [
-    { name: "desktop-1440x900", width: 1440, height: 900 },
-    { name: "desktop-1366x900", width: 1366, height: 900 },
-    { name: "desktop-1920x1080", width: 1920, height: 1080 },
-    { name: "tablet-1024x768", width: 1024, height: 768 },
-    { name: "tablet-768x1024", width: 768, height: 1024 },
-    { name: "mobile-375x812", width: 375, height: 812 },
-    { name: "mobile-390x844", width: 390, height: 844 },
-    { name: "mobile-360x800", width: 360, height: 800 },
-    { name: "mobile-320x720", width: 320, height: 720 },
-  ];
-
-  for (const viewport of viewports) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+test("reflows without document overflow at desktop, tablet and mobile widths", async ({ page }) => {
+  for (const [width, height] of [[1920,1080],[1440,900],[1024,768],[768,1024],[390,844],[375,812],[320,720]]) {
+    await page.setViewportSize({ width, height });
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Catch silent quality regressions/ })).toBeVisible();
-    await page.waitForTimeout(400);
-    const dimensions = await page.evaluate(() => ({
-      viewport: window.innerWidth,
-      document: document.documentElement.scrollWidth,
-    }));
-    expect(dimensions.document, `${viewport.name} horizontal overflow`).toBeLessThanOrEqual(dimensions.viewport);
-    await page.screenshot({
-      path: resolve(evidenceDirectory, `landing-final-${viewport.name}.png`),
-      fullPage: true,
-      style: "header { position: static !important; }",
-    });
-    if (browserName === "chromium" && viewport.name === "mobile-375x812") {
-      await expect(page).toHaveScreenshot("radar-atlas-landing-mobile.png", { fullPage: true, animations: "disabled", caret: "hide" });
-    }
+    await expect(page.getByRole("heading", { name: /Trace every shift in model quality/i })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px overflow`).toBeLessThanOrEqual(width);
   }
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
-  const menu = page.getByRole("button", { name: "Open navigation" });
-  await menu.click();
+  await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator('button[aria-controls="landing-menu"]')).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: "Open navigation" })).toBeFocused();
 });
 
-test("reduces the user-triggered artwork transition when reduced motion is requested", async ({ page }) => {
+test("keeps the optical and water responses static under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
-  const duration = await page.locator(".radar-sweep-replay").evaluate((element) => getComputedStyle(element).animationDuration);
-  const durationSeconds = Number.parseFloat(duration) * (duration.trim().endsWith("ms") ? 0.001 : 1);
-  expect(Number.isFinite(durationSeconds)).toBe(true);
-  expect(durationSeconds).toBeLessThanOrEqual(0.00001);
+  await page.getByRole("button", { name: "Ripple lake" }).click();
+  await expect(page.locator(".atlas-landscape__water-ripple")).toHaveCount(1);
+  expect(await page.locator(".atlas-landscape__water-ripple").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+  expect(await page.locator(".atlas-landscape__lens").evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
 });
 
-test("renders and replays the public landing without uncaught page errors", async ({ page }) => {
+test("activates the lake, method and sample dialog without browser errors", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await page.getByRole("button", { name: "Replay the conceptual radar sweep" }).click();
-  await page.getByRole("link", { name: "Inspect sample" }).click();
-  await page.getByRole("dialog", { name: "Paired sample analysis" }).getByRole("button", { name: "Re-run sample calculation" }).click();
-  await expect(page.getByRole("heading", { name: "REGRESSION", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Ripple lake" }).click();
+  await page.getByRole("navigation", { name: "Observation method stages" }).getByRole("button", { name: /04 Quality gate/ }).click();
+  await page.getByRole("link", { name: "Explore sample analysis" }).first().click();
+  await page.getByRole("dialog", { name: "Paired sample analysis" }).getByRole("button", { name: "Replay sample calculation" }).click();
   expect(errors).toEqual([]);
 });

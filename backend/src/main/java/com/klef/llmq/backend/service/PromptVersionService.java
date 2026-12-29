@@ -4,6 +4,7 @@ import com.klef.llmq.backend.domain.PromptVersion;
 import com.klef.llmq.backend.repository.PromptVersionRepository;
 import java.time.Instant;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,19 +32,34 @@ public class PromptVersionService {
     @Transactional
     public PromptVersion create(String projectId, String name, String template, String description) {
         Instant now = Instant.now();
-        long count = prompts.countByProjectId(projectId);
-        PromptVersion prompt = new PromptVersion(PromptVersion.newId(), projectId, name.trim(),
-                template, description, (int) count + 1, now);
+        String id = PromptVersion.newId();
+        PromptVersion prompt = new PromptVersion(id, projectId, name.trim(),
+                template, description, 1, id, null, now);
         return prompts.save(prompt);
     }
 
     @Transactional
-    public PromptVersion createVersion(String projectId, String name, String template, String description, int baseVersion) {
+    public PromptVersion createVersion(String projectId, String basePromptId, String template, String description) {
+        PromptVersion base = getByIdAndProjectId(basePromptId, projectId);
+        String lineageId = base.getLineageId() == null ? base.getId() : base.getLineageId();
+        if (base.getLineageId() == null) {
+            base.assignLineageIdIfAbsent(lineageId);
+            prompts.save(base);
+        }
+        PromptVersion latest = prompts.findTopByProjectIdAndLineageIdOrderByVersionDesc(projectId, lineageId);
+        int nextVersion = latest == null ? base.getVersion() + 1 : latest.getVersion() + 1;
         Instant now = Instant.now();
-        long count = prompts.countByProjectId(projectId);
-        PromptVersion prompt = new PromptVersion(PromptVersion.newId(), projectId, name.trim(),
-                template, description, (int) count + 1, now);
+        PromptVersion prompt = new PromptVersion(PromptVersion.newId(), projectId, base.getName(),
+                template, description, nextVersion, lineageId, base.getId(), now);
         return prompts.save(prompt);
+    }
+
+    public Page<PromptVersion> findLineage(String projectId, String promptId, Pageable pageable) {
+        PromptVersion base = getByIdAndProjectId(promptId, projectId);
+        if (base.getLineageId() == null) {
+            return new PageImpl<>(pageable.getPageNumber() == 0 ? java.util.List.of(base) : java.util.List.of(), pageable, 1);
+        }
+        return prompts.findByProjectIdAndLineageId(projectId, base.getLineageId(), pageable);
     }
 
     @Transactional

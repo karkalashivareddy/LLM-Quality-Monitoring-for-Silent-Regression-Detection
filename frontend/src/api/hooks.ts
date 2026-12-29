@@ -52,6 +52,8 @@ export interface PromptVersion {
   template: string;
   description: string;
   version: number;
+  lineage_id?: string | null;
+  parent_version_id?: string | null;
   created_at: string;
 }
 
@@ -63,6 +65,8 @@ export interface ModelConfig {
   parameters: Record<string, any>;
   created_at: string;
 }
+
+export interface RunSnapshot { modelConfigSnapshot?: { provider?: string; model?: string; parameters?: Record<string, unknown> }; metricDefinitions?: { name: string }[]; datasetHash?: string; createdAt?: string; }
 
 export interface EvalRun {
   id: string;
@@ -101,6 +105,17 @@ export interface ComparisonReport {
   summary: string;
   samples_needed: number;
   created_at: string;
+}
+
+export interface PairedEvidence {
+  metric_name: string;
+  total_matched: number;
+  missing_baseline: number;
+  missing_candidate: number;
+  invalid_values: number;
+  items: { dataset_item_id: string; input: string; baseline: number; candidate: number }[];
+  page: number;
+  size: number;
 }
 
 export interface MetricComparison {
@@ -164,6 +179,13 @@ export interface TrendPoint {
   recorded_at: string;
 }
 
+export interface TrendMetric {
+  name: string;
+  unit: string | null;
+  higher_is_better: boolean | null;
+  definition: string;
+}
+
 export interface PaginatedResponse<T> {
   items: T[];
   total: number;
@@ -215,7 +237,7 @@ function mapDatasetItem(i: any): DatasetItem {
   return { id: i.id, input: i.input ?? '', expected_output: i.expected_output ?? i.expectedOutput ?? '', rubric: i.rubric ?? '', tags: i.tags ?? [], created_at: i.created_at ?? i.createdAt ?? '' };
 }
 function mapPrompt(p: any): PromptVersion {
-  return { id: p.id, name: p.name, template: p.template ?? '', description: p.description ?? '', version: p.version ?? 1, created_at: p.created_at ?? p.createdAt ?? '' };
+  return { id: p.id, name: p.name, template: p.template ?? '', description: p.description ?? '', version: p.version ?? 1, lineage_id: p.lineage_id ?? p.lineageId ?? null, parent_version_id: p.parent_version_id ?? p.parentVersionId ?? null, created_at: p.created_at ?? p.createdAt ?? '' };
 }
 function mapModel(m: any): ModelConfig {
   return { id: m.id, name: m.name, provider: m.provider, model: m.model, parameters: m.parameters ?? {}, created_at: m.created_at ?? m.createdAt ?? '' };
@@ -227,7 +249,7 @@ function mapRunItem(i: any): RunItem {
   return { id: i.id, dataset_item_id: i.dataset_item_id ?? i.datasetItemId ?? '', input: i.input ?? '', expected_output: i.expected_output ?? i.expectedOutput ?? '', rubric: i.rubric ?? '', output: i.output ?? '', status: i.status ?? '', latency_ms: i.latency_ms ?? i.latencyMs ?? 0, token_count: i.token_count ?? i.tokenCount ?? 0, scores: (i.scores ?? []).map((score: any) => ({ name: score.name ?? score.metricName ?? '', value: Number(score.value ?? 0) })), created_at: i.created_at ?? i.createdAt ?? '' };
 }
 function mapMetric(m: any): MetricComparison {
-  return { name: m.name, is_binary: m.is_binary ?? m.isBinary ?? false, baseline_value: m.baseline_value ?? m.baselineValue ?? 0, candidate_value: m.candidate_value ?? m.candidateValue ?? 0, diff: m.diff ?? 0, p_value: m.p_value ?? m.pValue ?? 1, ci_lower: m.ci_lower ?? m.ciLower ?? 0, ci_upper: m.ci_upper ?? m.ciUpper ?? 0, adjusted_p_value: m.adjusted_p_value ?? m.adjustedPValue ?? 1, significant: !!(m.significant), practically_significant: !!(m.practically_significant ?? m.practicallySignificant), sample_count: m.sample_count ?? m.sampleCount, tolerance: m.tolerance, higher_is_better: m.higher_is_better ?? m.higherIsBetter, test_method: m.test_method ?? m.testMethod, interval_method: m.interval_method ?? m.intervalMethod, correction_method: m.correction_method ?? m.correctionMethod, decision: m.decision, details: m.details ?? '' };
+  return { name: m.name, is_binary: m.is_binary ?? m.isBinary ?? false, baseline_value: Number(m.baseline_value ?? m.baselineValue ?? NaN), candidate_value: Number(m.candidate_value ?? m.candidateValue ?? NaN), diff: Number(m.diff ?? NaN), p_value: Number(m.p_value ?? m.pValue ?? NaN), ci_lower: Number(m.ci_lower ?? m.ciLower ?? NaN), ci_upper: Number(m.ci_upper ?? m.ciUpper ?? NaN), adjusted_p_value: Number(m.adjusted_p_value ?? m.adjustedPValue ?? NaN), significant: !!(m.significant), practically_significant: !!(m.practically_significant ?? m.practicallySignificant), sample_count: m.sample_count ?? m.sampleCount, tolerance: m.tolerance, higher_is_better: m.higher_is_better ?? m.higherIsBetter, test_method: m.test_method ?? m.testMethod, interval_method: m.interval_method ?? m.intervalMethod, correction_method: m.correction_method ?? m.correctionMethod, decision: m.decision, details: m.details ?? '' };
 }
 function mapComparison(c: any): ComparisonReport {
   return { id: c.id, gate_policy_id: c.gate_policy_id ?? c.gatePolicyId, baseline_run_id: c.baseline_run_id ?? c.baselineRunId, candidate_run_id: c.candidate_run_id ?? c.candidateRunId, dataset_version_id: c.dataset_version_id ?? c.datasetVersionId, verdict: c.verdict, metrics: (c.metrics ?? []).map(mapMetric), summary: c.summary ?? '', samples_needed: c.samples_needed ?? c.samplesNeeded ?? 0, created_at: c.created_at ?? c.createdAt ?? '' };
@@ -251,7 +273,7 @@ export const authApi = {
 
 // Projects
 export const projectsApi = {
-  list: () => api.get<Project[]>("/projects"),
+  list: async () => (await api.get<any[]>("/projects")).map(mapProject),
   create: async (name: string, description: string) => mapProject(await api.post<any>("/projects", { name, description, slug: name.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') })),
   get: async (id: string) => mapProject(await api.get<any>(`/projects/${id}`)),
   update: async (id: string, data: Partial<Project>) => mapProject(await api.patch<any>(`/projects/${id}`, { name: data.name, description: data.description })),
@@ -284,6 +306,8 @@ export const promptsApi = {
   list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/prompts?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapPrompt) }; },
   create: async (projectId: string, name: string, template: string, description: string) => mapPrompt(await api.post<any>(`/projects/${projectId}/prompts`, { name, template, description })),
   get: async (projectId: string, id: string) => mapPrompt(await api.get<any>(`/projects/${projectId}/prompts/${id}`)),
+  lineage: async (projectId: string, id: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/prompts/${id}/versions?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapPrompt) }; },
+  createVersion: async (projectId: string, id: string, template: string, description: string) => mapPrompt(await api.post<any>(`/projects/${projectId}/prompts/${id}/versions`, { template, description })),
   update: async (_projectId: string, _id: string, _data: Partial<PromptVersion>) => { throw new Error('Prompt update is not implemented in the backend API yet.'); },
   delete: (projectId: string, id: string) => api.delete(`/projects/${projectId}/prompts/${id}`),
 };
@@ -313,16 +337,32 @@ export const runsApi = {
   list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/runs?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapRun) }; },
   create: async (projectId: string, data: { dataset_version_id: string; prompt_version_id: string; model_config_id: string }) => mapRun(await api.post<any>(`/projects/${projectId}/runs`, { datasetVersionId: data.dataset_version_id, promptVersionId: data.prompt_version_id, modelConfigId: data.model_config_id })),
   get: async (projectId: string, id: string) => mapRun(await api.get<any>(`/projects/${projectId}/runs/${id}`)),
+  snapshot: (projectId: string, id: string) => api.get<RunSnapshot>(`/projects/${projectId}/runs/${id}/snapshot`),
   items: async (projectId: string, runId: string, page = 1, size = 50, sort = "datasetItemId,asc") => { const params = new URLSearchParams({ page: String(page - 1), size: String(size), sort }); const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/runs/${runId}/items?${params.toString()}`), page, size); return { ...p, items: p.items.map(mapRunItem) }; },
   execute: (projectId: string, runId: string) => api.post(`/projects/${projectId}/runs/${runId}/execute`, {}),
   cancel: (projectId: string, runId: string) => api.post(`/projects/${projectId}/runs/${runId}/cancel`, {}),
 };
 
 // Comparisons
+export interface PairedEvidencePage {
+  metric_name: string;
+  total_matched: number;
+  missing_baseline: number;
+  missing_candidate: number;
+  invalid_values: number;
+  items: { dataset_item_id: string; input: string; baseline: number; candidate: number }[];
+  page: number;
+  size: number;
+}
+
 export const comparisonsApi = {
   list: async (projectId: string, page = 1, size = 20) => { const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/comparisons?page=${page - 1}&size=${size}`), page, size); return { ...p, items: p.items.map(mapComparison) }; },
   create: async (projectId: string, data: { baseline_run_id: string; candidate_run_id: string; dataset_version_id: string; gate_policy_id?: string }) => mapComparison(await api.post<any>(`/projects/${projectId}/comparisons`, { baselineRunId: data.baseline_run_id, candidateRunId: data.candidate_run_id, datasetVersionId: data.dataset_version_id, gatePolicyId: data.gate_policy_id })),
   get: async (projectId: string, id: string) => mapComparison(await api.get<any>(`/projects/${projectId}/comparisons/${id}`)),
+  evidence: async (projectId: string, id: string, metricName: string, page = 1, size = 10): Promise<PairedEvidencePage> => {
+    const r = await api.get<any>(`/projects/${projectId}/comparisons/${id}/evidence?metricName=${encodeURIComponent(metricName)}&page=${page - 1}&size=${size}`);
+    return { metric_name: r.metricName as string, total_matched: Number(r.totalMatched), missing_baseline: Number(r.missingBaseline), missing_candidate: Number(r.missingCandidate), invalid_values: Number(r.invalidValues), items: (r.items ?? []).map((item: any) => ({ dataset_item_id: String(item.datasetItemId), input: String(item.input ?? ""), baseline: Number(item.baseline), candidate: Number(item.candidate) })), page: Number(r.page) + 1, size: Number(r.size) };
+  },
 };
 
 // Gates
@@ -337,21 +377,33 @@ export const gatesApi = {
 
 // Alerts
 export const alertsApi = {
-  list: async (projectId: string, acknowledged?: boolean, page = 1, size = 20) => {
+  list: async (projectId: string, acknowledged?: boolean, page = 1, size = 20, severity: string[] = [], from?: string, to?: string) => {
     const params = new URLSearchParams({ page: String(page - 1), size: String(size) });
     if (acknowledged !== undefined) params.set("acknowledged", String(acknowledged));
+    if (severity.length) params.set("severity", severity.join(","));
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
     const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/alerts?${params.toString()}`), page, size); return { ...p, items: p.items.map(mapAlert) };
   },
+  get: async (projectId: string, id: string) => mapAlert(await api.get<any>(`/projects/${projectId}/alerts/${id}`)),
   acknowledge: (projectId: string, id: string) => api.post(`/projects/${projectId}/alerts/${id}/acknowledge`, {}),
 };
 
 // Trends
 export const trendsApi = {
-  list: async (projectId: string, metricName?: string, page = 1, size = 50) => {
+  list: async (projectId: string, metricName?: string, page = 1, size = 50, from?: string, to?: string) => {
     const params = new URLSearchParams({ page: String(page - 1), size: String(size) });
     if (metricName) params.set("metricName", metricName);
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
     const p = await toPage<any>(await api.get<any>(`/projects/${projectId}/trends?${params.toString()}`), page, size); return { ...p, items: p.items.map(mapTrend) };
   },
+  metrics: async (projectId: string): Promise<TrendMetric[]> => (await api.get<any[]>(`/projects/${projectId}/trends/metrics`)).map((metric) => ({
+    name: String(metric.name ?? metric.metricName ?? ""),
+    unit: typeof metric.unit === "string" ? metric.unit : null,
+    higher_is_better: typeof metric.higherIsBetter === "boolean" ? metric.higherIsBetter : null,
+    definition: typeof metric.definition === "string" ? metric.definition : "Metric metadata unavailable.",
+  })),
 };
 
 // React Query Hooks
@@ -359,6 +411,14 @@ export function useProjects() {
   return useQuery({
     queryKey: ["projects"],
     queryFn: projectsApi.list,
+  });
+}
+
+export function useDataset(projectId: string, id: string) {
+  return useQuery({
+    queryKey: ["datasets", projectId, id],
+    queryFn: () => datasetsApi.get(projectId, id),
+    enabled: !!projectId && !!id,
   });
 }
 
@@ -430,7 +490,7 @@ export function useDatasetItems(projectId: string, datasetId: string, version: n
   return useQuery({
     queryKey: ["datasetItems", projectId, datasetId, version, page, size],
     queryFn: () => datasetsApi.items(projectId, datasetId, version, page, size),
-    enabled: !!projectId && !!datasetId,
+    enabled: !!projectId && !!datasetId && Number.isInteger(version) && version > 0,
   });
 }
 
@@ -448,6 +508,23 @@ export function usePrompts(projectId: string, page = 1, size = 20) {
     queryFn: () => promptsApi.list(projectId, page, size),
     enabled: !!projectId,
   });
+}
+
+export function usePrompt(projectId: string, promptId: string) {
+  return useQuery({
+    queryKey: ["prompt", projectId, promptId],
+    queryFn: () => promptsApi.get(projectId, promptId),
+    enabled: !!projectId && !!promptId,
+  });
+}
+
+export function usePromptLineage(projectId: string, promptId: string, page = 1, size = 20) {
+  return useQuery({ queryKey: ["promptLineage", projectId, promptId, page, size], queryFn: () => promptsApi.lineage(projectId, promptId, page, size), enabled: !!projectId && !!promptId });
+}
+
+export function useCreatePromptVersion(projectId: string, promptId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({ mutationFn: (data: { template: string; description: string }) => promptsApi.createVersion(projectId, promptId, data.template, data.description), onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["prompts", projectId] }); queryClient.invalidateQueries({ queryKey: ["promptLineage", projectId] }); } });
 }
 
 export function useCreatePrompt(projectId: string) {
@@ -486,7 +563,7 @@ export function useUpdateModel(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: any }) => modelsApi.update(projectId, id, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["models", projectId] }),
+    onSuccess: (_data, variables) => { queryClient.invalidateQueries({ queryKey: ["models", projectId] }); queryClient.invalidateQueries({ queryKey: ["models", projectId, variables.id] }); },
   });
 }
 
@@ -511,15 +588,21 @@ export function useRuns(projectId: string, page = 1, size = 20) {
     queryKey: ["runs", projectId, page, size],
     queryFn: () => runsApi.list(projectId, page, size),
     enabled: !!projectId,
+    refetchOnMount: "always",
   });
 }
 
-export function useRun(projectId: string, runId: string) {
+export function useRun(projectId: string, runId: string, watchPending = false) {
   return useQuery({
     queryKey: ["runs", projectId, runId],
     queryFn: () => runsApi.get(projectId, runId),
     enabled: !!projectId && !!runId,
+    refetchInterval: (query) => { const status = query.state.data?.status; return status === "RUNNING" || status === "QUEUED" || watchPending && status === "PENDING" ? 3000 : false; },
   });
+}
+
+export function useRunSnapshot(projectId: string, runId: string, enabled: boolean) {
+  return useQuery({ queryKey: ["runSnapshot", projectId, runId], queryFn: () => runsApi.snapshot(projectId, runId), enabled: !!projectId && !!runId && enabled, retry: false });
 }
 
 export function useRunItems(projectId: string, runId: string, page = 1, size = 50, sort = "datasetItemId,asc") {
@@ -537,6 +620,7 @@ export function useExecuteRun(projectId: string, runId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["runs", projectId, runId] });
       queryClient.invalidateQueries({ queryKey: ["runItems", projectId, runId] });
+      queryClient.invalidateQueries({ queryKey: ["runs", projectId] });
     },
   });
 }
@@ -545,7 +629,7 @@ export function useCancelRun(projectId: string, runId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => runsApi.cancel(projectId, runId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["runs", projectId, runId] }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["runs", projectId, runId] }); queryClient.invalidateQueries({ queryKey: ["runs", projectId] }); },
   });
 }
 
@@ -581,12 +665,24 @@ export function useComparison(projectId: string, id: string) {
   });
 }
 
+export function useComparisonEvidence(projectId: string, comparisonId: string, metricName: string, page = 1, size = 10) {
+  return useQuery({
+    queryKey: ["comparisonEvidence", projectId, comparisonId, metricName, page, size],
+    queryFn: () => comparisonsApi.evidence(projectId, comparisonId, metricName, page, size),
+    enabled: !!projectId && !!comparisonId && !!metricName,
+  });
+}
+
 export function useGates(projectId: string, page = 1, size = 20) {
   return useQuery({
     queryKey: ["gates", projectId, page, size],
     queryFn: () => gatesApi.list(projectId, page, size),
     enabled: !!projectId,
   });
+}
+
+export function useGate(projectId: string, gateId: string) {
+  return useQuery({ queryKey: ["gates", projectId, gateId], queryFn: () => gatesApi.get(projectId, gateId), enabled: !!projectId && !!gateId });
 }
 
 export function useCreateGate(projectId: string) {
@@ -621,11 +717,19 @@ export function useEnableGate(projectId: string) {
   });
 }
 
-export function useAlerts(projectId: string, acknowledged?: boolean, page = 1, size = 20) {
+export function useAlerts(projectId: string, acknowledged?: boolean, page = 1, size = 20, severity: string[] = [], from?: string, to?: string) {
   return useQuery({
-    queryKey: ["alerts", projectId, acknowledged, page, size],
-    queryFn: () => alertsApi.list(projectId, acknowledged, page, size),
+    queryKey: ["alerts", projectId, acknowledged, page, size, severity.join(","), from, to],
+    queryFn: () => alertsApi.list(projectId, acknowledged, page, size, severity, from, to),
     enabled: !!projectId,
+  });
+}
+
+export function useAlert(projectId: string, id: string) {
+  return useQuery({
+    queryKey: ["alert", projectId, id],
+    queryFn: () => alertsApi.get(projectId, id),
+    enabled: !!projectId && !!id,
   });
 }
 
@@ -633,14 +737,25 @@ export function useAcknowledgeAlert(projectId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => alertsApi.acknowledge(projectId, id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["alerts", projectId] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["alerts", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["alert", projectId] });
+    },
   });
 }
 
-export function useTrends(projectId: string, metricName?: string, page = 1, size = 50) {
+export function useTrends(projectId: string, metricName?: string, page = 1, size = 50, from?: string, to?: string) {
   return useQuery({
-    queryKey: ["trends", projectId, metricName, page, size],
-    queryFn: () => trendsApi.list(projectId, metricName, page, size),
+    queryKey: ["trends", projectId, metricName, page, size, from, to],
+    queryFn: () => trendsApi.list(projectId, metricName, page, size, from, to),
+    enabled: !!projectId,
+  });
+}
+
+export function useTrendMetrics(projectId: string) {
+  return useQuery({
+    queryKey: ["trendMetrics", projectId],
+    queryFn: () => trendsApi.metrics(projectId),
     enabled: !!projectId,
   });
 }

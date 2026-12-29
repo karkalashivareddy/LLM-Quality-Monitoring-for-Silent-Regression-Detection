@@ -1,119 +1,103 @@
 "use client";
 
-import { useProjects, useCreateProject } from "@/api/hooks";
+import { useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowUpRight, CalendarDays, FolderOpen, Loader2, Plus, RefreshCw } from "lucide-react";
+import { useCreateProject, useProjects } from "@/api/hooks";
+import type { PaginatedResponse, Project } from "@/api/hooks";
+import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { Plus, FolderOpen, Loader2 } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import type { PaginatedResponse, Project } from "@/api/hooks";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+function readableDate(value: string): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
 
 export function ProjectsPage() {
-  const { data: projects, isLoading, error } = useProjects();
+  const { data: projects, isLoading, error, refetch } = useProjects();
   const createProject = useCreateProject();
   const navigate = useNavigate();
   const [showCreate, setShowCreate] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [createError, setCreateError] = useState("");
+  const [nameError, setNameError] = useState("");
+  const submitting = useRef(false);
+  const projectItems: Project[] = Array.isArray(projects) ? projects : ((projects as PaginatedResponse<Project> | undefined)?.items ?? []);
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const closeCreate = () => {
+    if (submitting.current) return;
+    setShowCreate(false);
+    setName("");
+    setDescription("");
+    setCreateError("");
+    setNameError("");
+  };
+
+  const handleCreate = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (submitting.current) return;
+    const cleanName = name.trim();
+    if (!cleanName) { setNameError("Enter a project name."); return; }
+    if (cleanName.length > 200) { setNameError("Use 200 characters or fewer."); return; }
+    setNameError("");
+    setCreateError("");
+    submitting.current = true;
     try {
-      const project = await createProject.mutateAsync({ name, description });
+      const project = await createProject.mutateAsync({ name: cleanName, description: description.trim() });
       setShowCreate(false);
       setName("");
       setDescription("");
-      navigate(`/projects/${project.id}`);
-    } catch (err) {
-      console.error("Failed to create project:", err);
+      navigate(`/projects/${encodeURIComponent(project.id)}`);
+    } catch (cause) {
+      const status = cause instanceof ApiError ? cause.status : undefined;
+      setCreateError(status === 409 ? "A project with this name already exists. Choose another name." : status === 400 || status === 422 ? "Check the project name and description, then try again." : "Project could not be created. Check your connection and try again.");
+    } finally {
+      submitting.current = false;
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-destructive">Failed to load projects</p>
-      </div>
-    );
-  }
-
-  const projectItems: Project[] = Array.isArray(projects)
-    ? projects
-    : ((projects as PaginatedResponse<Project> | undefined)?.items ?? []);
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-display font-bold">Projects</h1>
-        <Button onClick={() => setShowCreate(true)}><Plus className="mr-2 h-4 w-4" />New Project</Button>
-      </div>
+    <div className="atlas-projects-page space-y-5">
+      <header className="atlas-projects-header" onPointerMove={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--atlas-pointer-x", `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
+      }}>
+        <div className="atlas-projects-header__copy">
+          <h1 className="font-display">Projects</h1>
+          <p>Open a research notebook to inspect its evidence and evaluations.</p>
+          {!isLoading && !error && projectItems.length > 0 && <Button onClick={() => setShowCreate(true)}><Plus className="size-4" aria-hidden="true" />New Project</Button>}
+        </div>
+        <div className="atlas-projects-header__art" aria-hidden="true"><img src="/art/living-atlas-archive.webp" alt="" /></div>
+      </header>
 
-      {showCreate && (
-        <Card className="animate-in">
-          <CardHeader>
-            <CardTitle>Create New Project</CardTitle>
-          </CardHeader>
-          <form onSubmit={handleCreate} className="space-y-4 p-6">
-            <Input
-              label="Project Name"
-              placeholder="My LLM Evaluation Project"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-            <Input
-              label="Description"
-              placeholder="Optional description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-            <CardFooter className="flex justify-end space-x-2">
-              <Button type="button" variant="outline" onClick={() => setShowCreate(false)}>Cancel</Button>
-              <Button type="submit" loading={createProject.isPending}>
-                {createProject.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Create Project
-              </Button>
-            </CardFooter>
+      {isLoading ? <section className="atlas-projects-state" role="status" aria-live="polite"><Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" /><span>Loading projects…</span></section>
+        : error ? <section role="alert" className="atlas-projects-state atlas-projects-state--error"><div><h2 className="font-display text-2xl">Projects could not be loaded</h2><p>Check your connection or account access and try again.</p></div><Button variant="outline" onClick={() => void refetch()}><RefreshCw className="size-4" aria-hidden="true" />Retry projects</Button></section>
+          : projectItems.length === 0 ? <section className="atlas-projects-empty" aria-labelledby="atlas-projects-empty-title"><img className="atlas-projects-empty__art" src="/art/prompt-manuscript.svg" alt="" /><div><h2 id="atlas-projects-empty-title" className="font-display">Begin an observatory</h2><p>Create a project to organize cases, prompts, models and paired evaluations.</p><Button onClick={() => setShowCreate(true)}><Plus className="size-4" aria-hidden="true" />New Project</Button></div></section>
+            : <section className="atlas-project-grid" aria-label="Project collection">{projectItems.map((project) => {
+              const date = readableDate(project.created_at);
+              return <Link key={project.id} to={`/projects/${encodeURIComponent(project.id)}`} className="atlas-project-card group">
+                <div className="atlas-project-card__top"><FolderOpen className="size-5" strokeWidth={1.5} aria-hidden="true" /><span>{project.role ? `${project.role.toLowerCase()} access` : "Project"}</span></div>
+                <h2 className="atlas-project-card__name">{project.name}</h2>
+                {project.description && <p className="atlas-project-card__description">{project.description}</p>}
+                <div className="atlas-project-card__footer"><span>{date && <><CalendarDays className="size-3.5" aria-hidden="true" />Created {date}</>}</span><span className="atlas-project-card__open">Open project <ArrowUpRight className="size-4" aria-hidden="true" /></span></div>
+              </Link>;
+            })}</section>}
+
+      <Dialog open={showCreate} onOpenChange={(open) => { if (!open) closeCreate(); }}>
+        <DialogContent className="atlas-project-create max-h-[min(90svh,680px)] w-[min(calc(100vw-28px),520px)] overflow-y-auto p-6 sm:p-8" onEscapeKeyDown={(event) => { if (submitting.current) event.preventDefault(); }} onPointerDownOutside={(event) => { if (submitting.current) event.preventDefault(); }}>
+          <DialogHeader className="pr-5"><DialogTitle className="font-display text-2xl">Create New Project</DialogTitle><DialogDescription>Give this notebook a name. You can add evaluation materials after opening it.</DialogDescription></DialogHeader>
+          <form onSubmit={handleCreate} className="atlas-project-create__form space-y-4">
+            <Input label="Project Name" autoFocus autoComplete="off" maxLength={200} value={name} onChange={(event) => { setName(event.target.value); if (nameError) setNameError(""); }} error={nameError} disabled={createProject.isPending} required />
+            <Input label="Description" maxLength={2000} value={description} onChange={(event) => setDescription(event.target.value)} helperText="Optional · up to 2,000 characters" disabled={createProject.isPending} />
+            {createError && <p className="atlas-project-create__error" role="alert">{createError}</p>}
+            <div className="atlas-project-create__actions"><Button type="button" variant="outline" onClick={closeCreate} disabled={createProject.isPending}>Cancel</Button><Button type="submit" loading={createProject.isPending}>Create Project</Button></div>
           </form>
-        </Card>
-      )}
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {projectItems.map((project) => (
-          <Card key={project.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate(`/projects/${project.id}`)}>
-            <CardHeader>
-              <CardTitle>{project.name}</CardTitle>
-              <CardDescription>{project.description || "No description"}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>Role: {project.role}</span>
-                <span>{new Date(project.created_at).toLocaleDateString()}</span>
-              </div>
-            </CardContent>
-            <CardFooter className="justify-end">
-              <Button variant="ghost" size="sm" onClick={(e) => { e.stopPropagation(); navigate(`/projects/${project.id}`); }}>
-                Open <FolderOpen className="ml-1 h-4 w-4" />
-              </Button>
-            </CardFooter>
-          </Card>
-        ))}
-        {projectItems.length === 0 && (
-          <Card className="col-span-full text-center py-12">
-            <CardTitle>No projects yet</CardTitle>
-            <CardDescription>Create your first project to get started</CardDescription>
-          </Card>
-        )}
-      </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

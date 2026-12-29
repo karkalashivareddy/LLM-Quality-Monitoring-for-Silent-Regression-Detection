@@ -48,7 +48,7 @@ public final class McNemarTest {
         double difference = Math.abs((long) b - c);
         double correctedDifference = Math.max(0.0, difference - 1.0);
         double chi2 = correctedDifference * correctedDifference / n;
-        return 1.0 - chiSquareCdf(chi2, 1);
+        return 1.0 - chiSquareOneCdf(chi2);
     }
 
     /** P(X <= k) for X ~ Binomial(n, p), using I_(1-p)(n-k, k+1). */
@@ -128,53 +128,15 @@ public final class McNemarTest {
         return 0.9189385332046727 + (z + 0.5) * Math.log(t) - t + Math.log(sum);
     }
 
-    private static double chiSquareCdf(double x, int df) {
+    private static double chiSquareOneCdf(double x) {
         if (x <= 0) return 0.0;
-        if (df == 1) return erf(Math.sqrt(x / 2.0));
-        return incompleteGamma(df / 2.0, x / 2.0);
+        return erf(Math.sqrt(x / 2.0));
     }
 
     private static double erf(double x) {
         double t = 1.0 / (1.0 + 0.3275911 * x);
         double poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
         return 1.0 - poly * Math.exp(-x * x);
-    }
-
-    private static double incompleteGamma(double a, double x) {
-        if (x <= 0) return 0.0;
-        if (x < a + 1) return lowerGammaSeries(a, x);
-        return 1.0 - upperGammaContinuedFraction(a, x);
-    }
-
-    private static double lowerGammaSeries(double a, double x) {
-        double sum = 1.0 / a;
-        double term = 1.0 / a;
-        for (int n = 1; n < 200; n++) {
-            term *= x / (a + n);
-            sum += term;
-            if (Math.abs(term) < Math.abs(sum) * 1e-15) break;
-        }
-        return sum * Math.exp(-x + a * Math.log(x) - logGamma(a));
-    }
-
-    private static double upperGammaContinuedFraction(double a, double x) {
-        double b = x + 1.0 - a;
-        double c = 1.0 / 1e-30;
-        double d = 1.0 / b;
-        double h = d;
-        for (int i = 1; i < 200; i++) {
-            double an = -i * (i - a);
-            b += 2.0;
-            d = an * d + b;
-            if (Math.abs(d) < 1e-30) d = 1e-30;
-            c = b + an / c;
-            if (Math.abs(c) < 1e-30) c = 1e-30;
-            d = 1.0 / d;
-            double delta = d * c;
-            h *= delta;
-            if (Math.abs(delta - 1.0) < 1e-14) break;
-        }
-        return h * Math.exp(-x + a * Math.log(x) - logGamma(a));
     }
 
     public static record Result(int b, int c, double exactPValue, double continuityCorrectedPValue) {

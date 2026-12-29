@@ -2,6 +2,7 @@
 
 import {
   useGates,
+  useGate,
   useCreateGate,
   useUpdateGate,
   useDisableGate,
@@ -34,8 +35,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Plus, Loader2, ChevronLeft, Edit, Copy, Eye, X, ShieldCheck, SlidersHorizontal, Clock3, ArrowRight, CircleCheck, TriangleAlert } from "lucide-react";
+import { Plus, Loader2, ChevronLeft, Edit, Eye, X, ShieldCheck, Clock3, ArrowRight, CircleCheck, TriangleAlert } from "lucide-react";
 import { useState, useCallback } from "react";
 import { formatDate } from "@/lib/utils";
 
@@ -134,9 +134,11 @@ export function GatesListPage() {
       formData.metrics.forEach((metric, index) => {
         if (!metric.name.trim()) {
           errors[`metric_${index}_name`] = "Metric name is required";
+        } else if (formData.metrics.findIndex((other) => other.name.trim().toLowerCase() === metric.name.trim().toLowerCase()) !== index) {
+          errors[`metric_${index}_name`] = "Metric names must be unique";
         }
-        if (!Number.isFinite(metric.tolerance) || metric.tolerance < 0) {
-          errors[`metric_${index}_tolerance`] = "Tolerance must be non-negative";
+        if (!Number.isFinite(metric.tolerance) || metric.tolerance < 0 || (metric.binary && metric.tolerance > 1)) {
+          errors[`metric_${index}_tolerance`] = metric.binary ? "Binary tolerance must be between 0 and 1" : "Tolerance must be non-negative";
         }
       });
     }
@@ -147,7 +149,7 @@ export function GatesListPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (createGate.isPending || updateGate.isPending || !validateForm()) return;
 
     const payload = {
       name: formData.name,
@@ -173,7 +175,7 @@ export function GatesListPage() {
       resetForm();
       refetch();
     } catch (err) {
-      console.error("Failed to save gate policy:", err);
+
       setActionError("Could not save the policy. Check your access and try again.");
     }
   };
@@ -184,24 +186,8 @@ export function GatesListPage() {
       await (enabled ? enableGate : disableGate).mutateAsync(gate.id);
       refetch();
     } catch (err) {
-      console.error("Failed to disable gate policy:", err);
-      setActionError("Could not update this policy. Check your access and try again.");
-    }
-  };
 
-  const handleCreateNewVersion = async (gate: GatePolicy) => {
-    const newVersionData = {
-      name: `${gate.name} (v${(gate as any).version ? (gate as any).version + 1 : 2})`,
-      description: gate.description,
-      alpha: gate.alpha,
-      target_power: gate.target_power,
-      metrics: gate.metrics,
-    };
-    try {
-      await createGate.mutateAsync(newVersionData);
-      refetch();
-    } catch (err) {
-      console.error("Failed to create new version:", err);
+      setActionError("Could not update this policy. Check your access and try again.");
     }
   };
 
@@ -238,7 +224,7 @@ export function GatesListPage() {
   if (error) {
     return (
       <div className="text-center py-12">
-        <p className="text-destructive">Failed to load gate policies</p>
+        <p className="text-destructive">Quality-gate policies could not be loaded.</p><Button variant="outline" className="mt-3" onClick={() => void refetch()}>Retry policies</Button>
       </div>
     );
   }
@@ -252,40 +238,26 @@ export function GatesListPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-primary">Quality engineering for generative AI</p>
-          <h1 className="text-4xl font-display font-semibold tracking-tight">Quality Gates</h1>
-          <p className="mt-1 text-muted-foreground">Define pass/fail policies for releases and regression detection.</p>
-        </div>
-        <Button className="rounded-xl shadow-lg shadow-primary/20" onClick={openCreateDialog}>
-          <Plus className="mr-2 h-4 w-4" />
-          New Gate Policy
-        </Button>
-      </div>
+      <header className="atlas-gate-masthead"><div className="atlas-gate-dial" aria-hidden="true"><span className="atlas-gate-dial__needle" style={{ transform: `rotate(${selectedGate ? (policyList.indexOf(selectedGate) % 5 - 2) * 8 : 0}deg)` }}/></div><div><h1>Quality gates</h1><p>Configure how paired comparison evidence is judged.</p></div><Button onClick={openCreateDialog}><Plus className="mr-2 size-4"/>New policy</Button></header>
 
       {actionError && <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive" role="alert">{actionError}</div>}
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="overflow-hidden rounded-none border-border shadow-none"><CardContent className="flex items-center gap-4 p-4"><span className="grid size-10 place-items-center rounded-none bg-muted text-primary"><ShieldCheck className="size-5" /></span><div><p className="text-sm text-muted-foreground">Policies on this page</p><p className="font-display text-3xl font-semibold">{policyList.length}<span className="ml-2 text-sm font-sans font-normal text-muted-foreground">of {gates?.total ?? policyList.length}</span></p></div></CardContent></Card>
-        <Card className="overflow-hidden rounded-none border-border shadow-none"><CardContent className="flex items-center gap-4 p-4"><span className="grid size-10 place-items-center rounded-none bg-muted text-ok"><ShieldCheck className="size-5" /></span><div><p className="text-sm text-muted-foreground">Active policies</p><p className="font-display text-3xl font-semibold">{activePolicyCount}</p></div></CardContent></Card>
-        <Card className="overflow-hidden rounded-none border-border shadow-none"><CardContent className="flex items-center gap-4 p-4"><span className="grid size-10 place-items-center rounded-none bg-muted text-inconclusive"><SlidersHorizontal className="size-5" /></span><div><p className="text-sm text-muted-foreground">Configured metrics</p><p className="font-display text-3xl font-semibold">{selectedGate?.metrics.length ?? 0}</p></div></CardContent></Card>
-      </div>
+      {policyList.length > 0 && <p className="atlas-gate-count">{policyList.length} on this page · {activePolicyCount} enabled on this page · {gates?.total ?? policyList.length} total policies</p>}
 
       <div className="grid items-start gap-5 xl:grid-cols-12">
       <Card className="overflow-hidden rounded-none border-border shadow-none xl:col-span-8">
         <CardContent className="p-0">
           {gates?.items.length === 0 ? (
-            <div className="p-12 text-center">
-              <p className="text-muted-foreground">No gate policies yet</p>
-              <Button variant="outline" className="mt-4" onClick={openCreateDialog}>
-                <Plus className="mr-2 h-4 w-4" />
-                Create Gate Policy
-              </Button>
+            <div className="atlas-gate-empty p-6">
+
+              <div><p className="font-display text-xl font-semibold">No gate policies yet</p>
+              <p className="mt-1 text-sm text-muted-foreground">Create a policy to define metric direction, practical tolerance and statistical requirements for future comparisons. Use New policy above to begin.</p>
+
+              </div>
             </div>
           ) : (
             <>
-              <div className="hidden xl:block">
+              <div className="hidden 2xl:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -294,7 +266,7 @@ export function GatesListPage() {
                     <TableHead>Alpha</TableHead>
                     <TableHead>Target Power</TableHead>
                     <TableHead>Enabled</TableHead>
-                    <TableHead>Version</TableHead>
+
                     <TableHead>Created</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -323,9 +295,7 @@ export function GatesListPage() {
                           aria-label={`${gate.enabled ? "Disable" : "Enable"} ${gate.name}`}
                         />
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{(gate as any).version || 1}</Badge>
-                      </TableCell>
+
                       <TableCell>{formatDate(gate.created_at)}</TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
@@ -343,17 +313,6 @@ export function GatesListPage() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleCreateNewVersion(gate);
-                            }}
-                            aria-label="Create new version"
-                          >
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
                             onClick={() => navigate(`/projects/${projectId}/gates/${gate.id}`)}
                             aria-label="View details"
                           >
@@ -366,11 +325,11 @@ export function GatesListPage() {
                 </TableBody>
               </Table>
               </div>
-              <div className="space-y-3 p-4 xl:hidden">
+              <div className="space-y-3 p-4 2xl:hidden">
                 {gates?.items.map((gate) => (
                   <article
                     key={gate.id}
-                    className={`rounded-xl border p-4 ${selectedGate?.id === gate.id ? "border-primary/40 bg-primary/5" : "border-border bg-card"}`}
+                    className={`rounded-none border p-4 ${selectedGate?.id === gate.id ? "border-primary/40 bg-primary/5" : "border-border bg-card"}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0"><h3 className="font-semibold">{gate.name}</h3><p className="mt-1 text-sm text-muted-foreground">{gate.description || "No description provided."}</p></div>
@@ -379,11 +338,11 @@ export function GatesListPage() {
                     <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
                       <div><dt className="text-xs text-muted-foreground">Alpha</dt><dd>{gate.alpha}</dd></div>
                       <div><dt className="text-xs text-muted-foreground">Target power</dt><dd>{(gate.target_power * 100).toFixed(0)}%</dd></div>
-                      <div><dt className="text-xs text-muted-foreground">Version</dt><dd>{(gate as any).version || 1}</dd></div>
+
                       <div><dt className="text-xs text-muted-foreground">Created</dt><dd>{formatDate(gate.created_at)}</dd></div>
                     </dl>
                     <div className="mt-4 flex items-center justify-between gap-3">
-                      <Button size="sm" variant="outline" onClick={() => navigate(`/projects/${projectId}/gates/${gate.id}`)}><Eye className="mr-2 size-4" />View policy</Button>
+                      <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setSelectedGateId(gate.id)}>Select policy</Button><Button size="sm" variant="ghost" onClick={() => navigate(`/projects/${projectId}/gates/${gate.id}`)}><Eye className="mr-2 size-4" />Details</Button></div>
                       <Switch checked={gate.enabled} onCheckedChange={(checked) => handleToggleEnabled(gate, checked)} disabled={disableGate.isPending || enableGate.isPending} aria-label={`${gate.enabled ? "Disable" : "Enable"} ${gate.name}`} />
                     </div>
                   </article>
@@ -421,33 +380,33 @@ export function GatesListPage() {
         </CardContent>
       </Card>
 
-        <Card className="rounded-none border-border shadow-none xl:col-span-4">
+        {selectedGate && <Card className="rounded-none border-border shadow-none xl:col-span-4">
           <CardHeader className="border-b border-border pb-4"><CardTitle className="flex items-center gap-2 font-display text-xl"><ShieldCheck className="size-5 text-primary" />Rule Builder</CardTitle><p className="text-sm text-muted-foreground">Review the selected policy and its statistical rules.</p></CardHeader>
         <CardContent className="space-y-4 pt-5">
           {selectedGate ? <>
-            <div><p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Selected policy</p><p className="mt-1 text-lg font-semibold">{selectedGate.name}</p><p className="text-sm text-muted-foreground">{selectedGate.description || "No description provided."}</p></div>
-            <div className="rounded-none border border-border bg-muted/30 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-sm font-semibold">Decision settings</span><Badge variant={selectedGate.enabled ? "success" : "secondary"}>{selectedGate.enabled ? "Active" : "Disabled"}</Badge></div><div className="grid grid-cols-2 gap-3 text-sm"><div><span className="block text-xs text-muted-foreground">Significance level</span><span className="font-semibold">α = {selectedGate.alpha}</span></div><div><span className="block text-xs text-muted-foreground">Target power</span><span className="font-semibold">{(selectedGate.target_power * 100).toFixed(0)}%</span></div></div></div>
-            <div className="space-y-2">{selectedGate.metrics.map((metric) => <div key={metric.name} className="flex items-center justify-between gap-3 rounded-none border border-border px-3 py-2.5"><span className="truncate text-sm font-medium">{metric.name}</span><span className="shrink-0 text-sm text-muted-foreground">{metric.higher_is_better ? "≥" : "≤"} {metric.tolerance}</span></div>)}</div>
+            <div><p className="text-xs text-muted-foreground">Selected policy</p><p className="mt-1 text-lg font-semibold">{selectedGate.name}</p><p className="text-sm text-muted-foreground">{selectedGate.description || "No description provided."}</p></div>
+            <div className="rounded-none border border-border bg-muted/30 p-4"><div className="mb-3 flex items-center justify-between"><span className="text-sm font-semibold">Decision settings</span><Badge variant={selectedGate.enabled ? "success" : "secondary"}>{selectedGate.enabled ? "Enabled" : "Disabled"}</Badge></div><div className="grid grid-cols-2 gap-3 text-sm"><div><span className="block text-xs text-muted-foreground">Significance level</span><span className="font-semibold">α = {selectedGate.alpha}</span></div><div><span className="block text-xs text-muted-foreground">Target power</span><span className="font-semibold">{(selectedGate.target_power * 100).toFixed(0)}%</span></div></div></div>
+            <div className="space-y-2">{selectedGate.metrics.map((metric) => <div key={metric.name} className="flex items-center justify-between gap-3 rounded-none border border-border px-3 py-2.5"><span className="truncate text-sm font-medium">{metric.name}</span><span className="shrink-0 text-sm text-muted-foreground">Tolerance {metric.tolerance}</span></div>)}</div>
             <Button className="w-full rounded-none" onClick={() => openEditDialog(selectedGate)}><Edit className="mr-2 size-4" />Edit Policy</Button>
           </> : <div className="rounded-none border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Create a policy to configure its rules.</div>}
         </CardContent>
-      </Card>
+      </Card>}
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        <Card className="overflow-hidden rounded-none border-border shadow-none xl:col-span-7">
+      {policyList.length > 0 && <div className="grid gap-5 xl:grid-cols-12">
+        <Card className={`overflow-hidden rounded-none border-border shadow-none ${latestPolicyDecision ? "xl:col-span-7" : "xl:col-span-12"}`}>
           <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4"><CardTitle className="flex items-center gap-2 font-display text-xl"><Clock3 className="size-5 text-primary" />Recent Gate Decisions</CardTitle><Button variant="ghost" size="sm" onClick={() => navigate(`/projects/${projectId}/comparisons`)}>View comparisons <ArrowRight className="ml-2 size-4" /></Button></CardHeader>
           <CardContent className="p-0">
-            {recentDecisions.length ? <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Time</TableHead><TableHead>Policy</TableHead><TableHead>Result</TableHead><TableHead>Decision summary</TableHead></TableRow></TableHeader><TableBody>{recentDecisions.map((decision) => { const policy = policyList.find((gate) => gate.id === decision.gate_policy_id); return <TableRow key={decision.id}><TableCell className="whitespace-nowrap">{formatDate(decision.created_at)}</TableCell><TableCell className="max-w-40 truncate">{policy?.name ?? "Policy"}</TableCell><TableCell><Badge variant={decision.verdict === "REGRESSION" ? "destructive" : decision.verdict === "INCONCLUSIVE" ? "warning" : "success"}>{decision.verdict}</Badge></TableCell><TableCell className="max-w-64 truncate text-muted-foreground">{decision.summary}</TableCell></TableRow>; })}</TableBody></Table></div> : <div className="p-8 text-sm text-muted-foreground">No comparison decisions are linked to a gate policy yet. Create a comparison with a policy to see its recorded result here.</div>}
+            {recentDecisions.length ? <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Time</TableHead><TableHead>Policy</TableHead><TableHead>Result</TableHead><TableHead>Decision summary</TableHead></TableRow></TableHeader><TableBody>{recentDecisions.map((decision) => { const policy = policyList.find((gate) => gate.id === decision.gate_policy_id); return <TableRow key={decision.id}><TableCell className="whitespace-nowrap">{formatDate(decision.created_at)}</TableCell><TableCell className="max-w-40 truncate">{policy?.name ?? "Policy"}</TableCell><TableCell><Badge variant={decision.verdict === "REGRESSION" ? "destructive" : decision.verdict === "INCONCLUSIVE" ? "warning" : decision.verdict === "PASS" || decision.verdict === "IMPROVEMENT" ? "success" : "outline"}>{decision.verdict}</Badge></TableCell><TableCell className="max-w-64 truncate text-muted-foreground">{decision.summary}</TableCell></TableRow>; })}</TableBody></Table></div> : <div className="p-8 text-sm text-muted-foreground">No comparison decisions are linked to a gate policy yet. Create a comparison with a policy to see its recorded result here.</div>}
           </CardContent>
         </Card>
-        <Card className="rounded-none border-border shadow-none xl:col-span-5">
-          <CardHeader className="border-b border-border pb-4"><CardTitle className="flex items-center gap-2 font-display text-xl"><ShieldCheck className="size-5 text-primary" />Release Readiness</CardTitle><p className="text-sm text-muted-foreground">Latest recorded comparison for the selected policy.</p></CardHeader>
-          <CardContent className="space-y-4 pt-5">{latestPolicyDecision ? <><div className="flex items-center justify-between gap-3"><span className="font-semibold">{selectedGate?.name}</span><Badge variant={latestPolicyDecision.verdict === "REGRESSION" ? "destructive" : latestPolicyDecision.verdict === "INCONCLUSIVE" ? "warning" : "success"}>{latestPolicyDecision.verdict}</Badge></div><p className="text-sm text-muted-foreground">{latestPolicyDecision.summary}</p><div className="space-y-2">{latestPolicyDecision.metrics.map((metric) => <div key={metric.name} className="flex items-center justify-between gap-3 border-b border-border pb-2 text-sm"><span className="flex items-center gap-2"><CircleCheck className="size-4 text-primary" />{metric.name}</span><span className="font-mono">Δ {metric.diff.toFixed(4)} · p {metric.adjusted_p_value.toFixed(4)}</span></div>)}</div><Button variant="outline" className="w-full rounded-none" onClick={() => navigate(`/projects/${projectId}/comparisons/${latestPolicyDecision.id}`)}>Open comparison <ArrowRight className="ml-2 size-4" /></Button></> : <div className="rounded-none border border-dashed border-border p-8 text-center"><TriangleAlert className="mx-auto mb-3 size-6 text-amber-600" /><p className="font-medium">No readiness result available</p><p className="mt-1 text-sm text-muted-foreground">Run a paired comparison using this policy to see real evaluation evidence here.</p></div>}</CardContent>
-        </Card>
-      </div>
+        {latestPolicyDecision && <Card className="rounded-none border-border shadow-none xl:col-span-5">
+          <CardHeader className="border-b border-border pb-4"><CardTitle className="flex items-center gap-2 font-display text-xl"><ShieldCheck className="size-5 text-primary" />Latest linked decision</CardTitle><p className="text-sm text-muted-foreground">A recorded comparison result, not a release approval.</p></CardHeader>
+          <CardContent className="space-y-4 pt-5">{latestPolicyDecision ? <><div className="flex items-center justify-between gap-3"><span className="font-semibold">{selectedGate?.name}</span><Badge variant={latestPolicyDecision.verdict === "REGRESSION" ? "destructive" : latestPolicyDecision.verdict === "INCONCLUSIVE" ? "warning" : latestPolicyDecision.verdict === "PASS" || latestPolicyDecision.verdict === "IMPROVEMENT" ? "success" : "outline"}>{latestPolicyDecision.verdict}</Badge></div><p className="text-sm text-muted-foreground">{latestPolicyDecision.summary}</p><div className="space-y-2">{latestPolicyDecision.metrics.map((metric) => <div key={metric.name} className="flex items-center justify-between gap-3 border-b border-border pb-2 text-sm"><span className="flex items-center gap-2"><CircleCheck className="size-4 text-primary" />{metric.name}</span><span className="font-mono">Δ {metric.diff.toFixed(4)} · p {metric.adjusted_p_value.toFixed(4)}</span></div>)}</div><Button variant="outline" className="w-full rounded-none" onClick={() => navigate(`/projects/${projectId}/comparisons/${latestPolicyDecision.id}`)}>Open comparison <ArrowRight className="ml-2 size-4" /></Button></> : <div className="rounded-none border border-dashed border-border p-8 text-center"><TriangleAlert className="mx-auto mb-3 size-6 text-amber-600" /><p className="font-medium">No linked decision available</p><p className="mt-1 text-sm text-muted-foreground">Run a paired comparison using this policy to see real evaluation evidence here.</p></div>}</CardContent>
+        </Card>}
+      </div>}
 
-      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+      <Dialog open={showCreateDialog} onOpenChange={(value) => { if (!createGate.isPending && !updateGate.isPending) setShowCreateDialog(value); }}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingGate ? "Edit Gate Policy" : "Create Gate Policy"}</DialogTitle>
@@ -557,7 +516,7 @@ export function GatesListPage() {
                       value={metric.tolerance}
                       onChange={(e) => updateMetric(index, "tolerance", parseFloat(e.target.value))}
                       error={formErrors[`metric_${index}_tolerance`]}
-                      helperText="Acceptable difference"
+                      helperText={metric.binary ? "Fraction from 0 to 1" : "Difference in metric units"}
                     />
                     <div />
                   </div>
@@ -570,11 +529,12 @@ export function GatesListPage() {
               )}
             </div>
 
+            {actionError && <p role="alert" className="text-sm text-destructive">{actionError}</p>}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
+              <Button type="button" variant="outline" disabled={createGate.isPending || updateGate.isPending} onClick={() => setShowCreateDialog(false)}>
                 Cancel
               </Button>
-              <Button type="submit" loading={createGate.isPending || updateGate.isPending}>
+              <Button type="submit" disabled={createGate.isPending || updateGate.isPending} loading={createGate.isPending || updateGate.isPending}>
                 {editingGate ? "Save Changes" : "Create Gate Policy"}
               </Button>
             </DialogFooter>
@@ -588,272 +548,12 @@ export function GatesListPage() {
 export function GatePage() {
   const { projectId, gateId } = useParams<{ projectId: string; gateId: string }>();
   const navigate = useNavigate();
+  const { data: gate, isLoading, isError, refetch } = useGate(projectId!, gateId!);
+  const [actionError, setActionError] = useState("");
   const disableGate = useDisableGate(projectId!);
-  const createGate = useCreateGate(projectId!);
-
-  const { data: gate, isLoading, error, refetch } = useGates(projectId!, 1, 1);
-  const gateData = gate?.items.find((g) => g.id === gateId);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (error || !gateData) {
-    return (
-      <div className="text-center py-12">
-        <p className="text-destructive">Gate policy not found</p>
-        <Button variant="outline" className="mt-4" onClick={() => navigate(-1)}>
-          <ChevronLeft className="mr-2 h-4 w-4" />
-          Back
-        </Button>
-      </div>
-    );
-  }
-
-  const handleDisable = async () => {
-    try {
-      await disableGate.mutateAsync(gateData.id);
-      refetch();
-    } catch (err) {
-      console.error("Failed to disable gate policy:", err);
-    }
-  };
-
-  const handleCreateNewVersion = async () => {
-    try {
-      await createGate.mutateAsync({
-        name: `${gateData.name} (v${(gateData as any).version ? (gateData as any).version + 1 : 2})`,
-        description: gateData.description,
-        alpha: gateData.alpha,
-        target_power: gateData.target_power,
-        metrics: gateData.metrics,
-      });
-      refetch();
-    } catch (err) {
-      console.error("Failed to create new version:", err);
-    }
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Back to quality gates">
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <h1 className="text-2xl font-bold">{gateData.name}</h1>
-          <p className="text-muted-foreground">{gateData.description || "No description"}</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <Badge variant={gateData.enabled ? "success" : "outline"} className="gap-1">
-            {gateData.enabled ? <CircleCheck className="size-3" aria-hidden="true" /> : <TriangleAlert className="size-3" aria-hidden="true" />}
-            {gateData.enabled ? "Enabled" : "Disabled"}
-          </Badge>
-        </div>
-      </div>
-
-      <Tabs defaultValue="config" className="space-y-4">
-        <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
-          <TabsTrigger value="config">Configuration</TabsTrigger>
-          <TabsTrigger value="metrics">Metrics ({gateData.metrics.length})</TabsTrigger>
-          <TabsTrigger value="versions">Version History</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="config">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Alpha</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{gateData.alpha}</div>
-                <p className="text-xs text-muted-foreground">Significance level</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Target Power</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{gateData.target_power}</div>
-                <p className="text-xs text-muted-foreground">Statistical power target</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Version</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{(gateData as any).version || 1}</div>
-                <p className="text-xs text-muted-foreground">Current version</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Created</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-lg font-bold">{formatDate(gateData.created_at)}</div>
-                <p className="text-xs text-muted-foreground">Creation date</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Metrics Configuration</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="hidden md:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Higher is Better</TableHead>
-                      <TableHead>Tolerance</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {gateData.metrics.map((metric) => (
-                      <TableRow key={metric.name}>
-                        <TableCell className="font-medium">{metric.name}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={metric.binary ? "bg-primary/10 text-primary" : ""}>
-                            {metric.binary ? "Binary" : "Continuous"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          {metric.higher_is_better ? (
-                            <Badge variant="success" className="gap-1"><CircleCheck className="size-3" aria-hidden="true" />Yes</Badge>
-                          ) : (
-                            <Badge variant="outline">No</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell>{metric.tolerance}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-              <div className="space-y-3 md:hidden">
-                {gateData.metrics.map((metric) => (
-                  <dl key={metric.name} className="grid grid-cols-2 gap-4 rounded-md border bg-card p-4">
-                    <div className="min-w-0">
-                      <dt className="text-sm text-muted-foreground">Name</dt>
-                      <dd className="mt-1 break-words font-medium">{metric.name}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-sm text-muted-foreground">Type</dt>
-                      <dd className="mt-1">
-                        <Badge variant="outline">{metric.binary ? "Binary" : "Continuous"}</Badge>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-sm text-muted-foreground">Higher is Better</dt>
-                      <dd className="mt-1">
-                        {metric.higher_is_better ? (
-                          <Badge variant="success" className="gap-1"><CircleCheck className="size-3" aria-hidden="true" />Yes</Badge>
-                        ) : (
-                          <Badge variant="outline">No</Badge>
-                        )}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-sm text-muted-foreground">Tolerance</dt>
-                      <dd className="mt-1 font-mono">{metric.tolerance}</dd>
-                    </div>
-                  </dl>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="metrics">
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {gateData.metrics.map((metric) => (
-              <Card key={metric.name}>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium flex items-center gap-2">
-                    {metric.name}
-                    <Badge variant="outline" className="text-xs">
-                      {metric.binary ? "Binary" : "Continuous"}
-                    </Badge>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="grid grid-cols-2 gap-4 text-center">
-                    <div className="p-3 bg-muted/50 rounded-lg">
-                      <div className="text-xs text-muted-foreground">Higher is Better</div>
-                      <div className="text-lg font-bold">
-                        {metric.higher_is_better ? "Yes" : "No"}
-                      </div>
-                    </div>
-                    <div className="p-3 bg-muted/50 rounded-lg">
-                      <div className="text-xs text-muted-foreground">Tolerance</div>
-                      <div className="text-lg font-bold">{metric.tolerance}</div>
-                    </div>
-                  </div>
-                  <div className="p-3 bg-muted/50 rounded-lg text-xs text-muted-foreground">
-                    Metric: {metric.name} · Type: {metric.binary ? "Binary" : "Continuous"} · Higher is better:{" "}
-                    {metric.higher_is_better ? "Yes" : "No"} · Tolerance: {metric.tolerance}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </TabsContent>
-
-        <TabsContent value="versions">
-          <Card>
-            <CardHeader>
-              <CardTitle>Version History</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="font-medium">Current Version (v{(gateData as any).version || 1})</div>
-                      <div className="text-sm text-muted-foreground">Created: {formatDate(gateData.created_at)}</div>
-                    </div>
-                    <Badge variant="success">Active</Badge>
-                  </div>
-                  <div className="mt-3 text-sm text-muted-foreground">
-                    {gateData.metrics.length} metrics · Alpha: {gateData.alpha} · Target Power: {gateData.target_power}
-                  </div>
-                </div>
-                <div className="text-center py-8 text-muted-foreground">
-                  <p>No previous versions available</p>
-                  <p className="text-sm mt-1">Create a new version to start tracking history</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {gateData.enabled && (
-                <Button variant="destructive" onClick={handleDisable} className="w-full justify-start gap-2">
-                  Disable Gate Policy
-                </Button>
-              )}
-              <Button variant="outline" onClick={handleCreateNewVersion} className="w-full justify-start gap-2">
-                <Copy className="mr-2 h-4 w-4" />
-                Create New Version
-              </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
+  const enableGate = useEnableGate(projectId!);
+  if (isLoading) return <div className="grid h-48 place-items-center" role="status"><Loader2 className="size-6 animate-spin text-primary"/><span className="sr-only">Loading policy</span></div>;
+  if (isError || !gate) return <div className="atlas-gate-unavailable" role="alert"><h1>Policy unavailable</h1><p>This policy could not be loaded in the current project.</p><Button variant="outline" onClick={() => void refetch()}>Retry</Button><Button variant="ghost" onClick={() => navigate(`/projects/${projectId}/gates`)}>Back to policies</Button></div>;
+  const toggle = async () => { if (disableGate.isPending || enableGate.isPending) return; setActionError(""); try { await (gate.enabled ? disableGate : enableGate).mutateAsync(gate.id); await refetch(); } catch { setActionError("The policy status could not be changed. Try again."); } };
+  return <div className="atlas-gate-detail"><Button variant="ghost" onClick={() => navigate(`/projects/${projectId}/gates`)}><ChevronLeft className="mr-1 size-4"/>Policies</Button><header className="atlas-gate-detail__header"><div><h1>{gate.name}</h1><p>{gate.description || "No description supplied"}</p></div><Badge variant="outline">{gate.enabled ? "Enabled" : "Disabled"}</Badge></header>{actionError && <p role="alert" className="atlas-gate-error">{actionError}</p>}<section className="atlas-gate-detail__body"><div><h2>Decision parameters</h2><dl><div><dt>Significance level</dt><dd>α {gate.alpha}</dd></div><div><dt>Target power</dt><dd>{gate.target_power}</dd></div><div><dt>Created</dt><dd>{gate.created_at ? formatDate(gate.created_at) : "Unavailable"}</dd></div></dl><p>Configured values define a policy. They do not show a measured outcome.</p></div><div><h2>Metric rules</h2><ul>{gate.metrics.map((metric) => <li key={metric.name}><strong>{metric.name}</strong><span>{metric.binary ? "Binary" : "Continuous"} · {metric.higher_is_better ? "Higher is better" : "Lower is better"}</span><span>Tolerance {metric.tolerance}{metric.binary ? " (fraction)" : " (metric units)"}</span></li>)}</ul></div></section><div className="atlas-gate-detail__actions"><Button variant="outline" disabled={disableGate.isPending || enableGate.isPending} onClick={() => void toggle()}>{gate.enabled ? "Disable policy" : "Enable policy"}</Button><p>Status changes affect whether this policy can be selected for future comparisons; existing reports retain their recorded result.</p></div></div>;
 }

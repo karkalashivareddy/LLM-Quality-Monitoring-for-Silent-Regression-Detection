@@ -18,6 +18,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DatasetService {
@@ -36,11 +38,8 @@ public class DatasetService {
     }
 
     public Dataset getByIdAndProjectId(String id, String projectId) {
-        Dataset dataset = datasets.findById(id).orElseThrow(() -> new IllegalArgumentException("Dataset not found"));
-        if (!dataset.getProjectId().equals(projectId)) {
-            throw new SecurityException("Access denied to dataset");
-        }
-        return dataset;
+        return datasets.findByIdAndProjectId(id, projectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Dataset not found"));
     }
 
     @Transactional

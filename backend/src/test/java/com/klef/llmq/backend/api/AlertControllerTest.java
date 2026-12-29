@@ -16,14 +16,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
+import org.mockito.ArgumentCaptor;
+import java.time.LocalDate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.server.ResponseStatusException;
 
 class AlertControllerTest {
     private AlertRepository alerts;
     private ProjectMemberRepository members;
+    private MongoTemplate mongoTemplate;
     private AlertController controller;
     private MockHttpServletRequest http;
     private final Pageable pageable = Pageable.ofSize(10);
@@ -32,7 +38,8 @@ class AlertControllerTest {
     void setUp() {
         alerts = mock(AlertRepository.class);
         members = mock(ProjectMemberRepository.class);
-        controller = new AlertController(alerts, members);
+        mongoTemplate = mock(MongoTemplate.class);
+        controller = new AlertController(alerts, members, mongoTemplate);
         http = new MockHttpServletRequest();
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken("user-1", "n/a", List.of()));
     }
@@ -47,8 +54,8 @@ class AlertControllerTest {
         when(alerts.findByProjectId("p1", pageable)).thenReturn(new PageImpl<>(List.of(alert)));
         when(alerts.findByProjectIdAndAcknowledged("p1", true, pageable)).thenReturn(new PageImpl<>(List.of(alert)));
 
-        AlertController.AlertResponse all = controller.list("p1", null, pageable, http).getContent().getFirst();
-        AlertController.AlertResponse filtered = controller.list("p1", true, pageable, http).getContent().getFirst();
+        AlertController.AlertResponse all = controller.list("p1", null, null, null, null, pageable, http).getContent().getFirst();
+        AlertController.AlertResponse filtered = controller.list("p1", true, null, null, null, pageable, http).getContent().getFirst();
 
         assertEquals("a1", all.id());
         assertEquals("gate-1", all.gatePolicyId());
@@ -84,7 +91,43 @@ class AlertControllerTest {
         when(members.findByProjectIdAndUserId("p1", "user-1")).thenReturn(Optional.of(member(Role.VIEWER)));
         assertThrows(AccessDeniedException.class, () -> controller.acknowledge("p1", "a1", http));
         when(members.findByProjectIdAndUserId("p2", "user-1")).thenReturn(Optional.empty());
-        assertThrows(AccessDeniedException.class, () -> controller.list("p2", null, pageable, http));
+        assertThrows(AccessDeniedException.class, () -> controller.list("p2", null, null, null, null, pageable, http));
+    }
+
+    @Test
+    void severityAndDatesAreScopedBeforePagination() {
+        when(members.findByProjectIdAndUserId("p1", "user-1")).thenReturn(Optional.of(member(Role.VIEWER)));
+        when(mongoTemplate.count(any(Query.class), eq(Alert.class))).thenReturn(1L);
+        when(mongoTemplate.find(any(Query.class), eq(Alert.class))).thenReturn(List.of(alert("a1", "p1")));
+
+        var result = controller.list("p1", false, "CRITICAL,WARNING", LocalDate.parse("2026-01-01"),
+                LocalDate.parse("2026-01-31"), pageable, http);
+
+        assertEquals(1, result.getTotalElements());
+        assertEquals("a1", result.getContent().getFirst().id());
+        ArgumentCaptor<Query> query = ArgumentCaptor.forClass(Query.class);
+        verify(mongoTemplate).find(query.capture(), eq(Alert.class));
+        String filter = query.getValue().getQueryObject().toString();
+        assertTrue(filter.contains("projectId"));
+        assertTrue(filter.contains("p1"));
+        assertTrue(filter.contains("acknowledged"));
+        assertTrue(filter.contains("CRITICAL"));
+        assertTrue(filter.contains("WARNING"));
+        assertTrue(filter.contains("createdAt"));
+        assertThrows(IllegalArgumentException.class, () -> controller.list("p1", null, "INVALID", null, null, pageable, http));
+        assertThrows(IllegalArgumentException.class, () -> controller.list("p1", null, null,
+                LocalDate.parse("2026-02-01"), LocalDate.parse("2026-01-01"), pageable, http));
+    }
+
+    @Test
+    void directDetailDoesNotExposeAnotherProjectsAlert() {
+        when(members.findByProjectIdAndUserId("p1", "user-1")).thenReturn(Optional.of(member(Role.VIEWER)));
+        when(alerts.findById("foreign")).thenReturn(Optional.of(alert("foreign", "p2")));
+        ResponseStatusException missing = assertThrows(ResponseStatusException.class,
+                () -> controller.get("p1", "foreign", http));
+        assertEquals(404, missing.getStatusCode().value());
+        when(members.findByProjectIdAndUserId("p2", "user-1")).thenReturn(Optional.empty());
+        assertThrows(AccessDeniedException.class, () -> controller.get("p2", "foreign", http));
     }
 
     private static Alert alert(String id, String projectId) {

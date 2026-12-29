@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -144,7 +144,7 @@
                                 <rule>
                                     <element>PACKAGE</element>
                                     <includes>
-                                        <include>com.klef.llmq.backend.stats.*</include>
+                                        <include>com.klef.llmq.backend.stats</include>
                                     </includes>
                                     <limits>
                                         <limit>
@@ -157,7 +157,7 @@
                                 <rule>
                                     <element>PACKAGE</element>
                                     <includes>
-                                        <include>com.klef.llmq.backend.detect.*</include>
+                                        <include>com.klef.llmq.backend.detect</include>
                                     </includes>
                                     <limits>
                                         <limit>

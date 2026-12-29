@@ -4,7 +4,10 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 1000 * 60 * 5, // 5 minutes
-      retry: 1,
+      retry: (failureCount, error) => {
+        const status = (error as { status?: unknown }).status;
+        return failureCount < 1 && (typeof status !== "number" || status >= 500);
+      },
       refetchOnWindowFocus: false,
     },
   },
@@ -23,6 +26,13 @@ class ApiError extends Error {
     this.status = status;
     this.data = data;
   }
+}
+
+async function readSuccess<T>(response: Response): Promise<T> {
+  if (response.status === 204) return undefined as T;
+  const body = await response.text();
+  if (!body.trim()) return undefined as T;
+  return JSON.parse(body) as T;
 }
 
 async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
@@ -57,8 +67,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
         try { data = await retry.json(); } catch { data = { detail: retry.statusText }; }
         throw new ApiError(retry.status, data, data?.detail || data?.message || `HTTP ${retry.status}`);
       }
-      if (retry.status === 204) return undefined as T;
-      return retry.json();
+      return readSuccess<T>(retry);
     } catch (e) {
       if (e instanceof ApiError) throw e;
     }
@@ -74,11 +83,7 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
     throw new ApiError(response.status, data, data?.detail || data?.message || `HTTP ${response.status}`);
   }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return response.json();
+  return readSuccess<T>(response);
 }
 
 let accessToken: string | null = null;

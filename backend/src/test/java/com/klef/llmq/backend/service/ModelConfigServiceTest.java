@@ -61,4 +61,16 @@ class ModelConfigServiceTest {
                 .hasMessageContaining("Unsupported model parameter");
         verify(models, never()).save(any());
     }
+
+    @Test
+    void permitsBooleanMockScenarioOnlyForMockProvider() {
+        ModelConfig saved = service.create("project-1", "degraded fixture", "mock", "mock-model",
+                Map.of("mockDegraded", true), null);
+
+        assertThat(saved.getParameters()).containsEntry("mockDegraded", true);
+        assertThatThrownBy(() -> service.create("project-1", "external", "openai", "gpt-test",
+                Map.of("mockDegraded", true), null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("only as a boolean for the mock provider");
+    }
 }

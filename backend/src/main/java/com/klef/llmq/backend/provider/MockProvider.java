@@ -27,7 +27,10 @@ public class MockProvider implements LLMProvider {
     @Override
     public LLMResponse complete(LLMRequest request) {
         String content;
-        if (degraded) {
+        boolean requestDegraded = request != null
+                && request.getParameters() != null
+                && Boolean.TRUE.equals(request.getParameters().get("mockDegraded"));
+        if (degraded || requestDegraded) {
             content = "I don't know the answer to that question. Let me think... Actually, I'm not sure.";
         } else {
             content = "The answer is 42. This is a deterministic response from the mock provider.";

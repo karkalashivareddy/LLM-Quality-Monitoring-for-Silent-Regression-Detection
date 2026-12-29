@@ -39,7 +39,7 @@ class DatasetServiceTest {
     @Test
     void versionHashIsStableAcrossItemAndTagOrdering() {
         Dataset dataset = dataset("dataset-1", "project-1");
-        when(datasets.findById(dataset.getId())).thenReturn(Optional.of(dataset));
+        when(datasets.findByIdAndProjectId(dataset.getId(), "project-1")).thenReturn(Optional.of(dataset));
         when(versions.countByDatasetId(dataset.getId())).thenReturn(0L, 1L);
         when(versions.save(any(DatasetVersion.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(items.save(any(DatasetItem.class))).thenAnswer(invocation -> invocation.getArgument(0));
@@ -76,7 +76,7 @@ class DatasetServiceTest {
         Dataset dataset = dataset("dataset-1", "project-1");
         DatasetVersion version = new DatasetVersion("version-1", dataset.getId(), 1, "v1", 1,
                 "not-the-content-hash", Instant.now());
-        when(datasets.findById(dataset.getId())).thenReturn(Optional.of(dataset));
+        when(datasets.findByIdAndProjectId(dataset.getId(), "project-1")).thenReturn(Optional.of(dataset));
         when(versions.findByDatasetIdAndVersion(dataset.getId(), 1)).thenReturn(version);
         when(items.findByDatasetVersionId("version-1", PageRequest.of(0, 50)))
                 .thenReturn(new PageImpl<>(List.of(item("input", "expected", List.of("tag")))));
@@ -90,10 +90,13 @@ class DatasetServiceTest {
 
     @Test
     void datasetCannotBeReadThroughAnotherProject() {
-        when(datasets.findById("dataset-1")).thenReturn(Optional.of(dataset("dataset-1", "owner-project")));
+        when(datasets.findByIdAndProjectId("dataset-1", "other-project")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getByIdAndProjectId("dataset-1", "other-project"))
-                .isInstanceOf(SecurityException.class);
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class)
+                .hasMessageContaining("404 NOT_FOUND");
+        verify(datasets).findByIdAndProjectId("dataset-1", "other-project");
+        verify(datasets, never()).findById("dataset-1");
     }
 
     private Dataset dataset(String id, String projectId) {

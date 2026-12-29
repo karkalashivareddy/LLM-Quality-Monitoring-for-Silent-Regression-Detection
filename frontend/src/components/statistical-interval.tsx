@@ -13,7 +13,8 @@ function finite(value: number | undefined): value is number {
 }
 
 function format(value: number, unit: string) {
-  return `${value > 0 ? "+" : ""}${value.toFixed(3)}${unit}`;
+  const suffix = unit && !unit.startsWith(" ") && !/^[%°]/.test(unit) ? ` ${unit}` : unit;
+  return `${value > 0 ? "+" : ""}${value.toFixed(3)}${suffix}`;
 }
 
 /** A zero-centered interval plot whose geometry is derived only from the supplied report values. */
@@ -31,8 +32,8 @@ export function StatisticalInterval({ label, estimate, lower, upper, tolerance, 
       <div className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-background bg-foreground" style={{ left: `${position(estimate)}%` }} />
     </div>
     <div className="relative h-5 font-mono text-[0.68rem] text-muted-foreground" aria-hidden="true">
-      {ticks.map((tick, index) => <span key={index} className={`absolute top-0 whitespace-nowrap ${index === 0 ? "" : index === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2"} ${index === 1 || index === 3 ? "hidden sm:block" : ""}`} style={{ left: `${position(tick)}%` }}>{tick.toFixed(2)}{unit}</span>)}
+      {ticks.map((tick, index) => <span key={index} className={`absolute top-0 whitespace-nowrap ${index === 0 ? "" : index === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2"} ${index === 1 || index === 3 ? "hidden sm:block" : ""}`} style={{ left: `${position(tick)}%` }}>{tick.toFixed(2)}</span>)}
     </div>
-    <figcaption className="sr-only">{label}: estimate {estimate.toFixed(4)}{unit}; interval [{lower.toFixed(4)}, {upper.toFixed(4)}]{unit}; zero indicates no change. Dashed marks show practical tolerance where configured.</figcaption>
+    <figcaption className="sr-only">{label}: estimate {format(estimate, unit)}; interval {format(lower, unit)} to {format(upper, unit)}; zero indicates no change. Dashed marks show practical tolerance where configured.</figcaption>
   </figure>;
 }

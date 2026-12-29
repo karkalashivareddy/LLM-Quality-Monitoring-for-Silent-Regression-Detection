@@ -203,6 +203,9 @@ public class JobRunner {
                     Map<String, Object> providerParameters = new java.util.HashMap<>();
                     providerParameters.put("temperature", temperature);
                     providerParameters.put("max_tokens", maxTokens);
+                    if ("mock".equalsIgnoreCase(provider.getName())) {
+                        providerParameters.put("mockDegraded", Boolean.TRUE.equals(parameters.get("mockDegraded")));
+                    }
                     LLMRequest request = new LLMRequest(renderPrompt(context.promptTemplate, item), providerParameters, maxTokens, temperature);
                     LLMResponse response = withRetry(() -> provider.complete(request), 2);
                     runService.completeItem(runId, context.projectId, item.getId(), response.getContent(),

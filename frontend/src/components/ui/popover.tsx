@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 const PopoverContext = React.createContext<{ open: boolean; setOpen: (v: boolean) => void } | null>(null);
@@ -24,9 +25,10 @@ function Popover({
 }
 
 const PopoverTrigger = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { asChild?: boolean }>(
-  ({ onClick, ...props }, ref) => {
+  ({ onClick, asChild = false, ...props }, ref) => {
     const ctx = React.useContext(PopoverContext);
-    return <button ref={ref} type="button" onClick={(e) => { ctx?.setOpen(!ctx.open); onClick?.(e); }} {...props} />;
+    const Comp = asChild ? Slot : "button";
+    return <Comp ref={ref} type="button" onClick={(e) => { ctx?.setOpen(!ctx.open); onClick?.(e); }} {...props} />;
   }
 );
 PopoverTrigger.displayName = "PopoverTrigger";

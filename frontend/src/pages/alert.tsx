@@ -1,9 +1,9 @@
 "use client";
 
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useState, useMemo, useCallback } from "react";
 import { Loader2, ChevronLeft, AlertTriangle, Bell, Check, X, Filter, ChevronDown } from "lucide-react";
-import { useAlerts, useAcknowledgeAlert } from "@/api/hooks";
+import { useAlerts, useAlert, useAcknowledgeAlert } from "@/api/hooks";
 import type { Alert } from "@/api/hooks";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
@@ -56,14 +56,21 @@ function getTypeBadgeVariant(type: string): "destructive" | "warning" | "success
   }
 }
 
+function dateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 export function AlertsPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const page = parseInt(searchParams.get("page") || "1", 10);
-  const size = parseInt(searchParams.get("size") || "20", 10);
+  const requestedPage = Number(searchParams.get("page"));
+  const requestedSize = Number(searchParams.get("size"));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const size = [10, 20, 50, 100].includes(requestedSize) ? requestedSize : 20;
   const acknowledgedFilter = searchParams.get("acknowledged");
-  const severityFilter = searchParams.get("severity")?.split(",").filter(Boolean) || [];
+  const severityParam = searchParams.get("severity") ?? "";
+  const severityFilter = useMemo(() => severityParam.split(",").filter(Boolean), [severityParam]);
   const fromDate = searchParams.get("from");
   const toDate = searchParams.get("to");
 
@@ -71,47 +78,41 @@ export function AlertsPage() {
     projectId!,
     acknowledgedFilter === "true" ? true : acknowledgedFilter === "false" ? false : undefined,
     page,
-    size
+    size,
+    severityFilter,
+    fromDate ?? undefined,
+    toDate ?? undefined
   );
 
   const acknowledgeAlert = useAcknowledgeAlert(projectId ?? '');
+  const [acknowledgeError, setAcknowledgeError] = useState<string | null>(null);
+  const [bulkPending, setBulkPending] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState<Alert | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [severityOpen, setSeverityOpen] = useState(false);
   const [localAcknowledgedFilter, setLocalAcknowledgedFilter] = useState<string | undefined>(acknowledgedFilter || undefined);
   const [localSeverityFilter, setLocalSeverityFilter] = useState<string[]>(severityFilter);
-  void localSeverityFilter; void setLocalSeverityFilter;
   const [localFromDate, setLocalFromDate] = useState<Date | null>(fromDate ? new Date(fromDate) : null);
   const [localToDate, setLocalToDate] = useState<Date | null>(toDate ? new Date(toDate) : null);
 
-  const filteredAlerts = useMemo(() => {
-    if (!alertsData?.items) return [];
-    return alertsData.items.filter((alert) => {
-      if (localSeverityFilter.length > 0 && !localSeverityFilter.includes(alert.severity)) {
-        return false;
-      }
-      if (localFromDate && new Date(alert.created_at) < localFromDate) {
-        return false;
-      }
-      if (localToDate && new Date(alert.created_at) > localToDate) {
-        return false;
-      }
-      return true;
-    });
-  }, [alertsData, localSeverityFilter, localFromDate, localToDate]);
+  const filteredAlerts = alertsData?.items ?? [];
 
   const handleApplyFilters = useCallback(() => {
+    setSelectedIds(new Set());
     const params = new URLSearchParams();
-    if (page !== 1) params.set("page", "1");
+    params.set("page", "1");
+    if (size !== 20) params.set("size", String(size));
     if (localAcknowledgedFilter) params.set("acknowledged", localAcknowledgedFilter);
     if (localSeverityFilter.length > 0) params.set("severity", localSeverityFilter.join(","));
-    if (localFromDate) params.set("from", localFromDate.toISOString().split("T")[0]);
-    if (localToDate) params.set("to", localToDate.toISOString().split("T")[0]);
+    if (localFromDate) params.set("from", dateKey(localFromDate));
+    if (localToDate) params.set("to", dateKey(localToDate));
     setSearchParams(params, { replace: true });
     setFiltersOpen(false);
-  }, [page, localAcknowledgedFilter, localSeverityFilter, localFromDate, localToDate, setSearchParams]);
+  }, [size, localAcknowledgedFilter, localSeverityFilter, localFromDate, localToDate, setSearchParams]);
 
   const handleClearFilters = useCallback(() => {
+    setSelectedIds(new Set());
     setLocalAcknowledgedFilter(undefined);
     setLocalSeverityFilter([]);
     setLocalFromDate(null);
@@ -121,12 +122,14 @@ export function AlertsPage() {
   }, [setSearchParams]);
 
   const handlePageChange = useCallback((newPage: number) => {
+    setSelectedIds(new Set());
     const params = new URLSearchParams(searchParams);
     params.set("page", newPage.toString());
     setSearchParams(params, { replace: true });
   }, [searchParams, setSearchParams]);
 
   const handleSizeChange = useCallback((newSize: number) => {
+    setSelectedIds(new Set());
     const params = new URLSearchParams(searchParams);
     params.set("size", newSize.toString());
     params.set("page", "1");
@@ -138,23 +141,33 @@ export function AlertsPage() {
   };
 
   const handleAcknowledge = async (id: string) => {
+    if (acknowledgeAlert.isPending || bulkPending) return;
+    setAcknowledgeError(null);
     try {
       await acknowledgeAlert.mutateAsync(id);
-      refetch();
+      setSelectedAlert(null);
+      void refetch();
     } catch (err) {
-      console.error("Failed to acknowledge alert:", err);
+      setAcknowledgeError("The alert could not be acknowledged. Its state has not changed.");
     }
   };
 
   const handleBulkAcknowledge = async () => {
+    if (acknowledgeAlert.isPending || bulkPending) return;
+    setAcknowledgeError(null);
+    setBulkPending(true);
+    const remaining = new Set(selectedIds);
     try {
       for (const id of selectedIds) {
         await acknowledgeAlert.mutateAsync(id);
+        remaining.delete(id);
       }
-      setSelectedIds(new Set());
-      refetch();
     } catch (err) {
-      console.error("Failed to acknowledge alerts:", err);
+      setAcknowledgeError("Some alerts could not be acknowledged. Refresh the list before retrying.");
+    } finally {
+      setSelectedIds(remaining);
+      setBulkPending(false);
+      void refetch();
     }
   };
 
@@ -190,6 +203,7 @@ export function AlertsPage() {
     return (
       <div className="text-center py-12">
         <p className="text-destructive">Failed to load alerts</p>
+        <Button className="mt-3" onClick={() => void refetch()}>Retry</Button>
       </div>
     );
   }
@@ -199,6 +213,7 @@ export function AlertsPage() {
 
   return (
     <div className="space-y-6">
+      {acknowledgeError && <p role="alert" className="rounded-md border border-destructive/40 p-3 text-sm text-destructive">{acknowledgeError}</p>}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-display font-bold">Alerts</h1>
@@ -207,8 +222,7 @@ export function AlertsPage() {
       </div>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Filters</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-end space-y-0 py-2">
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -222,8 +236,7 @@ export function AlertsPage() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
-          {filtersOpen && (
+        {filtersOpen && <CardContent>
             <div className="space-y-4 pb-4 animate-in">
               <div className="grid gap-4 md:grid-cols-4">
                 <div>
@@ -245,25 +258,12 @@ export function AlertsPage() {
                 </div>
                 <div>
                   <Label htmlFor="alert-severity-filter" className="text-sm font-medium mb-1 block">Severity</Label>
-                  <Popover open={filtersOpen} onOpenChange={setFiltersOpen}>
+                  <Popover open={severityOpen} onOpenChange={setSeverityOpen}>
                     <PopoverTrigger asChild>
-                      <Select
-                        value={localSeverityFilter.join(",") || "all"}
-                        onValueChange={(v) => setLocalSeverityFilter(v === "all" ? [] : v.split(","))}
-                      >
-                        <SelectTrigger id="alert-severity-filter" className="w-full">
-                          <SelectValue placeholder="All severities" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All</SelectItem>
-                          <SelectSeparator />
-                          {SEVERITY_OPTIONS.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
-                              {opt.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Button id="alert-severity-filter" type="button" variant="outline" className="w-full justify-between font-normal" aria-expanded={severityOpen}>
+                        {localSeverityFilter.length ? `${localSeverityFilter.length} selected` : "All severities"}
+                        <ChevronDown className="size-4" aria-hidden="true" />
+                      </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-56 p-2" sideOffset={5}>
                       <div className="space-y-1">
@@ -306,8 +306,7 @@ export function AlertsPage() {
                 </div>
               </div>
             </div>
-          )}
-        </CardContent>
+        </CardContent>}
       </Card>
 
       <Card>
@@ -325,14 +324,11 @@ export function AlertsPage() {
                           aria-label="Select all"
                         />
                       </TableHead>
-                      <TableHead>Severity</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Message</TableHead>
-                      <TableHead>Gate Policy</TableHead>
-                      <TableHead>Comparison</TableHead>
-                      <TableHead>Acknowledged</TableHead>
-                      <TableHead>Created</TableHead>
-                      <TableHead className="w-24">Actions</TableHead>
+                      <TableHead className="w-44">Signal</TableHead>
+                      <TableHead>Record and evidence</TableHead>
+                      <TableHead className="w-36">Review</TableHead>
+                      <TableHead className="w-44">Observed</TableHead>
+                      <TableHead className="w-32">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -351,35 +347,32 @@ export function AlertsPage() {
                             aria-label={`Select alert ${alert.id.slice(0, 8)}`}
                           />
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="py-3 align-middle">
                           <Badge variant={getSeverityBadgeVariant(alert.severity)} className="gap-1">
                             <AlertTriangle className="h-3 w-3" />
                             {alert.severity}
                           </Badge>
+                          <span className="mt-1 block text-xs text-muted-foreground">{alert.type.replace(/_/g, " ").toLowerCase()}</span>
                         </TableCell>
-                        <TableCell>
-                          <Badge variant={getTypeBadgeVariant(alert.type)} className="capitalize">
-                            {alert.type.replace(/_/g, " ")}
-                          </Badge>
+                        <TableCell className="max-w-0 py-3 align-middle">
+                          <Link to={`/projects/${projectId}/alerts/${alert.id}`} className="block truncate font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={(event) => event.stopPropagation()}>{alert.message}</Link>
+                          <span className="mt-1 block truncate font-mono text-[11px] text-muted-foreground">Policy {alert.gate_policy_id} · Report {alert.comparison_report_id}</span>
                         </TableCell>
-                        <TableCell className="max-w-[300px] truncate">{alert.message}</TableCell>
-                        <TableCell className="font-mono text-xs">{alert.gate_policy_id.slice(0, 8)}...</TableCell>
-                        <TableCell className="font-mono text-xs">{alert.comparison_report_id.slice(0, 8)}...</TableCell>
-                        <TableCell>
+                        <TableCell className="py-3 align-middle">
                           {alert.acknowledged ? (
                             <Badge variant="success" className="gap-1">
                               <Check className="h-3 w-3" />
-                              Yes
+                              Acknowledged
                             </Badge>
                           ) : (
                             <Badge variant="outline" className="gap-1">
                               <X className="h-3 w-3" />
-                              No
+                              Unacknowledged
                             </Badge>
                           )}
                         </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">{formatDate(alert.created_at)}</TableCell>
-                        <TableCell>
+                        <TableCell className="py-3 text-xs text-muted-foreground">{formatDate(alert.created_at)}</TableCell>
+                        <TableCell className="py-3">
                           {!alert.acknowledged && (
                             <Button
                               size="sm"
@@ -388,6 +381,7 @@ export function AlertsPage() {
                                 e.stopPropagation();
                                 handleAcknowledge(alert.id);
                               }}
+                              disabled={acknowledgeAlert.isPending || bulkPending}
                               className="h-8 px-2"
                             >
                               Acknowledge
@@ -399,12 +393,12 @@ export function AlertsPage() {
                   </TableBody>
                   <TableFooter>
                     <TableRow>
-                      <TableCell colSpan={9} className="py-4">
+                      <TableCell colSpan={6} className="py-4">
                         <div className="flex items-center justify-between">
                           <div className="text-sm text-muted-foreground">
-                            Showing {filteredAlerts.length} of {total} alerts
+                            Showing {filteredAlerts.length} on this page · {total} matching alerts
                           </div>
-                          <div className="flex items-center gap-2">
+                          {totalPages > 1 && <div className="flex items-center gap-2">
                             <Select value={size.toString()} onValueChange={(v) => handleSizeChange(parseInt(v, 10))}>
                               <SelectTrigger id="alerts-per-page" aria-label={`${size} alerts per page`} className="w-[100px]">
                                 <SelectValue />
@@ -437,7 +431,7 @@ export function AlertsPage() {
                                 <ChevronLeft className="h-4 w-4 rotate-180" />
                               </Button>
                             </div>
-                          </div>
+                          </div>}
                         </div>
                       </TableCell>
                     </TableRow>
@@ -458,19 +452,24 @@ export function AlertsPage() {
                           <Badge variant={getSeverityBadgeVariant(alert.severity)} className="gap-1"><AlertTriangle className="h-3 w-3" />{alert.severity}</Badge>
                           <Badge variant={getTypeBadgeVariant(alert.type)} className="capitalize">{alert.type.replace(/_/g, " ")}</Badge>
                         </div>
-                        <p className="mt-3 font-medium">{alert.message}</p>
+                        <Link className="mt-3 block font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" to={`/projects/${projectId}/alerts/${alert.id}`}>{alert.message}</Link>
                         <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-sm">
                           <div><dt className="text-xs text-muted-foreground">Gate policy</dt><dd className="truncate font-mono">{alert.gate_policy_id.slice(0, 8)}...</dd></div>
                           <div><dt className="text-xs text-muted-foreground">Comparison</dt><dd className="truncate font-mono">{alert.comparison_report_id.slice(0, 8)}...</dd></div>
                           <div><dt className="text-xs text-muted-foreground">Acknowledged</dt><dd>{alert.acknowledged ? "Yes" : "No"}</dd></div>
                           <div><dt className="text-xs text-muted-foreground">Created</dt><dd>{formatDate(alert.created_at)}</dd></div>
                         </dl>
-                        {!alert.acknowledged && <Button size="sm" variant="outline" className="mt-4 w-full" onClick={() => handleAcknowledge(alert.id)}>Acknowledge</Button>}
+                        {!alert.acknowledged && <Button size="sm" variant="outline" className="mt-4 w-full" disabled={acknowledgeAlert.isPending || bulkPending} onClick={() => handleAcknowledge(alert.id)}>Acknowledge</Button>}
                       </div>
                     </div>
                   </article>
                 ))}
-                <p className="px-2 text-sm text-muted-foreground">Showing {filteredAlerts.length} of {total} alerts</p>
+                <p className="px-2 text-sm text-muted-foreground">Showing {filteredAlerts.length} on this page · {total} matching alerts</p>
+                {totalPages > 1 && <nav aria-label="Mobile alert pages" className="flex items-center justify-between gap-2 px-2 pb-2">
+                  <Button variant="outline" size="sm" onClick={() => handlePageChange(page - 1)} disabled={page <= 1}><ChevronLeft className="size-4" aria-hidden="true" />Previous</Button>
+                  <span className="text-sm tabular-nums">{page} / {totalPages}</span>
+                  <Button variant="outline" size="sm" onClick={() => handlePageChange(page + 1)} disabled={page >= totalPages}>Next<ChevronLeft className="size-4 rotate-180" aria-hidden="true" /></Button>
+                </nav>}
               </div>
               {selectedIds.size > 0 && (
                 <CardFooter className="border-t bg-muted/30">
@@ -481,8 +480,8 @@ export function AlertsPage() {
                     <Button
                       size="sm"
                       onClick={handleBulkAcknowledge}
-                      disabled={acknowledgeAlert.isPending}
-                      loading={acknowledgeAlert.isPending}
+                      disabled={acknowledgeAlert.isPending || bulkPending}
+                      loading={bulkPending}
                     >
                       Acknowledge Selected
                     </Button>
@@ -491,12 +490,13 @@ export function AlertsPage() {
               )}
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <Bell className="h-12 w-12 text-muted-foreground/50 mb-4" />
-              <h3 className="text-lg font-medium text-muted-foreground">No alerts found</h3>
+            <div className="flex flex-col items-center justify-center px-5 py-14 text-center">
+              <Bell className="mb-4 size-10 text-primary/60" strokeWidth={1.25} aria-hidden="true" />
+              <h3 className="font-display text-xl font-semibold text-muted-foreground">No alerts found</h3>
               <p className="text-sm text-muted-foreground mt-1">
-                {total === 0 ? "No alerts have been generated for this project." : "No alerts match the current filters."}
+                {total === 0 && !acknowledgedFilter && !severityFilter.length && !fromDate && !toDate ? "No alerts have been generated for this project." : "No alerts match these filters."}
               </p>
+              {total === 0 && <Link className="mt-5 inline-flex min-h-10 items-center border border-input bg-background px-4 text-sm font-medium text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" to={`/projects/${projectId}/comparisons`}>Review comparisons</Link>}
             </div>
           )}
         </CardContent>
@@ -579,7 +579,7 @@ export function AlertsPage() {
                 {!selectedAlert.acknowledged && (
                   <Button
                     onClick={() => handleAcknowledge(selectedAlert.id)}
-                    disabled={acknowledgeAlert.isPending}
+                    disabled={acknowledgeAlert.isPending || bulkPending}
                     loading={acknowledgeAlert.isPending}
                     className="w-full"
                   >
@@ -603,9 +603,18 @@ export function AlertsPage() {
 export function AlertPage() {
   const { projectId, alertId } = useParams<{ projectId: string; alertId: string }>();
   const navigate = useNavigate();
-  const { data: alertsData, isLoading } = useAlerts(projectId!, undefined, 1, 100);
-  const alert = alertsData?.items.find((a) => a.id === alertId);
+  const { data: alert, isLoading, error, refetch } = useAlert(projectId ?? "", alertId ?? "");
   const acknowledgeAlert = useAcknowledgeAlert(projectId ?? "");
+  const [acknowledgeError, setAcknowledgeError] = useState<string | null>(null);
+  const acknowledge = async () => {
+    if (!alert || acknowledgeAlert.isPending) return;
+    setAcknowledgeError(null);
+    try {
+      await acknowledgeAlert.mutateAsync(alert.id);
+    } catch {
+      setAcknowledgeError("The alert could not be acknowledged. Its state has not changed.");
+    }
+  };
 
   if (isLoading) {
     return (
@@ -613,6 +622,11 @@ export function AlertPage() {
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
+  }
+
+  if (error) {
+    const missing = (error as { status?: number }).status === 404;
+    return <div className="mx-auto max-w-3xl space-y-4 py-10 text-center"><h1 className="text-2xl font-display font-semibold">{missing ? "Alert not found" : "Signal record unavailable"}</h1><p className="text-muted-foreground">{missing ? "This alert is not available in this project." : "The alert could not be loaded. Check your access or try again."}</p><div className="flex justify-center gap-2"><Button variant="outline" onClick={() => navigate(`/projects/${projectId}/alerts`)}>Back to alerts</Button>{!missing && <Button onClick={() => void refetch()}>Retry</Button>}</div></div>;
   }
 
   if (!alert) {
@@ -674,6 +688,7 @@ export function AlertPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
+          {acknowledgeError && <p role="alert" className="border border-destructive/40 p-3 text-sm text-destructive">{acknowledgeError}</p>}
           <div>
             <Label className="text-sm font-medium text-muted-foreground">Message</Label>
             <p className="mt-2 whitespace-pre-wrap text-base">{alert.message}</p>
@@ -736,7 +751,7 @@ export function AlertPage() {
           {!alert.acknowledged && (
             <div className="pt-4 border-t">
               <Button
-                onClick={() => acknowledgeAlert.mutate(alert.id)}
+                onClick={() => void acknowledge()}
                 disabled={acknowledgeAlert.isPending}
                 loading={acknowledgeAlert.isPending}
                 className="w-full"

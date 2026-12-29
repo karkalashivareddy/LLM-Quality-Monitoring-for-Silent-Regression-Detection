@@ -1,6 +1,7 @@
 "use client";
 
 import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
 import { useAlerts, useComparisons, useDatasets, useModels, useProject, usePrompts, useRuns, useTrends } from "@/api/hooks";
 import type { Alert, ComparisonReport, EvalRun, MetricComparison, TrendPoint } from "@/api/hooks";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,9 +9,8 @@ import { Button } from "@/components/ui/button";
 import { formatTrendTimestamp } from "@/lib/trend-data";
 import { Activity, AlertTriangle, ArrowRight, Bell, ChartNoAxesCombined, CircleHelp, Database, FlaskConical, Loader2, ShieldCheck } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { useReducedMotion } from "framer-motion";
 import { formatMetricChange, formatMetricInterval, formatMetricLevel, metricDisplaySpec } from "@/lib/metric-display";
-import { RadarAtlasFigure } from "@/components/radar-atlas-figure";
+import { StatisticalInterval } from "@/components/statistical-interval";
 
 function compactRunDate(value: string): string {
   const date = new Date(value);
@@ -20,28 +20,28 @@ function compactRunDate(value: string): string {
 
 function StatusBadge({ value, prominent = false }: { value?: string; prominent?: boolean }) {
   const normalized = value?.toUpperCase() ?? "UNAVAILABLE";
-  const regression = normalized === "REGRESSION" || normalized === "FAILED";
-  const inconclusive = normalized === "INCONCLUSIVE" || normalized === "REVIEW";
+  const regression = ["REGRESSION", "FAIL", "FAILED", "ERROR", "OPEN", "CRITICAL"].includes(normalized);
+  const inconclusive = !regression && !["PASS", "IMPROVEMENT", "COMPLETED", "OK"].includes(normalized);
   const Icon = regression ? AlertTriangle : inconclusive ? CircleHelp : ShieldCheck;
   const className = regression ? "text-regression" : inconclusive ? "text-inconclusive" : "text-ok";
   const emphasis = prominent ? `border border-current/20 px-2 py-1 ${regression ? "bg-regression/10" : inconclusive ? "bg-inconclusive/10" : "bg-ok/10"} text-sm xl:text-xl` : "text-xs";
-  return <span className={`inline-flex items-center gap-1.5 font-mono font-bold ${className} ${emphasis}`}><Icon className="size-4" aria-hidden="true" />{normalized}</span>;
+  return <span data-status={normalized} className={`inline-flex items-center gap-1.5 font-mono font-bold ${className} ${emphasis}`}><Icon className="size-4" aria-hidden="true" />{normalized}</span>;
 }
 
-function MetricStrip({ metric, report }: { metric?: MetricComparison; report?: ComparisonReport }) {
+function MetricStrip({ projectId, models, datasets, evaluations, alerts, metric, report }: { projectId: string; models?: number; datasets?: number; evaluations?: number; alerts?: number; metric?: MetricComparison; report?: ComparisonReport }) {
   const spec = metric ? metricDisplaySpec(metric) : undefined;
   const entries = [
-    ["Baseline", metric && spec ? formatMetricLevel(metric.baseline_value, spec) : "Unavailable"],
-    ["Candidate", metric && spec ? formatMetricLevel(metric.candidate_value, spec) : "Unavailable"],
-    ["Delta", metric && spec ? formatMetricChange(metric.diff, spec) : "Unavailable"],
-    ["95% CI", metric && spec ? formatMetricInterval(metric.ci_lower, metric.ci_upper, spec) : "Unavailable"],
-    ["Gate", <StatusBadge key="status" value={metric?.decision ?? report?.verdict} />],
-  ] as const;
-  return <dl className="grid min-h-28 items-stretch overflow-hidden border border-border bg-surface sm:grid-cols-2 xl:grid-cols-5">{entries.map(([label, value]) => <div key={label} className="flex min-w-0 flex-col justify-center border-b border-r border-border px-3 py-3 last:border-r-0 sm:px-4 xl:border-b-0"><dt className="editorial-kicker text-muted-foreground">{label}</dt><dd className={`mt-1 font-display font-bold ${label === "Gate" ? "text-base xl:text-xl" : label === "95% CI" ? "whitespace-nowrap text-base sm:text-lg xl:text-2xl" : "break-words text-xl sm:text-2xl xl:text-4xl"} ${label === "Delta" && metric?.decision === "REGRESSION" ? "text-regression" : label === "Delta" && metric?.decision === "IMPROVEMENT" ? "text-ok" : ""}`}>{label === "Gate" && metric ? <StatusBadge prominent value={metric.decision ?? report?.verdict} /> : value}</dd></div>)}</dl>;
+    { label: "Models", value: models ?? "Unavailable", path: "models" },
+    { label: "Datasets", value: datasets ?? "Unavailable", path: "datasets" },
+    { label: "Evaluations", value: evaluations ?? "Unavailable", path: "runs" },
+    { label: "Quality change", value: metric && spec ? formatMetricChange(metric.diff, spec) : "Unavailable", path: "comparisons" },
+    { label: "Quality gate", value: <StatusBadge value={metric?.decision ?? report?.verdict} />, path: "comparisons" },
+    { label: "Open alerts", value: alerts ?? "Unavailable", path: "alerts" },
+  ];
+  return <dl className="atlas-dashboard-metrics">{entries.map(({ label, value, path }) => <div key={label}><dt>{label}</dt><dd><Link to={`/projects/${projectId}/${path}`} aria-label={`${label}: ${typeof value === "string" || typeof value === "number" ? value : metric?.decision ?? report?.verdict ?? "Unavailable"}`}><span>{value}</span><ArrowRight className="size-3.5" aria-hidden="true" /></Link></dd></div>)}</dl>;
 }
 
 function HistoryPanel({ points, metricName }: { points: TrendPoint[]; metricName: string }) {
-  const reducedMotion = useReducedMotion();
   const visible = points.filter((point) => point.metric_name === metricName).sort((a, b) => Date.parse(a.recorded_at) - Date.parse(b.recorded_at));
   const numeric = visible.filter((point) => typeof point.value === "number" && Number.isFinite(point.value));
   const spec = metricDisplaySpec({ name: metricName });
@@ -56,7 +56,7 @@ function HistoryPanel({ points, metricName }: { points: TrendPoint[]; metricName
     : formatMetricLevel(value, spec);
   return (
     <Card className="min-w-0 rounded-none shadow-none">
-      <CardHeader className="border-b border-border py-3"><CardTitle className="font-display text-2xl">Historical quality</CardTitle></CardHeader>
+      <CardHeader className="flex flex-row flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-border py-3"><CardTitle className="font-display text-2xl">Historical quality</CardTitle><p className="font-mono text-xs text-muted-foreground">{numeric.length} measured observations · {metricName}</p></CardHeader>
       <CardContent className="pt-3">
         {numeric.length < 2 ? <div className="grid min-h-36 place-items-center text-center text-sm text-muted-foreground"><div><ChartNoAxesCombined className="mx-auto mb-2 size-7" aria-hidden="true" /><p>No observations available</p><p className="mt-1 text-xs">A trend appears after completed evaluations record metric values.</p></div></div> : <>
       <div className="h-40 min-w-0" role="img" aria-label={`Historical quality chart for ${metricName} with ${numeric.length} measured observations`}>
@@ -65,7 +65,7 @@ function HistoryPanel({ points, metricName }: { points: TrendPoint[]; metricName
               <XAxis dataKey="recorded_at" tickFormatter={formatTrendTimestamp} minTickGap={26} tick={{ fill: "#526158", fontSize: 11 }} />
               <YAxis tickFormatter={(value: number) => formatValue(value)} domain={domain} width={48} tick={{ fill: "#526158", fontSize: 11 }} />
               <Tooltip labelFormatter={(value) => formatTrendTimestamp(String(value))} formatter={(value: unknown) => [formatValue(typeof value === "number" ? value : undefined), normalized ? "Observed quality" : `Observed ${metricName}`]} />
-              <Line type="linear" dataKey="value" name="Observed quality" stroke="#286345" strokeWidth={2} dot={{ r: 3, fill: "#286345" }} activeDot={{ r: 6, stroke: "#f6f1e6", strokeWidth: 2 }} connectNulls={false} isAnimationActive={!reducedMotion} animationDuration={420} />
+              <Line type="linear" dataKey="value" name="Observed quality" stroke="#286345" strokeWidth={2} dot={{ r: 3, fill: "#286345" }} activeDot={{ r: 6, stroke: "#f6f1e6", strokeWidth: 2 }} connectNulls={false} isAnimationActive={false} />
             </LineChart></ResponsiveContainer>
           </div>
           <details className="mt-1 border-t border-border text-xs">
@@ -96,6 +96,7 @@ export function ProjectPage() {
   const datasetsQuery = useDatasets(projectId);
   const promptsQuery = usePrompts(projectId);
   const modelsQuery = useModels(projectId);
+  const [selectedMetricName, setSelectedMetricName] = useState("");
 
   if ([projectQuery, runsQuery, comparisonsQuery, trendsQuery, alertsQuery].some((query) => query.isLoading)) {
     return <div className="grid min-h-72 place-items-center" role="status"><Loader2 className="size-8 animate-spin text-primary" aria-hidden="true" /><span className="sr-only">Loading project overview</span></div>;
@@ -106,32 +107,49 @@ export function ProjectPage() {
   const recentRuns = runsQuery.data?.items ?? [];
   const recentComparisons = comparisonsQuery.data?.items ?? [];
   const report = recentComparisons[0];
-  const metric = report?.metrics?.[0];
+  const metric = report?.metrics?.find((item) => item.name === selectedMetricName) ?? report?.metrics?.[0];
+  const comparisonSpec = metric ? metricDisplaySpec(metric) : undefined;
   const points = trendsQuery.data?.items ?? [];
   const recentAlerts = alertsQuery.data?.items ?? [];
+  const emptyWorkspace = [runsQuery, comparisonsQuery, datasetsQuery, promptsQuery, modelsQuery].every((query) => query.isSuccess)
+    && recentRuns.length === 0 && recentComparisons.length === 0
+    && (datasetsQuery.data?.total ?? 0) === 0 && (promptsQuery.data?.total ?? 0) === 0 && (modelsQuery.data?.total ?? 0) === 0;
 
   return <div className="mx-auto max-w-[100rem] space-y-2.5">
-    <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-2">
+    <header className="atlas-dashboard-hero flex flex-wrap items-end justify-between gap-3 border-b border-border pb-2" onPointerMove={(event) => { const bounds = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--atlas-observatory-light", `${((event.clientX - bounds.left) / bounds.width) * 100}%`); }}>
+      <span className="atlas-dashboard-hero__botanical" aria-hidden="true" /><span className="atlas-dashboard-hero__lens" aria-hidden="true" />
       <div>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl xl:text-6xl">Quality overview</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">Quality observatory</h1>
           {/synthetic|disposable/i.test(project.description) && <span className="border border-border px-2 py-1 font-mono text-xs font-bold text-muted-foreground">Synthetic review data</span>}
         </div>
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground"><span>Project: {project.name}</span><span className="hidden text-border sm:inline" aria-hidden="true">|</span><span className="whitespace-nowrap">Latest run: {recentRuns[0]?.id.slice(0, 8) ?? "Unavailable"}</span><span className="hidden text-border sm:inline" aria-hidden="true">|</span><span className="whitespace-nowrap">Compared to: {report?.baseline_run_id?.slice(0, 8) ?? "Unavailable"} (baseline)</span></p>
+        <p className="atlas-dashboard-hero__project">Project: {project.name}</p><p className="atlas-dashboard-hero__description">{project.description || "Track paired model quality, inspect uncertainty and apply quality gates."}</p>
+        {recentRuns[0] && <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground"><span className="whitespace-nowrap">Latest run: {recentRuns[0]?.id.slice(0, 8) ?? "Unavailable"}</span><span className="hidden text-border sm:inline" aria-hidden="true">|</span>{report?.baseline_run_id && <span className="whitespace-nowrap">Compared to: {report.baseline_run_id.slice(0, 8)} (baseline)</span>}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="atlas-dashboard-hero__actions flex flex-wrap items-center gap-2">
         {metric && report && <Link to={`/projects/${projectId}/comparisons/${report.id}`} className="inline-flex items-center gap-1 border border-border bg-surface px-2.5 py-2 text-xs font-semibold hover:bg-accent"><span className="font-mono">n={metric.sample_count ?? "—"}</span><span>Review paired evidence</span><ArrowRight className="size-3.5" aria-hidden="true" /></Link>}
         <Link to={"/projects/" + projectId + "/runs"}><Button size="sm"><FlaskConical className="size-4" aria-hidden="true" />New evaluation</Button></Link>
       </div>
     </header>
     {[runsQuery, comparisonsQuery, trendsQuery, alertsQuery].some((query) => query.isError) && <div className="flex flex-wrap items-center justify-between gap-3 border border-destructive/50 bg-destructive/5 p-3 text-sm" role="alert"><span>Some project data could not be loaded. Available sections remain visible.</span><Button variant="outline" size="sm" onClick={() => { void runsQuery.refetch(); void comparisonsQuery.refetch(); void trendsQuery.refetch(); void alertsQuery.refetch(); }}>Retry failed sections</Button></div>}
-    <section aria-label="Latest comparison summary">{metric ? <MetricStrip metric={metric} report={report} /> : <p className="flex flex-wrap items-center justify-between gap-2 border-y border-border bg-surface px-3 py-2 text-sm"><span><strong>No paired comparison yet.</strong> Run the same dataset against a baseline and candidate to populate this overview.</span><Link className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary" to={`/projects/${projectId}/runs`}>View evaluations <ArrowRight className="size-4" aria-hidden="true" /></Link></p>}</section>
-    <div className="grid items-start gap-2.5 xl:grid-cols-[1.08fr_0.92fr]"><HistoryPanel points={points} metricName={metric?.name ?? "exact_match"} /><Card className="min-w-0 rounded-none shadow-none"><CardHeader className="border-b border-border py-2"><CardTitle className="font-display text-xl">Anomaly radar</CardTitle><p className="text-[0.7rem] text-muted-foreground">Conceptual instrument; not project measurements.</p></CardHeader><CardContent className="px-2 pt-1"><RadarAtlasFigure figureNumber="02" caption="Signal instrument" conceptualOnly simplifiedMobile compact className="!max-w-none" /></CardContent></Card></div>
-    <div className="grid items-start gap-2.5 xl:grid-cols-[1.2fr_1fr_1fr]">
-      <RecentRuns runs={recentRuns} projectId={projectId} />
+    {emptyWorkspace ? <section className="atlas-dashboard-onboarding" aria-labelledby="observatory-setup-title">
+      <div className="atlas-dashboard-onboarding__intro"><p className="editorial-kicker text-primary">A new field station</p><h2 id="observatory-setup-title" className="font-display text-3xl font-semibold">Prepare the first quality observation</h2><p>There are no datasets, prompts, models or evaluations in this project yet. Build the inputs, evaluate the same cases twice, then inspect paired evidence and a configured gate.</p><Link to={`/projects/${projectId}/datasets`} className="inline-flex min-h-11 items-center gap-2 border border-primary bg-primary px-4 font-semibold text-primary-foreground">Prepare a dataset <ArrowRight className="size-4" aria-hidden="true" /></Link></div>
+      <ol className="atlas-dashboard-onboarding__steps">
+        {[["Dataset", "Prepare versioned cases", "datasets"], ["Prompt", "Version the instructions", "prompts"], ["Model", "Configure each model", "models"], ["Evaluation", "Run paired cases", "runs"], ["Comparison", "Inspect effect and uncertainty", "comparisons"], ["Quality gate", "Apply a tolerance policy", "gates"]].map(([label, description, path], index) => <li key={path}><Link to={`/projects/${projectId}/${path}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{label}</strong><small>{description}</small><ArrowRight className="size-4" aria-hidden="true" /></Link></li>)}
+      </ol>
+    </section> : <>
+    <section aria-label="Latest comparison summary"><MetricStrip projectId={projectId} models={modelsQuery.data?.total} datasets={datasetsQuery.data?.total} evaluations={runsQuery.data?.total} alerts={alertsQuery.data?.total} metric={metric} report={report} /></section>
+    <div className="atlas-dashboard-observations">
+      <Card className="atlas-dashboard-report min-w-0 rounded-none shadow-none"><CardHeader className="border-b border-border py-2"><CardTitle className="font-display text-2xl">Comparison report</CardTitle><p className="text-xs text-muted-foreground">{metric ? `${metric.name} · ${metric.sample_count ?? "Unknown"} verified paired observations` : "No paired comparison yet"}</p>{report && report.metrics.length > 1 && <div className="atlas-dashboard-metric-tabs" role="group" aria-label="Comparison metric">{report.metrics.map((item) => <button key={item.name} type="button" aria-pressed={metric?.name === item.name} onClick={() => setSelectedMetricName(item.name)}>{item.name}</button>)}</div>}</CardHeader><CardContent className="p-4">{metric && comparisonSpec && report ? <><StatisticalInterval label={`${metric.name} comparison`} estimate={metric.diff * comparisonSpec.scale} lower={metric.ci_lower * comparisonSpec.scale} upper={metric.ci_upper * comparisonSpec.scale} tolerance={metric.tolerance === undefined ? undefined : metric.tolerance * comparisonSpec.scale} unit={comparisonSpec.changeUnit} decision={metric.decision} /><p className="mt-4 text-sm">Candidate minus baseline: <strong>{formatMetricChange(metric.diff, comparisonSpec)}</strong> <span className="text-muted-foreground">{formatMetricInterval(metric.ci_lower, metric.ci_upper, comparisonSpec)} 95% interval</span></p><Link to={`/projects/${projectId}/comparisons/${report.id}`} className="mt-4 inline-flex min-h-10 items-center gap-2 border-b border-primary text-sm font-semibold text-primary">Inspect paired evidence <ArrowRight className="size-4" /></Link></> : <p className="py-8 text-sm text-muted-foreground">A paired report appears after the same cases are evaluated with baseline and candidate runs.</p>}</CardContent></Card>
+      <Card className="atlas-dashboard-gate min-w-0 rounded-none shadow-none"><CardHeader className="border-b border-border py-2"><CardTitle className="font-display text-2xl">Quality gate</CardTitle><p className="text-xs text-muted-foreground">Decision from the latest comparison</p></CardHeader><CardContent className="p-4"><div className="atlas-dashboard-gate__result"><StatusBadge prominent value={metric?.decision ?? report?.verdict} /><p>{metric?.details || (report ? "Inspect the paired estimate, confidence interval and configured tolerance before release." : "No comparison decision is available yet.")}</p></div>{report && <Link to={`/projects/${projectId}/comparisons/${report.id}`} className="mt-3 inline-flex min-h-10 items-center gap-1 border-b border-primary text-sm font-semibold text-primary">View decision evidence <ArrowRight className="size-4" /></Link>}</CardContent></Card>
+      <Card className="atlas-dashboard-run min-w-0 rounded-none shadow-none"><CardHeader className="border-b border-border py-2"><CardTitle className="font-display text-2xl">Evaluation status</CardTitle></CardHeader><CardContent className="p-4">{recentRuns[0] ? <><StatusBadge value={recentRuns[0].status} /><dl><div><dt>Run ID</dt><dd>{recentRuns[0].id.slice(0, 12)}</dd></div><div><dt>Completed items</dt><dd>{recentRuns[0].completed_items}/{recentRuns[0].total_items}</dd></div><div><dt>Created</dt><dd>{compactRunDate(recentRuns[0].created_at)}</dd></div></dl><Link to={`/projects/${projectId}/runs/${recentRuns[0].id}`} className="mt-3 inline-flex min-h-10 items-center gap-1 border-b border-primary text-sm font-semibold text-primary">View run <ArrowRight className="size-4" /></Link></> : <p className="text-sm text-muted-foreground">No evaluation has been run yet.</p>}</CardContent></Card>
+    </div>
+    <div className="atlas-dashboard-history"><HistoryPanel points={points} metricName={metric?.name ?? "exact_match"} /><RecentRuns runs={recentRuns} projectId={projectId} /></div>
+    <div className="atlas-dashboard-activity">
       <RecentAlerts alerts={recentAlerts} projectId={projectId} />
       <Card><CardHeader className="border-b border-border py-2"><CardTitle className="font-display text-xl">Dataset &amp; prompt activity</CardTitle></CardHeader><CardContent className="space-y-0 px-2 pt-1"><Inventory label="Datasets" value={datasetsQuery.data?.total} icon={Database} href={"/projects/" + projectId + "/datasets"} /><Inventory label="Prompt versions" value={promptsQuery.data?.total} icon={Activity} href={"/projects/" + projectId + "/prompts"} /><Inventory label="Model configurations" value={modelsQuery.data?.total} icon={ShieldCheck} href={"/projects/" + projectId + "/models"} /></CardContent></Card>
     </div>
+    </>}
   </div>;
 }
 

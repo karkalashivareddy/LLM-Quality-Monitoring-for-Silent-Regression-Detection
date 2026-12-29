@@ -1,7 +1,7 @@
 "use client";
 
-import { useParams, useNavigate, useLocation } from "react-router-dom";
-import { useState, useMemo } from "react";
+import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
+import { useState, useMemo, useCallback } from "react";
 import { Loader2, ChevronLeft, Plus, Search, FileText, Lock, Unlock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
@@ -14,8 +14,9 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@
 
 import { Pagination } from "@/components/ui/pagination";
 import { FileUpload, FilePreview } from "@/components/ui/file-upload";
-import { useDatasets, useCreateDataset, useDatasetVersions, useCreateDatasetVersion, useDatasetItems, useLockDatasetVersion } from "@/api/hooks";
+import { useDataset, useDatasets, useCreateDataset, useDatasetVersions, useCreateDatasetVersion, useDatasetItems, useLockDatasetVersion } from "@/api/hooks";
 import { formatDate } from "@/lib/utils";
+import { parseDatasetCsv } from "@/lib/parse-dataset-csv";
 import { toast } from "@/hooks/use-toast";
 
 interface DatasetItemForm {
@@ -40,6 +41,7 @@ export function DatasetPage() {
   const [createDatasetOpen, setCreateDatasetOpen] = useState(false);
   const [newDatasetName, setNewDatasetName] = useState("");
   const [newDatasetDescription, setNewDatasetDescription] = useState("");
+  const [createDatasetError, setCreateDatasetError] = useState("");
 
   // Detail view state
   const [activeTab, setActiveTab] = useState("overview");
@@ -57,11 +59,12 @@ export function DatasetPage() {
   const [importParsingError, setImportParsingError] = useState<string | null>(null);
 
   // API hooks
-  const { data: datasetsData, isLoading: datasetsLoading, refetch: refetchDatasets } = useDatasets(projectId!, listPage, listSize);
+  const { data: datasetsData, isLoading: datasetsLoading, isError: datasetsError, refetch: refetchDatasets } = useDatasets(projectId!, listPage, listSize);
+  const { data: datasetDetail, isLoading: datasetDetailLoading, isError: datasetDetailError, refetch: refetchDataset } = useDataset(projectId!, datasetId ?? "");
   const createDatasetMutation = useCreateDataset(projectId!);
   const { data: versionsData, isLoading: versionsLoading, refetch: refetchVersions } = useDatasetVersions(projectId!, datasetId!, versionsPage, versionsSize);
   const createVersionMutation = useCreateDatasetVersion(projectId!, datasetId!);
-  const { data: itemsData, isLoading: itemsLoading } = useDatasetItems(projectId!, datasetId!, selectedVersion!, itemsPage, itemsSize);
+  const { data: itemsData, isLoading: itemsLoading } = useDatasetItems(projectId!, datasetId!, selectedVersion ?? 0, itemsPage, itemsSize);
   const lockVersionMutation = useLockDatasetVersion(projectId!, datasetId!);
   void lockVersionMutation;
 
@@ -76,19 +79,19 @@ export function DatasetPage() {
 
   // List view handlers
   const handleCreateDataset = async () => {
-    if (!newDatasetName.trim()) {
-      toast({ title: "Error", description: "Dataset name is required", variant: "destructive" });
-      return;
-    }
+    if (createDatasetMutation.isPending) return;
+    if (!newDatasetName.trim()) { setCreateDatasetError("Enter a dataset name."); return; }
+    setCreateDatasetError("");
     try {
-      await createDatasetMutation.mutateAsync({ name: newDatasetName, description: newDatasetDescription });
+      await createDatasetMutation.mutateAsync({ name: newDatasetName.trim(), description: newDatasetDescription.trim() });
       toast({ title: "Success", description: "Dataset created successfully" });
       setCreateDatasetOpen(false);
       setNewDatasetName("");
       setNewDatasetDescription("");
-      refetchDatasets();
+      setCreateDatasetError("");
+      void refetchDatasets();
     } catch (error: any) {
-      toast({ title: "Error", description: error.message || "Failed to create dataset", variant: "destructive" });
+      setCreateDatasetError("Dataset could not be created. Check the fields or connection and try again.");
     }
   };
 
@@ -102,7 +105,9 @@ export function DatasetPage() {
       toast({ title: "Error", description: "Version description is required", variant: "destructive" });
       return;
     }
-    const validItems = createVersionItems.filter(item => item.input.trim() || item.expected_output.trim());
+    const invalidItem = createVersionItems.some(item => !item.input.trim() && (item.expected_output.trim() || item.rubric.trim() || item.tags.trim()));
+    if (invalidItem) { toast({ title: "Input required", description: "Each filled item needs an input.", variant: "destructive" }); return; }
+    const validItems = createVersionItems.filter(item => item.input.trim());
     if (validItems.length === 0) {
       toast({ title: "Error", description: "At least one item with input is required", variant: "destructive" });
       return;
@@ -143,7 +148,7 @@ export function DatasetPage() {
     }
   };
 
-  const handleImportParse = (content: string) => {
+  const handleImportParse = useCallback((content: string) => {
     setImportParsingError(null);
     try {
       let parsed: any[];
@@ -153,16 +158,7 @@ export function DatasetPage() {
           throw new Error("JSON must be an array of items");
         }
       } else {
-        // CSV parsing
-        const lines = content.trim().split("\n");
-        if (lines.length < 2) throw new Error("CSV must have header and at least one row");
-        const headers = lines[0].split(",").map(h => h.trim());
-        parsed = lines.slice(1).map(line => {
-          const values = line.split(",").map(v => v.trim());
-          const obj: Record<string, string> = {};
-          headers.forEach((h, i) => obj[h] = values[i] || "");
-          return obj;
-        });
+        parsed = parseDatasetCsv(content);
       }
 
       // Validate required fields
@@ -174,7 +170,7 @@ export function DatasetPage() {
           input: item.input,
           expected_output: item.expected_output || "",
           rubric: item.rubric || "",
-          tags: item.tags ? item.tags.split(";").map((t: string) => t.trim()) : [],
+          tags: Array.isArray(item.tags) ? item.tags.filter((tag: unknown) => typeof tag === "string") : typeof item.tags === "string" ? item.tags.split(";").map((tag: string) => tag.trim()).filter(Boolean) : [],
         };
       });
       setImportPreview(validItems);
@@ -182,9 +178,10 @@ export function DatasetPage() {
       setImportParsingError(error.message);
       setImportPreview([]);
     }
-  };
+  }, [importFiles]);
 
   const handleImportConfirm = async () => {
+    if (createVersionMutation.isPending) return;
     if (importPreview.length === 0) {
       toast({ title: "Error", description: "No valid items to import", variant: "destructive" });
       return;
@@ -194,7 +191,7 @@ export function DatasetPage() {
         description: `Imported from ${importFiles[0]?.name} on ${new Date().toLocaleDateString()}`,
         items: importPreview,
       });
-      toast({ title: "Success", description: `Imported ${importPreview.length} items as new version` });
+      toast({ title: "Import confirmed", description: "Dataset version created from the selected file." });
       _setImportOpen(false);
       setImportFiles([]);
       setImportPreview([]);
@@ -224,34 +221,35 @@ export function DatasetPage() {
   if (isListView) {
     if (datasetsLoading) {
       return (
-        <div className="flex items-center justify-center h-64">
+        <div className="flex items-center justify-center h-64" role="status" aria-label="Loading datasets">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       );
     }
 
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className="atlas-dataset-page space-y-5">
+        <div className="atlas-route-masthead atlas-route-masthead--dataset" onPointerMove={(event) => { const bounds = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--atlas-archive-light", `${((event.clientX - bounds.left) / bounds.width) * 100}%`); }}>
+          <span className="atlas-dataset-masthead__art" aria-hidden="true" />
           <div>
             <h1 className="text-3xl font-display font-bold">Datasets</h1>
-            <p className="text-muted-foreground">Manage your evaluation datasets</p>
+            <p className="text-muted-foreground">Versioned cases for paired model evaluation.</p>
           </div>
           <Dialog open={createDatasetOpen} onOpenChange={setCreateDatasetOpen}>
-            <DialogTrigger asChild>
-              <Button><Plus className="mr-2 h-4 w-4" />Create Dataset</Button>
-            </DialogTrigger>
-            <DialogContent>
+            {(datasetsData?.total ?? 0) > 0 && <DialogTrigger asChild><Button><Plus className="size-4" />Create Dataset</Button></DialogTrigger>}
+            <DialogContent className="atlas-dataset-create w-[min(calc(100vw-28px),520px)]" onEscapeKeyDown={(event) => { if (createDatasetMutation.isPending) event.preventDefault(); }}>
               <DialogHeader>
-                <DialogTitle>Create Dataset</DialogTitle>
-                <DialogDescription>Enter the details for the new dataset</DialogDescription>
+                <DialogTitle className="font-display text-2xl">Create Dataset</DialogTitle>
+                <DialogDescription>Give this specimen archive a name. Add versioned cases after creating it.</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <Input
                   label="Name"
                   placeholder="Enter dataset name"
                   value={newDatasetName}
-                  onChange={(e) => setNewDatasetName(e.target.value)}
+                  onChange={(e) => { setNewDatasetName(e.target.value); setCreateDatasetError(""); }}
+                  maxLength={200}
+                  autoFocus
                   required
                 />
                 <Textarea
@@ -259,11 +257,13 @@ export function DatasetPage() {
                   placeholder="Enter dataset description (optional)"
                   value={newDatasetDescription}
                   onChange={(e) => setNewDatasetDescription(e.target.value)}
+                  maxLength={2000}
                   rows={3}
                 />
               </div>
+              {createDatasetError && <p className="atlas-dataset-create__error" role="alert">{createDatasetError}</p>}
               <DialogFooter>
-                <Button variant="outline" onClick={() => setCreateDatasetOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setCreateDatasetOpen(false)} disabled={createDatasetMutation.isPending}>Cancel</Button>
                 <Button onClick={handleCreateDataset} disabled={createDatasetMutation.isPending}>
                   {createDatasetMutation.isPending ? "Creating..." : "Create Dataset"}
                 </Button>
@@ -272,27 +272,29 @@ export function DatasetPage() {
           </Dialog>
         </div>
 
-        <Card>
+        {datasetsError ? <section className="atlas-dataset-state" role="alert"><div><h2 className="font-display text-2xl">Datasets could not be loaded</h2><p>Check project access or your connection, then retry.</p></div><Button variant="outline" onClick={() => void refetchDatasets()}>Retry datasets</Button></section> : <Card className="atlas-dataset-collection">
           <CardHeader>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle>Datasets ({datasetsData?.total || 0})</CardTitle>
-              <div className="relative w-full sm:max-w-xs">
+              {(datasetsData?.total ?? 0) > 0 && <div className="relative w-full sm:max-w-xs">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search datasets..."
+                  aria-label="Search datasets on this page"
+                  placeholder="Search this page..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9"
                 />
-              </div>
+              </div>}
             </div>
           </CardHeader>
           <CardContent className="p-0">
             {filteredDatasets.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" />
-                <h3 className="text-lg font-medium">No datasets found</h3>
-                <p className="text-muted-foreground">Create your first dataset to get started</p>
+              <div className="flex flex-col items-center justify-center px-5 py-7 text-center">
+                <img src="/art/dataset-specimens.svg" alt="" className="atlas-dataset-empty__art" />
+                <h3 className="font-display text-2xl font-semibold">{searchQuery ? "No matching datasets" : "Prepare your first dataset"}</h3>
+                <p className="mt-1 max-w-md text-sm text-muted-foreground">{searchQuery ? "Try a different search term." : "Create a dataset, then add and version cases for paired evaluation."}</p>
+                {!searchQuery && <Button className="mt-4" onClick={() => setCreateDatasetOpen(true)}><Plus className="size-4" aria-hidden="true" />Create dataset</Button>}
               </div>
             ) : (
               <>
@@ -310,10 +312,9 @@ export function DatasetPage() {
                     {filteredDatasets.map((dataset) => (
                       <TableRow
                         key={dataset.id}
-                        onClick={() => handleDatasetClick(dataset.id)}
-                        className="cursor-pointer hover:bg-muted/50"
+                        className="hover:bg-muted/50"
                       >
-                        <TableCell className="font-medium">{dataset.name}</TableCell>
+                        <TableCell className="font-medium"><Link className="atlas-dataset-record__link" to={`/projects/${projectId}/datasets/${dataset.id}`}>{dataset.name}</Link></TableCell>
                         <TableCell className="text-muted-foreground max-w-md truncate">
                           {dataset.description || "—"}
                         </TableCell>
@@ -346,7 +347,7 @@ export function DatasetPage() {
                     </button>
                   ))}
                 </div>
-                <div>
+                {(datasetsData?.pages || 1) > 1 && <div>
                   <Pagination
                     page={listPage}
                     pages={datasetsData?.pages || 1}
@@ -356,25 +357,35 @@ export function DatasetPage() {
                     onSizeChange={setListSize}
                     showSizeSelector
                   />
-                </div>
+                </div>}
               </>
             )}
           </CardContent>
-        </Card>
+        </Card>}
       </div>
     );
   }
 
   // Detail view - need to fetch dataset info
-  // For now, we'll use the versions data to get dataset info
-  // In a real app, you'd have a useDataset hook
+  if (datasetDetailLoading) {
+    return <div className="flex min-h-64 items-center justify-center" role="status"><Loader2 className="size-6 animate-spin text-primary" aria-hidden="true" /><span className="sr-only">Loading dataset</span></div>;
+  }
+
+  if (datasetDetailError || !datasetDetail) {
+    return (
+      <Card role={datasetDetailError ? "alert" : "status"} className="mx-auto mt-8 max-w-xl rounded-none">
+        <CardHeader><h1 className="font-display text-3xl font-bold">{datasetDetailError ? "Dataset unavailable" : "Dataset not found"}</h1><p className="text-sm text-muted-foreground">{datasetDetailError ? "The dataset could not be loaded. Check project access or retry." : "This dataset is not available in the current project."}</p></CardHeader>
+        <CardFooter className="gap-2"><Button variant="outline" onClick={() => navigate(`/projects/${projectId}/datasets`)}>Back to datasets</Button>{datasetDetailError && <Button variant="ghost" onClick={() => void refetchDataset()}>Retry</Button>}</CardFooter>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Dataset {datasetId}</h1>
-          <p className="text-muted-foreground">Manage dataset versions and items</p>
+          <h1 className="break-words font-display text-3xl font-bold">{datasetDetail.name}</h1>
+          <p className="text-muted-foreground">{datasetDetail.description || "Manage dataset versions and items"}</p>
         </div>
         <Button variant="outline" onClick={() => navigate(`/projects/${projectId}/datasets`)}>
           <ChevronLeft className="mr-2 h-4 w-4" />Back to Datasets
@@ -407,9 +418,9 @@ export function DatasetPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {versionsData?.items.reduce((sum, v) => sum + v.item_count, 0) || 0}
+                  {versionsData?.items.reduce((sum, v) => sum + v.item_count, 0) ?? "Unavailable"}
                 </div>
-                <p className="text-xs text-muted-foreground">Across all versions</p>
+                <p className="text-xs text-muted-foreground">In displayed versions</p>
               </CardContent>
             </Card>
             <Card>
@@ -429,11 +440,11 @@ export function DatasetPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-sm font-bold">
-                  {versionsData?.items[versionsData.items.length - 1]?.created_at
-                    ? formatDate(versionsData.items[versionsData.items.length - 1].created_at)
+                  {datasetDetail.created_at
+                    ? formatDate(datasetDetail.created_at)
                     : "—"}
                 </div>
-                <p className="text-xs text-muted-foreground">First version date</p>
+                <p className="text-xs text-muted-foreground">Dataset creation date</p>
               </CardContent>
             </Card>
           </div>
@@ -546,8 +557,8 @@ export function DatasetPage() {
                 </TableHeader>
                 <TableBody>
                   {versionsData?.items.map((version) => (
-                    <TableRow key={version.id} onClick={() => handleVersionClick(version.version)}>
-                      <TableCell className="font-medium font-mono">v{version.version}</TableCell>
+                    <TableRow key={version.id} data-selected={selectedVersion === version.version}>
+                      <TableCell className="font-medium font-mono"><button type="button" className="atlas-dataset-version__select" aria-pressed={selectedVersion === version.version} onClick={() => handleVersionClick(version.version)}>v{version.version}</button></TableCell>
                       <TableCell className="text-muted-foreground max-w-md truncate">
                         {version.description || "—"}
                       </TableCell>
@@ -560,7 +571,7 @@ export function DatasetPage() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">{formatDate(version.created_at)}</TableCell>
                       <TableCell>
-                        <Button variant="ghost" size="icon" onClick={(e) => { e.stopPropagation(); handleLockVersion(version.version); }} disabled={lockVersionMutation.isPending}>
+                        <Button variant="ghost" size="icon" aria-label={(version as any).locked ? `Unlock version ${version.version}` : `Lock version ${version.version}`} onClick={(e) => { e.stopPropagation(); handleLockVersion(version.version); }} disabled={lockVersionMutation.isPending}>
                           {(version as any).locked ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                         </Button>
                       </TableCell>
@@ -701,7 +712,8 @@ export function DatasetPage() {
                   accept=".csv,.json"
                   maxSize={10 * 1024 * 1024}
                   multiple={false}
-                  onFilesChange={setImportFiles}
+                  onFilesChange={(files) => { setImportFiles(files); setImportPreview([]); setImportParsingError(null); }}
+                  disabled={createVersionMutation.isPending}
                   value={importFiles}
                   label="Select CSV or JSON file"
                   helperText="CSV must have columns: input, expected_output, rubric, tags (semicolon-separated). JSON must be an array of objects with the same fields."
@@ -768,7 +780,7 @@ export function DatasetPage() {
                   )}
                 </CardContent>
                 <CardFooter className="flex justify-end gap-2">
-                  <Button variant="outline" onClick={() => { setImportFiles([]); setImportPreview([]); }}>Clear</Button>
+                  <Button variant="outline" onClick={() => { setImportFiles([]); setImportPreview([]); setImportParsingError(null); }} disabled={createVersionMutation.isPending}>Clear</Button>
                   <Button onClick={handleImportConfirm} disabled={importPreview.length === 0 || createVersionMutation.isPending}>
                     {createVersionMutation.isPending ? "Importing..." : `Import ${importPreview.length} Items as New Version`}
                   </Button>

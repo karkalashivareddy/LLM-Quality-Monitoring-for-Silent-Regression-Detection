@@ -73,7 +73,7 @@ function AppRoutes() {
         <Route path="/projects/:projectId/gates/:gateId" element={<GatePage />} />
         <Route path="/projects/:projectId/alerts" element={<AlertsPage />} />
         <Route path="/projects/:projectId/alerts/:alertId" element={<AlertPage />} />
-        <Route path="/projects/:projectId/trends/:trendId" element={<TrendPage />} />
+        <Route path="/projects/:projectId/trends/:metricName" element={<TrendPage />} />
         <Route path="/projects/:projectId/trends" element={<TrendPage />} />
         <Route path="/projects/:projectId/settings" element={<SettingsPage />} />
       </Route>

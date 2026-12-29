@@ -21,7 +21,7 @@ test("keeps workspace routes project-free and prevents section names becoming pr
   await page.locator("#password").fill("local-test-only");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.getByRole("heading", { name: "No projects yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Begin an observatory" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Select project" })).toHaveValue("");
   await expect(page.getByRole("button", { name: "Alerts unavailable until a project is selected" })).toBeDisabled();
   await expect(page.getByRole("link", { name: "Alerts", exact: true })).toHaveAttribute("aria-disabled", "true");
@@ -84,7 +84,7 @@ test("shows a bounded project access error and blocks child requests for an inva
   await expect(page.getByRole("heading", { name: "Project access denied" })).toBeVisible();
   await page.getByRole("button", { name: "Back to projects" }).click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.getByRole("heading", { name: "No projects yet" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Begin an observatory" })).toBeVisible();
 });
 
 test("keeps the visible project context through rapid navigation and browser history", async ({ page }) => {
@@ -122,9 +122,9 @@ test("keeps the visible project context through rapid navigation and browser his
   await page.locator("#password").fill("local-test-only");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/projects$/);
-  await page.getByRole("button", { name: /^Open/ }).click();
+  await page.getByRole("link", { name: /Open project/ }).click();
   await expect(page).toHaveURL(`/projects/${project.id}`);
-  await expect(page.getByRole("heading", { name: "Quality overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quality observatory" })).toBeVisible();
 
   await page.getByRole("link", { name: "Comparisons", exact: true }).click();
   await expect(page).toHaveURL(`/projects/${project.id}/comparisons`);
@@ -134,7 +134,7 @@ test("keeps the visible project context through rapid navigation and browser his
   await expect(page.getByRole("combobox", { name: "Select project" })).toHaveValue(project.id);
   await expect.poll(() => initialRefreshFinished).toBe(true);
   await expect(page.locator("main h1")).toHaveText("Alerts");
-  await expect(page.getByRole("heading", { name: "Sign in to LLMQ" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toHaveCount(0);
   expect(successfulPaths).toContain(`/projects/${project.id}/alerts`);
 
   await page.goBack();
@@ -166,7 +166,7 @@ test("shows a bounded unavailable-project state when the backend rejects request
   await page.locator("#password").fill("local-test-only");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/projects$/);
-  await page.getByRole("button", { name: /^Open/ }).click();
+  await page.getByRole("link", { name: /Open project/ }).click();
   await expect(page.getByRole("heading", { name: "Project could not be loaded" })).toBeVisible();
   expect(projectRequests).toBeGreaterThanOrEqual(2);
   expect(childRequests).toEqual([]);
@@ -196,9 +196,9 @@ test("offers a sign-in recovery action after an authenticated project request ex
   await page.locator("#password").fill("local-test-only");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/projects$/);
-  await page.getByRole("button", { name: /^Open/ }).click();
+  await page.getByRole("link", { name: /Open project/ }).click();
   await expect(page.getByRole("heading", { name: "Your session has expired" })).toBeVisible();
   await page.getByRole("button", { name: "Sign in again" }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading", { name: "Sign in to LLMQ" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
 });

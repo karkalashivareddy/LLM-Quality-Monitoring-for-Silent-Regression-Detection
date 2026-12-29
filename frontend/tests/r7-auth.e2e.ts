@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
 
 const email = process.env.R7_EMAIL;
 const password = process.env.R7_PASSWORD;
+const evidenceDir = resolve(process.env.R7_EVIDENCE_DIR ?? "test-results/r7-auth");
+mkdirSync(evidenceDir, { recursive: true });
+const screenshotPath = (name: string) => resolve(evidenceDir, name);
 test.use({ trace: "off" });
 
 test("real login, HttpOnly refresh recovery, and logout", async ({ page, context }) => {
@@ -34,7 +39,7 @@ test("real login, HttpOnly refresh recovery, and logout", async ({ page, context
     ...Object.keys(sessionStorage),
   ].map((key) => key.toLowerCase()));
   expect(persistedKeys.some((key) => /token|auth|access/.test(key))).toBe(false);
-  await page.screenshot({ path: "../docs/qa/review-evidence/r7-auth-projects-desktop.png", fullPage: true });
+  await page.screenshot({ path: screenshotPath("r7-auth-projects-desktop.png"), fullPage: true });
 
   // The initial unauthenticated app load makes an expected refresh 401; isolate reload recovery here.
   refreshResponses.length = 0;
@@ -82,20 +87,20 @@ test("real login, HttpOnly refresh recovery, and logout", async ({ page, context
     await page.goto(route);
     await page.locator("body").waitFor({ state: "visible" });
     await page.waitForLoadState("networkidle").catch(() => undefined);
-    await page.screenshot({ path: `../docs/qa/review-evidence/r7-route-${name}-desktop.png`, fullPage: true });
+    await page.screenshot({ path: screenshotPath(`r7-route-${name}-desktop.png`), fullPage: true });
     if (name === "trends") {
       await expect(page.getByRole("heading", { name: "No observations available" })).toBeVisible();
       await expect(page.getByText(/Infinity/)).toHaveCount(0);
-      await page.screenshot({ path: "../docs/qa/review-evidence/r7-phase1-trends-empty-desktop.png", fullPage: true });
+      await page.screenshot({ path: screenshotPath("r7-phase1-trends-empty-desktop.png"), fullPage: true });
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(route);
     await page.locator("body").waitFor({ state: "visible" });
     await page.waitForLoadState("networkidle").catch(() => undefined);
-    await page.screenshot({ path: `../docs/qa/review-evidence/r7-route-${name}-mobile.png`, fullPage: true });
+    await page.screenshot({ path: screenshotPath(`r7-route-${name}-mobile.png`), fullPage: true });
     if (name === "trends") {
       await expect(page.getByRole("heading", { name: "No observations available" })).toBeVisible();
-      await page.screenshot({ path: "../docs/qa/review-evidence/r7-phase1-trends-empty-mobile.png", fullPage: true });
+      await page.screenshot({ path: screenshotPath("r7-phase1-trends-empty-mobile.png"), fullPage: true });
     }
   }
   expect(routeErrors, "uncaught browser exceptions across authenticated route patterns").toEqual([]);
@@ -106,5 +111,5 @@ test("real login, HttpOnly refresh recovery, and logout", async ({ page, context
   expect((await context.cookies()).some((cookie) => cookie.name === "llmq_refresh")).toBe(false);
   await page.goto("/projects");
   await expect(page).toHaveURL(/\/login$/);
-  await page.screenshot({ path: "../docs/qa/review-evidence/r7-auth-login-after-logout.png", fullPage: true });
+  await page.screenshot({ path: screenshotPath("r7-auth-login-after-logout.png"), fullPage: true });
 });

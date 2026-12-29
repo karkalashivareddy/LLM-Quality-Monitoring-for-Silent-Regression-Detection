@@ -4,14 +4,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TrendPage } from "@/pages/trend";
-import { useTrends } from "@/api/hooks";
+import { useTrendMetrics, useTrends } from "@/api/hooks";
 
-vi.mock("@/api/hooks", () => ({ useTrends: vi.fn() }));
+vi.mock("@/api/hooks", () => ({ useTrends: vi.fn(), useTrendMetrics: vi.fn() }));
 
-function showTrend() {
+function showTrend(metricName?: string) {
   return render(
-    <MemoryRouter initialEntries={["/projects/project-1/trends"]}>
-      <Routes><Route path="/projects/:projectId/trends" element={<TrendPage />} /></Routes>
+    <MemoryRouter initialEntries={[`/projects/project-1/trends${metricName ? `/${metricName}` : ""}`]}>
+      <Routes><Route path="/projects/:projectId/trends" element={<TrendPage />} /><Route path="/projects/:projectId/trends/:metricName" element={<TrendPage />} /></Routes>
     </MemoryRouter>,
   );
 }
@@ -25,7 +25,7 @@ function response(items: Array<{ id: string; metric_name: string; value: number 
 }
 
 describe("TrendPage states", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => { vi.clearAllMocks(); vi.mocked(useTrendMetrics).mockReturnValue({ data: [{ name: "quality", unit: null, higher_is_better: null, definition: "Unit and direction are not declared." }], isLoading: false, isError: false } as unknown as ReturnType<typeof useTrendMetrics>); });
   afterEach(() => cleanup());
 
   it("keeps loading separate from empty data", () => {
@@ -45,6 +45,7 @@ describe("TrendPage states", () => {
   });
 
   it("explains an empty response without rendering non-finite values", () => {
+    vi.mocked(useTrendMetrics).mockReturnValue({ data: [], isLoading: false, isError: false } as unknown as ReturnType<typeof useTrendMetrics>);
     mockQuery({ isLoading: false, isError: false, data: response([], 0) });
     showTrend();
     expect(screen.getByText("No observations available")).toBeInTheDocument();
@@ -62,7 +63,7 @@ describe("TrendPage states", () => {
     });
     showTrend();
     expect(screen.getByText("1 observation has a missing or invalid numeric value and is excluded from the summary and chart.")).toBeInTheDocument();
-    expect(screen.getAllByText("0.0000")).toHaveLength(3);
+    expect(screen.getByRole("link", { name: /quality/ })).toBeInTheDocument();
     expect(screen.queryByText(/Infinity/)).not.toBeInTheDocument();
   });
 
@@ -72,7 +73,10 @@ describe("TrendPage states", () => {
       isError: false,
       data: response([{ id: "one", metric_name: "quality", value: 4, run_id: "run-one", recorded_at: "2026-01-01T00:00:00Z" }], 51),
     });
-    showTrend();
-    expect(screen.getByText(/Summary and chart use the 1 observations on this page/)).toBeInTheDocument();
+    showTrend("quality");
+    expect(screen.getByText(/Summary and chart use 1 observation on this page/)).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Trend observation pages" })).toHaveTextContent("Page 1 of 2");
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(vi.mocked(useTrends)).toHaveBeenLastCalledWith("project-1", "quality", 2, 50, undefined, undefined);
   });
 });

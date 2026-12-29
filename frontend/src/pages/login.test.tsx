@@ -38,17 +38,36 @@ describe("LoginPage", () => {
   it("places the submit button inside the form and submits on click", async () => {
     const user = userEvent.setup();
     renderLogin();
-    expect(screen.getByTestId("login-reference-frame")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("heading", { name: "Sign in" })).toHaveClass("atlas-login__title");
     await fillCredentials(user);
 
     const form = screen.getByRole("form");
     const button = screen.getByRole("button", { name: "Sign in" });
+    expect(screen.getByRole("textbox", { name: "Email address" })).toHaveClass("h-12");
+    expect(button).toHaveClass("h-12");
     expect(form.contains(button)).toBe(true);
     expect(button.getAttribute("type")).toBe("submit");
 
     await user.click(button);
     expect(auth.login).toHaveBeenCalledExactlyOnceWith("member@example.com", "correct-horse-battery");
     expect(await screen.findByRole("heading", { name: "Projects workspace" })).toBeTruthy();
+  });
+
+  it("provides an accessible password visibility toggle", async () => {
+    const user = userEvent.setup();
+    renderLogin();
+    const password = screen.getByLabelText("Password", { selector: "input" });
+    const showButton = screen.getByRole("button", { name: "Show password" });
+    expect(password).toHaveAttribute("type", "password");
+    expect(showButton).toHaveAttribute("aria-pressed", "false");
+
+    await user.type(password, "private-value");
+    await user.click(showButton);
+    expect(password).toHaveAttribute("type", "text");
+    expect(screen.getByRole("button", { name: "Hide password" })).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password).toHaveAttribute("type", "password");
   });
 
   it("uses the same form handler when Enter is pressed", async () => {

@@ -9,4 +9,6 @@ public interface PromptVersionRepository extends MongoRepository<PromptVersion, 
     Page<PromptVersion> findByProjectId(String projectId, Pageable pageable);
     PromptVersion findByProjectIdAndName(String projectId, String name);
     long countByProjectId(String projectId);
+    Page<PromptVersion> findByProjectIdAndLineageId(String projectId, String lineageId, Pageable pageable);
+    PromptVersion findTopByProjectIdAndLineageIdOrderByVersionDesc(String projectId, String lineageId);
 }

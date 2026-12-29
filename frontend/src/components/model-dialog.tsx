@@ -42,7 +42,7 @@ const PROVIDERS = [
 ];
 
 const PROVIDER_MODELS: Record<string, string[]> = {
-  openai: ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo", "gpt-4", "gpt-3.5-turbo"],
+  openai: [],
   "openai-compatible": [],
   mock: ["mock-model"],
   custom: [],
@@ -76,23 +76,30 @@ function ModelDialogForm({
   const [baseUrl, setBaseUrl] = useState(() => editingModel?.parameters?.base_url ?? "");
   const [apiKey, setApiKey] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
     if (!name.trim()) newErrors.name = "Name is required";
+    if (name.trim().length > 200) newErrors.name = "Use 200 characters or fewer";
     if (!provider) newErrors.provider = "Provider is required";
     if (!model.trim()) newErrors.model = "Model is required";
-    if (!isEditing && !apiKey.trim()) newErrors.apiKey = "API Key is required";
-    if (provider === "custom" && !baseUrl.trim()) newErrors.baseUrl = "Base URL is required for custom provider";
+    if (model.trim().length > 100) newErrors.model = "Use 100 characters or fewer";
+    if (!isEditing && provider !== "mock" && !apiKey.trim()) newErrors.apiKey = "API Key is required";
+    if (apiKey.length > 5000) newErrors.apiKey = "Use 5000 characters or fewer";
+    if ((provider === "custom" || provider === "openai-compatible") && !baseUrl.trim()) newErrors.baseUrl = "Base URL is required for custom provider";
     if (temperature < 0 || temperature > 2) newErrors.temperature = "Temperature must be between 0 and 2";
-    if (maxTokens < 1) newErrors.maxTokens = "Max tokens must be at least 1";
+    if (!Number.isInteger(maxTokens) || maxTokens < 1 || maxTokens > 32768) newErrors.maxTokens = "Max tokens must be an integer from 1 to 32768";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (submitting || !validateForm()) return;
+    setSubmitError(false);
+    setSubmitting(true);
 
     const parameters: Record<string, any> = {
       temperature,
@@ -107,25 +114,27 @@ function ModelDialogForm({
           provider,
           model,
           parameters,
-          apiKey: apiKey || undefined,
+          apiKey: apiKey.trim() || undefined,
         });
+        onOpenChange(false);
       } else if (!isEditing) {
-        await onSubmit({ name, provider, model, parameters, apiKey });
+        await onSubmit({ name: name.trim(), provider, model: model.trim(), parameters, apiKey: apiKey.trim() });
+        onOpenChange(false);
       }
-    } catch (err) {
-      console.error("Failed to save model:", err);
-    }
+    } catch {
+      setSubmitError(true);
+    } finally { setSubmitting(false); }
   };
 
   const availableModels = PROVIDER_MODELS[provider] || [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="atlas-model-dialog max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEditing ? "Edit Model" : "Add Model"}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="p-0 space-y-4">
+        <form onSubmit={handleSubmit} className="atlas-model-dialog__form space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="name">Name *</Label>
@@ -135,13 +144,13 @@ function ModelDialogForm({
                   onChange={(e) => setName(e.target.value)}
                   error={errors.name}
                   placeholder="My GPT-4 Model"
-                  disabled={isLoading}
+                  disabled={isLoading || submitting}
                 />
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="provider">Provider *</Label>
-                <Select value={provider} onValueChange={setProvider}>
+                <Select value={provider} onValueChange={(value) => { setProvider(value); setModel(""); setBaseUrl(""); setErrors({}); }}>
                   <SelectTrigger id="provider" aria-label="Provider">
                     <SelectValue placeholder="Select provider" />
                   </SelectTrigger>
@@ -175,8 +184,8 @@ function ModelDialogForm({
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                     error={errors.model}
-                    placeholder="e.g., gpt-4o, claude-3-opus"
-                    disabled={isLoading}
+                    placeholder="Provider model identifier"
+                    disabled={isLoading || submitting}
                   />
                 )}
                 {errors.model && <p className="text-sm text-destructive" role="alert">{errors.model}</p>}
@@ -193,7 +202,7 @@ function ModelDialogForm({
                   value={temperature}
                   onChange={(e) => setTemperature(parseFloat(e.target.value) || 0)}
                   error={errors.temperature}
-                  disabled={isLoading}
+                  disabled={isLoading || submitting}
                 />
                 {errors.temperature && <p className="text-sm text-destructive" role="alert">{errors.temperature}</p>}
               </div>
@@ -210,14 +219,14 @@ function ModelDialogForm({
                   value={maxTokens}
                   onChange={(e) => setMaxTokens(parseInt(e.target.value) || 0)}
                   error={errors.maxTokens}
-                  disabled={isLoading}
+                  disabled={isLoading || submitting}
                 />
                 {errors.maxTokens && <p className="text-sm text-destructive" role="alert">{errors.maxTokens}</p>}
               </div>
 
               {(provider === "custom" || provider === "openai-compatible") && (
                 <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="baseUrl">Base URL {provider === "custom" && <span className="text-destructive">*</span>}</Label>
+                  <Label htmlFor="baseUrl">Base URL <span className="text-destructive">*</span></Label>
                   <Input
                     id="baseUrl"
                     type="url"
@@ -225,7 +234,7 @@ function ModelDialogForm({
                     onChange={(e) => setBaseUrl(e.target.value)}
                     error={errors.baseUrl}
                     placeholder="https://api.example.com/v1"
-                    disabled={isLoading}
+                    disabled={isLoading || submitting}
                   />
                   {errors.baseUrl && <p className="text-sm text-destructive" role="alert">{errors.baseUrl}</p>}
                 </div>
@@ -234,27 +243,29 @@ function ModelDialogForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="apiKey">
-                API Key {isEditing ? "" : <span className="text-destructive">*</span>}
+                API Key {isEditing || provider === "mock" ? "" : <span className="text-destructive">*</span>}
               </Label>
               <PasswordInput
                 id="apiKey"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
                 error={errors.apiKey}
-                placeholder={isEditing ? "Leave blank to keep current key" : "sk-..."}
-                helperText={isEditing ? "Enter a new key to rotate, or leave blank to keep the current one" : "This will be encrypted and stored securely"}
-                disabled={isLoading}
+                placeholder={isEditing ? "Leave blank to keep the stored key" : provider === "mock" ? "Not required for local mock" : "Enter provider key"}
+                helperText={isEditing ? "Enter a new key to replace the stored key; blank keeps it unchanged." : provider === "mock" ? "No external credential is needed for the local mock provider." : "Write-only credential; it cannot be retrieved after saving."}
+                disabled={isLoading || submitting}
               />
               {errors.apiKey && <p className="text-sm text-destructive" role="alert">{errors.apiKey}</p>}
             </div>
 
+            {submitError && <p role="alert" className="text-sm text-destructive">The model could not be saved. Check the fields and project access, then try again.</p>}
+
             <div className="pt-4 border-t flex items-center justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading || submitting}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                {isEditing ? "Update" : "Create"}
+              <Button type="submit" disabled={isLoading || submitting}>
+                {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                {submitting ? "Saving…" : isEditing ? "Save changes" : "Create"}
               </Button>
             </div>
         </form>

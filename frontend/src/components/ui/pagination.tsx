@@ -98,6 +98,7 @@ export function Pagination({
           size="icon"
           onClick={() => onPageChange(1)}
           disabled={page === 1}
+          className="disabled:opacity-100 disabled:text-muted-foreground"
           aria-label="First page"
         >
           <ChevronsLeft className="h-4 w-4" />
@@ -107,6 +108,7 @@ export function Pagination({
           size="icon"
           onClick={() => onPageChange(page - 1)}
           disabled={page === 1}
+          className="disabled:opacity-100 disabled:text-muted-foreground"
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -123,6 +125,7 @@ export function Pagination({
               variant={page === pageNum ? "default" : "outline"}
               size="icon"
               onClick={() => onPageChange(pageNum)}
+              className="disabled:opacity-100 disabled:text-muted-foreground"
               aria-label={`Page ${pageNum}`}
               aria-current={page === pageNum ? "page" : undefined}
             >
@@ -136,6 +139,7 @@ export function Pagination({
           size="icon"
           onClick={() => onPageChange(page + 1)}
           disabled={page === pages}
+          className="disabled:opacity-100 disabled:text-muted-foreground"
           aria-label="Next page"
         >
           <ChevronRight className="h-4 w-4" />
@@ -145,6 +149,7 @@ export function Pagination({
           size="icon"
           onClick={() => onPageChange(pages)}
           disabled={page === pages}
+          className="disabled:opacity-100 disabled:text-muted-foreground"
           aria-label="Last page"
         >
           <ChevronsRight className="h-4 w-4" />

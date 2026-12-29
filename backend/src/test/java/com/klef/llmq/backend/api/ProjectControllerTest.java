@@ -210,6 +210,20 @@ class ProjectControllerTest {
         assertThrows(ResponseStatusException.class, () -> controller.removeMember("p1", "unknown", request));
     }
 
+    @Test
+    void projectMustRetainAnAdminWhenRolesChangeOrMembersLeave() {
+        ProjectMember actor = member("p1", "actor-1", Role.ADMIN);
+        when(members.findByProjectIdAndUserId("p1", "actor-1")).thenReturn(Optional.of(actor));
+        when(members.findByProjectId("p1")).thenReturn(List.of(actor));
+        ResponseStatusException demote = assertThrows(ResponseStatusException.class,
+                () -> controller.updateMemberRole("p1", "actor-1", new ProjectController.UpdateMemberRoleRequest("viewer"), request));
+        assertEquals(HttpStatus.CONFLICT, demote.getStatusCode());
+        ResponseStatusException remove = assertThrows(ResponseStatusException.class,
+                () -> controller.removeMember("p1", "actor-1", request));
+        assertEquals(HttpStatus.CONFLICT, remove.getStatusCode());
+        verify(members, never()).delete(actor);
+    }
+
     private static User user(String id, Role accountRole) {
         return user(id, id + "@example.com", accountRole);
     }

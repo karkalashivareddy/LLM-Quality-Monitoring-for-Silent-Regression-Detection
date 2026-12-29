@@ -133,6 +133,46 @@ class RegressionDetectorTest {
                         new RegressionDetector.MetricConfig("quality", false, 0.05, true))));
     }
 
+    @Test
+    void emptyPairedObservationsAreReportedAsInconclusiveWithAConcreteMinimum() {
+        var result = detect(new double[0][0], new double[0][0], new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("quality", false, 0.05, true)));
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
+        assertEquals(2, result.samplesNeeded());
+        assertTrue(result.metrics().get(0).details().startsWith("No paired observations"));
+    }
+
+    @Test
+    void rejectsNullPolicyMalformedRowsAndNonFinitePairedValues() {
+        assertThrows(IllegalArgumentException.class, () -> RegressionDetector.detect(
+                new double[0][0], new double[0][0], new double[0][0], new double[0][0], null));
+        var binaryPolicy = new RegressionDetector.GatePolicy(0.05, 0.8,
+                List.of(new RegressionDetector.MetricConfig("ok", true, 0.05, true)));
+        assertThrows(IllegalArgumentException.class, () -> RegressionDetector.detect(null, new double[0][0],
+                new double[0][0], new double[0][0], binaryPolicy));
+        assertThrows(IllegalArgumentException.class, () -> RegressionDetector.detect(new double[][]{{1, 0}},
+                new double[][]{{1, 0}}, new double[0][0], new double[0][0], binaryPolicy));
+        assertThrows(IllegalArgumentException.class, () -> RegressionDetector.detect(new double[][]{{Double.NaN}},
+                new double[][]{{1}}, new double[0][0], new double[0][0], binaryPolicy));
+        assertThrows(IllegalArgumentException.class, () -> RegressionDetector.detect(new double[0][0], new double[0][0],
+                new double[][]{{Double.MAX_VALUE}}, new double[][]{{-Double.MAX_VALUE}},
+                new RegressionDetector.GatePolicy(0.05, 0.8,
+                        List.of(new RegressionDetector.MetricConfig("score", false, 0.05, true)))));
+    }
+
+    @Test
+    void nonInferiorityAndAdditionalSampleBranchesKeepDirectionAndPowerConsistent() {
+        var higherIsBetter = detect(new double[0][0], new double[0][0],
+                new double[][]{{1}, {2}, {3}, {4}}, new double[][]{{0}, {1}, {2}, {3}},
+                List.of(new RegressionDetector.MetricConfig("quality", false, 0.05, true)));
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, higherIsBetter.verdict());
+        assertTrue(higherIsBetter.samplesNeeded() > 0);
+        var lowerIsBetter = detect(new double[0][0], new double[0][0],
+                new double[][]{{1}, {2}, {3}, {4}}, new double[][]{{0}, {2}, {1}, {3}},
+                List.of(new RegressionDetector.MetricConfig("latency", false, 0.05, false)));
+        assertEquals(RegressionDetector.Verdict.PASS, lowerIsBetter.verdict());
+    }
+
     private RegressionDetector.DetectionResult detect(double[][] baselineBinary, double[][] candidateBinary,
             double[][] baselineContinuous, double[][] candidateContinuous, List<RegressionDetector.MetricConfig> metrics) {
         return RegressionDetector.detect(baselineBinary, candidateBinary, baselineContinuous, candidateContinuous,

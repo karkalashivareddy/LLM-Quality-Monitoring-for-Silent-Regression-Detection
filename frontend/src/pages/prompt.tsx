@@ -1,9 +1,12 @@
 "use client";
 
-import { useParams, useSearchParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
   usePrompts,
   useCreatePrompt,
+  usePrompt,
+  usePromptLineage,
+  useCreatePromptVersion,
 } from "@/api/hooks";
 import type { PromptVersion } from "@/api/hooks";
 import { Button } from "@/components/ui/button";
@@ -43,7 +46,7 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Loader2, ChevronLeft, Plus, Save, Eye, Code, GitCompare } from "lucide-react";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { formatDate } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 
@@ -54,7 +57,7 @@ const SAMPLE_DATA = {
 };
 
 function renderTemplate(template: string, data: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => data[key] || `{{${key}}}`);
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => data[key] ?? `{{${key}}}`);
 }
 
 function validateTemplate(template: string): string | undefined {
@@ -101,61 +104,81 @@ function PromptList({
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [size] = useState(20);
-  const { data, isLoading, refetch } = usePrompts(projectId, page, size);
+  const { data, isLoading, isError, refetch } = usePrompts(projectId, page, size);
   const createPrompt = useCreatePrompt(projectId);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [formData, setFormData] = useState({ name: "", template: "", description: "" });
   const [formErrors, setFormErrors] = useState<Partial<typeof formData>>({});
+  const [submitError, setSubmitError] = useState("");
+  const submitting = useRef(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
+    setSubmitError("");
     const errors: Partial<typeof formData> = {};
     if (!formData.name.trim()) errors.name = "Name is required";
     if (!formData.template.trim()) errors.template = "Template is required";
-    else errors.template = validateTemplate(formData.template);
+    else {
+      const templateError = validateTemplate(formData.template);
+      if (templateError) errors.template = templateError;
+    }
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       return;
     }
+    submitting.current = true;
     try {
-      await createPrompt.mutateAsync(formData);
+      await createPrompt.mutateAsync({ ...formData, name: formData.name.trim() });
       setIsCreateOpen(false);
       setFormData({ name: "", template: "", description: "" });
       setFormErrors({});
-      refetch();
+      void refetch();
     } catch {
-      toast({ title: "Prompt could not be created", description: "Check your access and try again.", variant: "destructive" });
+      setSubmitError("Prompt could not be created. Check project access or your connection and try again.");
+    } finally {
+      submitting.current = false;
     }
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-bold">Prompts</h1>
-        <Button onClick={() => setIsCreateOpen(true)}><Plus className="mr-2 h-4 w-4" />Create Prompt</Button>
-      </div>
+      <header className="atlas-prompt-masthead" onPointerMove={(event) => { const bounds = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--atlas-manuscript-light", `${((event.clientX - bounds.left) / bounds.width) * 100}%`); }}>
+        <div><h1 className="font-display">Prompts</h1><p>Versioned instructions for reproducible evaluations.</p>{(data?.total ?? 0) > 0 && <Button onClick={() => setIsCreateOpen(true)}><Plus className="size-4" />Create Prompt</Button>}</div><span className="atlas-prompt-masthead__art" aria-hidden="true" />
+      </header>
 
       {isLoading ? (
         <div className="flex items-center justify-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
+      ) : isError ? (
+        <section role="alert" className="border border-destructive/40 bg-surface p-6">
+          <h2 className="font-display text-2xl font-semibold">Prompts could not be loaded</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Check your connection or project access, then try again.</p>
+          <Button variant="outline" className="mt-4" onClick={() => void refetch()}>Retry prompts</Button>
+        </section>
+      ) : !data?.items.length ? (
+        <section className="atlas-prompt-empty" aria-labelledby="prompt-empty-title">
+          <div><h2 id="prompt-empty-title" className="font-display text-3xl font-semibold">Prepare your first prompt</h2><p>Write a template with an <code>{"{{input}}"}</code> placeholder. Preview it against sample case data, then save a version for evaluation.</p><Button onClick={() => setIsCreateOpen(true)}><Plus className="size-4" aria-hidden="true" />Create prompt</Button></div>
+          <ol aria-label="Prompt preparation steps"><li><span>01</span> Write a template</li><li><span>02</span> Validate placeholders</li><li><span>03</span> Save a version</li></ol>
+        </section>
       ) : (
         <>
-          <Card className="hidden lg:block">
+          <Card className="atlas-prompt-collection hidden lg:block">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Latest Version</TableHead>
+                  <TableHead>Version</TableHead>
                   <TableHead>Description</TableHead>
-                  <TableHead>Updated</TableHead>
-                  <TableHead className="w-[100px]"></TableHead>
+                  <TableHead>Created</TableHead>
+
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data?.items.map((prompt) => (
                   <TableRow key={prompt.id} className="hover:bg-muted/50">
-                    <TableCell className="font-medium"><button type="button" className="text-left underline decoration-border underline-offset-2" onClick={() => navigate(`/projects/${projectId}/prompts/${prompt.id}`)}>{prompt.name}</button></TableCell>
+                    <TableCell className="font-medium"><Link className="atlas-prompt-record__link" to={`/projects/${projectId}/prompts/${prompt.id}`}>{prompt.name}</Link></TableCell>
                     <TableCell>
                       <Badge variant="secondary">v{prompt.version}</Badge>
                     </TableCell>
@@ -165,24 +188,9 @@ function PromptList({
                     <TableCell className="text-muted-foreground">
                       {formatDate(prompt.created_at)}
                     </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => navigate(`/projects/${projectId}/prompts/${prompt.id}`)}
-                      >
-                        View
-                      </Button>
-                    </TableCell>
                   </TableRow>
                 ))}
-                {(!data?.items.length || data.items.length === 0) && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                      No prompts yet. Create your first prompt!
-                    </TableCell>
-                  </TableRow>
-                )}
+
               </TableBody>
             </Table>
           </Card>
@@ -196,17 +204,15 @@ function PromptList({
                   aria-label={`View prompt ${prompt.name}`}
                 >
                   <span className="flex items-center justify-between gap-3">
-                    <span className="min-w-0 truncate font-semibold">{prompt.name}</span>
+                    <span className="min-w-0 break-words font-semibold">{prompt.name}</span>
                     <Badge variant="secondary">v{prompt.version}</Badge>
                   </span>
                   <span className="mt-2 block text-sm text-muted-foreground">{prompt.description || "No description"}</span>
-                  <span className="mt-3 block text-xs text-muted-foreground">Updated {formatDate(prompt.created_at)}</span>
+                  <span className="mt-3 block text-xs text-muted-foreground">Created {formatDate(prompt.created_at)}</span>
                 </button>
               </Card>
             ))}
-            {(!data?.items.length || data.items.length === 0) && (
-              <Card className="p-6 text-center text-muted-foreground">No prompts yet. Create your first prompt!</Card>
-            )}
+
           </div>
 
           {data && data.pages > 1 && (
@@ -235,20 +241,22 @@ function PromptList({
         </>
       )}
 
-      <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="max-w-2xl">
+      <Dialog open={isCreateOpen} onOpenChange={(open) => { if (!submitting.current) setIsCreateOpen(open); }}>
+        <DialogContent className="atlas-prompt-create max-h-[90svh] w-[min(calc(100vw-28px),760px)] overflow-y-auto" onEscapeKeyDown={(event) => { if (submitting.current) event.preventDefault(); }}>
           <DialogHeader>
-            <DialogTitle>Create Prompt</DialogTitle>
+            <DialogTitle className="font-display text-2xl">Create Prompt</DialogTitle>
             <DialogDescription>
-              Create a new prompt template with placeholders for input, expected_output, and rubric.
+              Write an instruction template. Include the required {"{{input}}"} placeholder.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit}>
-              <div className="space-y-4 p-6 pt-4">
+              <div className="atlas-prompt-create__fields space-y-4 py-4">
                 <Input
                   label="Name"
                   placeholder="e.g., QA Prompt v1"
                   value={formData.name}
+                  autoFocus
+                  maxLength={200}
                   onChange={(e) => {
                     setFormData((prev) => ({ ...prev, name: e.target.value }));
                     setFormErrors((prev) => ({ ...prev, name: undefined }));
@@ -264,17 +272,21 @@ function PromptList({
                     setFormErrors((prev) => ({ ...prev, template: undefined }));
                   }}
                   error={formErrors.template}
-                  rows={6}
+                  rows={9}
+                  maxLength={50000}
+                  className="atlas-prompt-writing-surface"
                 />
                 <Input
                   label="Description (optional)"
                   placeholder="Brief description of this prompt"
                   value={formData.description}
+                  maxLength={2000}
                   onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
                 />
               </div>
+            {submitError && <p className="atlas-prompt-submit-error" role="alert">{submitError}</p>}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>
+              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)} disabled={createPrompt.isPending}>
                 Cancel
               </Button>
               <Button type="submit" loading={createPrompt.isPending}>
@@ -291,15 +303,18 @@ function PromptList({
 function PromptEditor({
   prompt,
   onSaveVersion,
+  saving,
 }: {
   prompt: PromptVersion;
   onSaveVersion: (template: string, description: string) => Promise<void>;
+  saving: boolean;
 }) {
   const [template, setTemplate] = useState(prompt.template);
   const [description, setDescription] = useState(prompt.description);
   const [previewData, setPreviewData] = useState(SAMPLE_DATA);
   const [activePreviewTab, setActivePreviewTab] = useState<"template" | "rendered">("rendered");
   const [templateError, setTemplateError] = useState<string>();
+  const [saveError, setSaveError] = useState("");
 
   const renderedPreview = useMemo(
     () => renderTemplate(template, previewData),
@@ -310,13 +325,14 @@ function PromptEditor({
     const error = validateTemplate(template);
     setTemplateError(error);
     if (error) return;
-    await onSaveVersion(template, description);
+    setSaveError("");
+    try { await onSaveVersion(template, description); } catch { setSaveError("Prompt version could not be saved. Check project access or your connection and retry."); }
   };
 
   return (
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
+        <Card className="atlas-prompt-editor">
           <CardHeader className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle>Editor</CardTitle>
             <div className="flex flex-wrap items-center gap-2">
@@ -349,7 +365,7 @@ function PromptEditor({
               }}
               placeholder="Enter your prompt template..."
               rows={20}
-              className="font-mono text-sm"
+              className="atlas-prompt-writing-surface font-mono text-sm"
               aria-invalid={!!templateError}
             />
             {templateError && <p role="alert" className="text-sm text-destructive">{templateError}</p>}
@@ -362,13 +378,14 @@ function PromptEditor({
                 placeholder="Optional description for this version"
               />
             </div>
-            <Button onClick={handleSave} className="w-full">
+            {saveError && <p className="atlas-prompt-submit-error" role="alert">{saveError}</p>}
+            <Button onClick={handleSave} className="w-full" loading={saving}>
               <Save className="mr-2 h-4 w-4" />Save New Version
             </Button>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="atlas-prompt-preview">
           <CardHeader>
             <CardTitle>Live Preview</CardTitle>
             <CardDescription>Rendered with sample data</CardDescription>
@@ -397,9 +414,9 @@ function PromptEditor({
                 rows={3}
               />
             </div>
-            <div className="p-4 bg-muted/50 rounded-lg border min-h-[200px] font-mono text-sm whitespace-pre-wrap">
+            <div className="atlas-prompt-preview__output p-4 border min-h-[200px] font-mono text-sm whitespace-pre-wrap break-words">
               {activePreviewTab === "template" ? (
-                <pre>{template}</pre>
+                <pre className="whitespace-pre-wrap break-words">{template}</pre>
               ) : (
                 renderedPreview
               )}
@@ -411,116 +428,15 @@ function PromptEditor({
   );
 }
 
-function PromptVersions({
-  projectId,
-  promptId,
-  currentVersion,
-  onVersionSelect,
-}: {
-  projectId: string;
-  promptId: string;
-  currentVersion: number;
-  onVersionSelect: (version: number) => void;
-}) {
-  const [page, setPage] = useState(1);
-  const [size] = useState(20);
-  const { data, isLoading } = usePrompts(projectId, page, size);
-
-  const promptVersions = useMemo(() => {
-    return data?.items.filter((p) => p.id === promptId).sort((a, b) => b.version - a.version) || [];
-  }, [data, promptId]);
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Versions</h3>
-      </div>
-
-      {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      ) : (
-        <>
-          <Card>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Version</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Template Preview</TableHead>
-                  <TableHead className="w-[120px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {promptVersions.map((version) => (
-                  <TableRow
-                    key={version.version}
-                    className={version.version === currentVersion ? "bg-primary/5" : ""}
-                  >
-                    <TableCell className="font-medium">
-                      <Badge variant={version.version === currentVersion ? "default" : "outline"}>
-                        v{version.version}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {version.description || "—"}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">{formatDate(version.created_at)}</TableCell>
-                    <TableCell className="font-mono text-sm text-muted-foreground max-w-[400px] truncate">
-                      {version.template.slice(0, 100)}...
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onVersionSelect(version.version)}
-                        disabled={version.version === currentVersion}
-                      >
-                        Select
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {promptVersions.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                      No versions found.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </Card>
-
-          {data && data.pages > 1 && (
-            <div className="flex items-center justify-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-              >
-                Previous
-              </Button>
-              <span className="text-sm text-muted-foreground">
-                Page {page} of {data.pages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.min(data.pages, p + 1))}
-                disabled={page === data.pages}
-              >
-                Next
-              </Button>
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  );
+function PromptVersions({ records, currentId, onSelect, truncated }: { records: PromptVersion[]; currentId: string; onSelect: (id: string) => void; truncated: boolean }) {
+  return <section className="atlas-prompt-records">
+    <h2 className="font-display text-2xl">Linked prompt versions</h2>
+    <p className="mt-1 text-sm text-muted-foreground">These immutable records share an explicit prompt lineage. Older records without lineage metadata appear alone; their ancestry cannot be inferred.</p>
+    {truncated && <p className="mt-2 text-sm text-inconclusive">This page shows part of the version history. Use the page controls to browse more.</p>}
+    <div className="mt-4 overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Prompt</TableHead><TableHead>Version</TableHead><TableHead>Created</TableHead><TableHead>Action</TableHead></TableRow></TableHeader><TableBody>
+      {records.map((record) => <TableRow key={record.id} className={record.id === currentId ? "bg-accent/60" : ""}><TableCell className="max-w-[20rem] break-words font-medium">{record.name}</TableCell><TableCell>v{record.version}</TableCell><TableCell>{formatDate(record.created_at)}</TableCell><TableCell><Button variant="outline" size="sm" onClick={() => onSelect(record.id)} disabled={record.id === currentId}>{record.id === currentId ? "Current" : "Open"}</Button></TableCell></TableRow>)}
+    </TableBody></Table></div>
+  </section>;
 }
 
 function PromptDiff({
@@ -550,7 +466,7 @@ function PromptDiff({
             </SelectTrigger>
             <SelectContent>
               {allVersions
-                .sort((a, b) => a.version - b.version)
+                .slice().sort((a, b) => a.version - b.version)
                 .map((v) => (
                   <SelectItem key={v.version} value={v.version.toString()}>
                     v{v.version} - {formatDate(v.created_at)}
@@ -567,7 +483,7 @@ function PromptDiff({
             </SelectTrigger>
             <SelectContent>
               {allVersions
-                .sort((a, b) => a.version - b.version)
+                .slice().sort((a, b) => a.version - b.version)
                 .map((v) => (
                   <SelectItem key={v.version} value={v.version.toString()}>
                     v{v.version} - {formatDate(v.created_at)}
@@ -626,111 +542,35 @@ function PromptDiff({
   );
 }
 
-function PromptDetail({
-  projectId,
-  promptId,
-}: {
-  projectId: string;
-  promptId: string;
-}) {
+function PromptDetail({ projectId, promptId }: { projectId: string; promptId: string }) {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const versionParam = searchParams.get("version");
-  const initialVersion = versionParam ? parseInt(versionParam) : null;
+  const promptQuery = usePrompt(projectId, promptId);
+  const [lineagePage, setLineagePage] = useState(1);
+  const listQuery = usePromptLineage(projectId, promptId, lineagePage, 20);
+  const createPrompt = useCreatePromptVersion(projectId, promptId);
+  const prompt = promptQuery.data;
+  const records = listQuery.data?.items ?? [];
 
-  const { data: promptsData, isLoading, refetch } = usePrompts(projectId, 1, 100);
-  const createPrompt = useCreatePrompt(projectId);
-
-  const allVersions = useMemo(() => {
-    return promptsData?.items.filter((p) => p.id === promptId).sort((a, b) => b.version - a.version) || [];
-  }, [promptsData, promptId]);
-
-  const currentVersion = initialVersion || allVersions[0]?.version;
-  const prompt = allVersions.find((v) => v.version === currentVersion);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (!prompt) {
-    return (
-      <Card>
-        <CardContent className="py-12 text-center text-muted-foreground">
-          Prompt not found
-        </CardContent>
-      </Card>
-    );
-  }
+  if (promptQuery.isLoading) return <div className="grid min-h-64 place-items-center" role="status"><Loader2 className="size-6 animate-spin text-primary" aria-hidden="true" /><span className="sr-only">Loading prompt</span></div>;
+  if (promptQuery.isError || !prompt) return <section className="atlas-prompt-unavailable" role="alert"><h1 className="font-display text-2xl">Prompt unavailable</h1><p>This prompt is not available in the current project.</p><div className="mt-4 flex flex-wrap gap-2"><Button variant="outline" onClick={() => void promptQuery.refetch()}>Retry prompt</Button><Button variant="outline" onClick={() => navigate(`/projects/${projectId}/prompts`)}>Back to prompts</Button></div></section>;
 
   const handleSaveVersion = async (template: string, description: string) => {
-    try {
-      await createPrompt.mutateAsync({
-        name: prompt.name,
-        template,
-        description,
-      });
-      refetch();
-      toast({ title: "New prompt version saved" });
-    } catch {
-      toast({ title: "Prompt version could not be saved", description: "Check your access and try again.", variant: "destructive" });
-    }
+    const created = await createPrompt.mutateAsync({ template, description });
+    toast({ title: "New prompt version saved" });
+    navigate(`/projects/${projectId}/prompts/${encodeURIComponent(created.id)}`);
   };
 
-  const handleVersionSelect = (version: number) => {
-    navigate(`/projects/${projectId}/prompts/${promptId}?version=${version}`);
-  };
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)} aria-label="Back to prompts">
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">{prompt.name}</h1>
-            <p className="text-muted-foreground">Version {prompt.version} • {formatDate(prompt.created_at)}</p>
-          </div>
-        </div>
-        <Badge variant="secondary">v{prompt.version}</Badge>
-      </div>
-
-      <Tabs defaultValue="editor" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="editor">
-            <Code className="mr-2 h-4 w-4" />Editor
-          </TabsTrigger>
-          <TabsTrigger value="versions">
-            <GitCompare className="mr-2 h-4 w-4" />Versions
-          </TabsTrigger>
-          <TabsTrigger value="diff">
-            <GitCompare className="mr-2 h-4 w-4" />Diff
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="editor">
-          <PromptEditor prompt={prompt} onSaveVersion={handleSaveVersion} />
-        </TabsContent>
-
-        <TabsContent value="versions">
-          <PromptVersions
-            projectId={projectId}
-            promptId={promptId}
-            currentVersion={currentVersion}
-            onVersionSelect={handleVersionSelect}
-          />
-        </TabsContent>
-
-        <TabsContent value="diff">
-          <PromptDiff allVersions={allVersions} />
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
+  return <div className="atlas-prompt-detail space-y-5">
+    <header className="atlas-prompt-detail__masthead">
+      <div><Link to={`/projects/${projectId}/prompts`} className="inline-flex items-center gap-1 text-sm text-primary"><ChevronLeft className="size-4" />Back to prompts</Link><h1 className="mt-2 break-words font-display">{prompt.name}</h1><p>Version {prompt.version} · Created {formatDate(prompt.created_at)}</p></div><span className="atlas-prompt-detail__art" aria-hidden="true" />
+    </header>
+    <Tabs defaultValue="editor" className="space-y-4">
+      <TabsList><TabsTrigger value="editor"><Code className="mr-2 size-4" />Editor</TabsTrigger><TabsTrigger value="versions"><GitCompare className="mr-2 size-4" />Versions</TabsTrigger><TabsTrigger value="diff"><GitCompare className="mr-2 size-4" />Compare versions</TabsTrigger></TabsList>
+      <TabsContent value="editor"><PromptEditor key={prompt.id} prompt={prompt} onSaveVersion={handleSaveVersion} saving={createPrompt.isPending} /></TabsContent>
+      <TabsContent value="versions">{listQuery.isError ? <section role="alert" className="atlas-prompt-unavailable"><p>Linked prompt versions could not be loaded.</p><Button variant="outline" onClick={() => void listQuery.refetch()}>Retry versions</Button></section> : <><PromptVersions records={records} currentId={prompt.id} onSelect={(id) => navigate(`/projects/${projectId}/prompts/${encodeURIComponent(id)}`)} truncated={(listQuery.data?.total ?? 0) > records.length} />{(listQuery.data?.pages ?? 1) > 1 && <nav aria-label="Prompt version pages" className="mt-3 flex items-center justify-end gap-2 text-sm"><Button variant="outline" size="sm" disabled={lineagePage <= 1} onClick={() => setLineagePage((value) => value - 1)}>Previous versions</Button><span>Page {lineagePage} of {listQuery.data?.pages}</span><Button variant="outline" size="sm" disabled={lineagePage >= (listQuery.data?.pages ?? 1)} onClick={() => setLineagePage((value) => value + 1)}>Next versions</Button></nav>}</>}</TabsContent>
+      <TabsContent value="diff"><PromptDiff allVersions={records} /></TabsContent>
+    </Tabs>
+  </div>;
 }
 
 export function PromptPage() {

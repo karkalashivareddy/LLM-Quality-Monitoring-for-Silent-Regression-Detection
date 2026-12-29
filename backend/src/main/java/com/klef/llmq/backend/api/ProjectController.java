@@ -185,6 +185,10 @@ public class ProjectController {
         ProjectMember target = members.findByProjectIdAndUserId(id, memberUserId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found"));
         Role newRole = parseRole(req.role());
+        if (target.getRole() == Role.ADMIN && newRole != Role.ADMIN &&
+                members.findByProjectId(id).stream().filter(m -> m.getRole() == Role.ADMIN).count() <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A project must retain an admin");
+        }
         target.setRole(newRole, Instant.now());
         members.save(target);
         auditLogs.save(new AuditLog(AuditLog.newId(), userId, "PROJECT_MEMBER_ROLE_UPDATED", "project", id,
@@ -201,6 +205,10 @@ public class ProjectController {
         }
         ProjectMember target = members.findByProjectIdAndUserId(id, memberUserId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found"));
+        if (target.getRole() == Role.ADMIN &&
+                members.findByProjectId(id).stream().filter(m -> m.getRole() == Role.ADMIN).count() <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A project must retain an admin");
+        }
         members.delete(target);
         auditLogs.save(new AuditLog(AuditLog.newId(), userId, "PROJECT_MEMBER_REMOVED", "project", id,
             http.getRemoteAddr(), ua(http), Map.of("targetUserId", memberUserId), Instant.now()));

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2, UserPlus, Trash2, Settings, AlertTriangle, Shield, Info } from "lucide-react";
 import { useProject, useProjectMembers, useAddMember, useRemoveMember, useUpdateMemberRole, useUpdateProject, useDeleteProject } from "@/api/hooks";
 import { useAuth } from "@/contexts/use-auth";
@@ -18,16 +18,16 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 
-const ROLES = ["Admin", "Editor", "Viewer"] as const;
+const ROLES = ["ADMIN", "EDITOR", "VIEWER"] as const;
 type Role = typeof ROLES[number];
 
 function getRoleBadgeVariant(role: string) {
   switch (role) {
-    case "Admin":
+    case "ADMIN":
       return "default";
-    case "Editor":
+    case "EDITOR":
       return "secondary";
-    case "Viewer":
+    case "VIEWER":
       return "outline";
     default:
       return "outline";
@@ -45,6 +45,7 @@ function formatDate(dateString: string) {
 export function SettingsPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { data: project, isLoading: projectLoading } = useProject(projectId!);
   const { data: members, isLoading: membersLoading } = useProjectMembers(projectId!);
@@ -53,13 +54,17 @@ export function SettingsPage() {
   const updateMemberRoleMutation = useUpdateMemberRole(projectId!);
   const updateProjectMutation = useUpdateProject(projectId!);
   const deleteProjectMutation = useDeleteProject();
-  void membersLoading;
 
-  const [activeTab, setActiveTab] = useState<"general" | "members" | "danger" | "about">("general");
+  const requestedTab = searchParams.get("section");
+  const activeTab = requestedTab === "members" || requestedTab === "danger" || requestedTab === "about" ? requestedTab : "general";
+  const lastRequestedTab = useRef(activeTab);
+  useEffect(() => { lastRequestedTab.current = activeTab; }, [activeTab]);
   const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<Role>("Viewer");
+  const [inviteRole, setInviteRole] = useState<Role>("VIEWER");
   const [deleteConfirmName, setDeleteConfirmName] = useState("");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<{ id: string; email: string } | null>(null);
   const [editingName, setEditingName] = useState("");
   const [editingDescription, setEditingDescription] = useState("");
   const [isEditingGeneral, setIsEditingGeneral] = useState(false);
@@ -68,36 +73,39 @@ export function SettingsPage() {
     return <div className="flex items-center justify-center h-64"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
 
-  if (!project) return null;
+  if (!project) return <Card role="alert"><CardHeader><CardTitle>Project settings unavailable</CardTitle><CardDescription>This project could not be loaded or is not accessible.</CardDescription></CardHeader></Card>;
 
   const currentUserMember = members?.find(m => m.user_id === user?.id);
-  void currentUserMember;
+  const canManage = project.role === "ADMIN";
 
   const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (addMemberMutation.isPending) return;
     try {
       await addMemberMutation.mutateAsync({ email: inviteEmail, role: inviteRole });
-      toast({ title: "Member invited", description: `${inviteEmail} has been invited as ${inviteRole}` });
+      toast({ title: "Member added", description: `${inviteEmail} was added as ${inviteRole}` });
       setInviteDialogOpen(false);
       setInviteEmail("");
-      setInviteRole("Viewer");
+      setInviteRole("VIEWER");
     } catch (error: any) {
       toast({ title: "Failed to invite", description: error.response?.data?.detail || "Unknown error", variant: "destructive" });
     }
   };
 
   const handleRemoveMember = async (memberId: string, memberEmail: string) => {
-    if (memberId === user?.id) return;
+    if (memberId === user?.id || removeMemberMutation.isPending) return false;
     try {
       await removeMemberMutation.mutateAsync(memberId);
       toast({ title: "Member removed", description: `${memberEmail} has been removed from the project` });
+      return true;
     } catch (error: any) {
       toast({ title: "Failed to remove", description: error?.message || "Unknown error", variant: "destructive" });
+      return false;
     }
   };
 
   const handleRoleChange = async (memberId: string, newRole: Role, memberEmail: string) => {
-    if (memberId === user?.id) return;
+    if (memberId === user?.id || updateMemberRoleMutation.isPending) return;
     try {
       await updateMemberRoleMutation.mutateAsync({ userId: memberId, role: newRole });
       toast({ title: "Role updated", description: `${memberEmail} is now ${newRole}` });
@@ -108,6 +116,7 @@ export function SettingsPage() {
 
   const handleUpdateProject = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (updateProjectMutation.isPending || !editingName.trim()) return;
     try {
       await updateProjectMutation.mutateAsync({ name: editingName, description: editingDescription });
       toast({ title: "Project updated", description: "General settings have been saved" });
@@ -118,9 +127,10 @@ export function SettingsPage() {
   };
 
   const handleDeleteProject = async () => {
-    if (deleteConfirmName !== project.name) return;
+    if (deleteConfirmName !== project.name || deleteProjectMutation.isPending) return;
     try {
       await deleteProjectMutation.mutateAsync(projectId!);
+      setDeleteDialogOpen(false);
       toast({ title: 'Project deleted', description: 'The project was deleted.' });
       navigate('/projects');
     } catch (error: any) {
@@ -132,12 +142,17 @@ export function SettingsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-display font-bold">Settings</h1>
+          <h1 className="text-3xl font-display font-bold">Settings for {project.name}</h1>
           <p className="text-muted-foreground">Manage project settings, members, and dangerous actions</p>
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={(v) => { if (v==="general"||v==="members"||v==="danger"||v==="about") setActiveTab(v); }} className="space-y-4">
+      <Tabs value={activeTab} onValueChange={(v) => {
+        if ((v === "general" || v === "members" || v === "danger" || v === "about") && v !== lastRequestedTab.current) {
+          lastRequestedTab.current = v;
+          setSearchParams(v === "general" ? {} : { section: v });
+        }
+      }} className="space-y-4">
         <TabsList className="h-auto w-full grid grid-cols-2 gap-1 sm:grid-cols-4">
           <TabsTrigger value="general"><Settings className="mr-2 h-4 w-4" />General</TabsTrigger>
           <TabsTrigger value="members"><UserPlus className="mr-2 h-4 w-4" />Members</TabsTrigger>
@@ -200,9 +215,9 @@ export function SettingsPage() {
                     <Label className="text-muted-foreground">Your Role</Label>
                     <Badge variant={getRoleBadgeVariant(currentUserMember?.role || "")}>{currentUserMember?.role || "Unknown"}</Badge>
                   </div>
-                  <Button variant="outline" onClick={() => { setEditingName(project.name); setEditingDescription(project.description); setIsEditingGeneral(true); }}>
+                  {canManage && <Button variant="outline" onClick={() => { setEditingName(project.name); setEditingDescription(project.description); setIsEditingGeneral(true); }}>
                     Edit Settings
-                  </Button>
+                  </Button>}
                 </div>
               )}
             </CardContent>
@@ -216,14 +231,14 @@ export function SettingsPage() {
               <h2 className="text-xl font-semibold">Project Members</h2>
               <p className="text-muted-foreground text-sm">Manage project members and their roles</p>
             </div>
-            <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
+            {canManage && <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
               <DialogTrigger asChild>
-                <Button><UserPlus className="mr-2 h-4 w-4" />Invite Member</Button>
+                <Button><UserPlus className="mr-2 h-4 w-4" />Add Member</Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Invite Member</DialogTitle>
-                  <DialogDescription>Add a new member to this project by email</DialogDescription>
+                  <DialogTitle>Add Member</DialogTitle>
+                  <DialogDescription>Add an existing account by email. No invitation email is sent.</DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleInviteSubmit} className="space-y-4">
                   <div className="space-y-2">
@@ -240,7 +255,7 @@ export function SettingsPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="invite-role">Role</Label>
-                    <Select value={inviteRole} onValueChange={(v) => { const val = String(v); if (val==="Admin"||val==="Editor"||val==="Viewer") setInviteRole(val); }} disabled={addMemberMutation.isPending}>
+                    <Select value={inviteRole} onValueChange={(v) => { const val = String(v); if (val==="ADMIN"||val==="EDITOR"||val==="VIEWER") setInviteRole(val); }} disabled={addMemberMutation.isPending}>
                       <SelectTrigger id="invite-role"><SelectValue placeholder="Select role" /></SelectTrigger>
                       <SelectContent>
                         {ROLES.map(role => (
@@ -251,11 +266,11 @@ export function SettingsPage() {
                   </div>
                   <DialogFooter>
                     <Button type="button" variant="outline" onClick={() => setInviteDialogOpen(false)} disabled={addMemberMutation.isPending}>Cancel</Button>
-                    <Button type="submit" loading={addMemberMutation.isPending}>Send Invite</Button>
+                    <Button type="submit" loading={addMemberMutation.isPending}>Add Member</Button>
                   </DialogFooter>
                 </form>
               </DialogContent>
-            </Dialog>
+            </Dialog>}
           </div>
 
           {membersLoading ? (
@@ -289,10 +304,9 @@ export function SettingsPage() {
                           <Badge variant={getRoleBadgeVariant(member.role)}>{member.role}</Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                          <DropdownMenu>
+                          {canManage && member.user_id !== user?.id && <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" className="h-8 w-8 p-0" disabled={(member as any).userId ?? (member as any).user_id === user?.id}>
-                                <span className="sr-only">Open menu</span>
+                              <Button variant="ghost" className="h-8 w-8 p-0" aria-label={`Manage ${member.email}`}>
                                 <Settings className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
@@ -311,14 +325,14 @@ export function SettingsPage() {
                               ))}
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
-                                onClick={() => { const uid = String((member as any).userId ?? (member as any).user_id ?? ""); handleRemoveMember(uid, String((member as any).email ?? uid)); }}
+                                onClick={() => { setRemoveTarget({ id: member.user_id, email: member.email }); }}
                                 disabled={(String((member as any).userId ?? (member as any).user_id ?? "") === String(user?.id ?? "")) || removeMemberMutation.isPending}
                                 className="text-destructive focus:text-destructive"
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />Remove
                               </DropdownMenuItem>
                             </DropdownMenuContent>
-                          </DropdownMenu>
+                          </DropdownMenu>}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -328,7 +342,7 @@ export function SettingsPage() {
                   <div className="flex flex-col items-center justify-center p-8 text-center">
                     <UserPlus className="h-12 w-12 text-muted-foreground/50 mb-4" />
                     <p className="text-muted-foreground">No members yet</p>
-                    <Button className="mt-4" onClick={() => setInviteDialogOpen(true)}>Invite First Member</Button>
+                    {canManage && <Button className="mt-4" onClick={() => setInviteDialogOpen(true)}>Add First Member</Button>}
                   </div>
                 )}
               </CardContent>
@@ -348,11 +362,8 @@ export function SettingsPage() {
             <CardContent className="space-y-6">
               <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
                 <h3 className="font-semibold text-destructive mb-2">Delete Project</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Permanently delete this project and all associated data including datasets, prompts, models, runs, and comparisons.
-                  This action cannot be undone.
-                </p>
-                <AlertDialog>
+                <p className="text-sm text-muted-foreground mb-4">Delete this project and its memberships. The current backend does not purge associated evaluation data. This action cannot be undone through the application.</p>
+                {canManage && <AlertDialog open={deleteDialogOpen} onOpenChange={(open) => { if (!deleteProjectMutation.isPending) { setDeleteDialogOpen(open); if (!open) setDeleteConfirmName(""); } }}>
                   <AlertDialogTrigger asChild>
                     <Button variant="destructive"><Trash2 className="mr-2 h-4 w-4" />Delete Project</Button>
                   </AlertDialogTrigger>
@@ -360,7 +371,7 @@ export function SettingsPage() {
                     <AlertDialogHeader>
                       <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently delete <strong>"{project.name}"</strong> and all its data.
+                        This will delete project <strong>"{project.name}"</strong> and its memberships. Associated records may remain in storage.
                         Please type the project name to confirm.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
@@ -377,18 +388,30 @@ export function SettingsPage() {
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
                       <AlertDialogAction
-                        onClick={handleDeleteProject}
+                        onClick={(event) => { event.preventDefault(); void handleDeleteProject(); }}
                         disabled={deleteConfirmName !== project.name || deleteProjectMutation.isPending}
                       >
                         Delete Project
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
-                </AlertDialog>
+                </AlertDialog>}
               </div>
             </CardContent>
           </Card>
         </TabsContent>
+        <AlertDialog open={removeTarget !== null} onOpenChange={(open) => { if (!open && !removeMemberMutation.isPending) setRemoveTarget(null); }}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remove project member?</AlertDialogTitle>
+              <AlertDialogDescription>{removeTarget?.email} will lose access to {project.name}. Their account will remain active.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={removeMemberMutation.isPending}>Cancel</AlertDialogCancel>
+              <AlertDialogAction disabled={removeMemberMutation.isPending} onClick={(event) => { event.preventDefault(); if (removeTarget) void handleRemoveMember(removeTarget.id, removeTarget.email).then((success) => { if (success) setRemoveTarget(null); }); }}>Remove member</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <TabsContent value="about">
           <Card>
             <CardHeader>

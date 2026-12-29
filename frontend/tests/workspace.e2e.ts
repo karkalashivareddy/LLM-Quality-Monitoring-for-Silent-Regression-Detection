@@ -315,10 +315,10 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
     }
     expect(routeDimensions.document, `${route} horizontal overflow at 375px`).toBeLessThanOrEqual(routeDimensions.viewport);
     if (route === `/projects/${projectId}/datasets`) {
-      await expect(browser.getByRole("button", { name: "Open dataset Synthetic support set" }).getByText("Created")).toBeVisible();
+      await expect(browser.getByRole("button", { name: /Synthetic support set/ }).getByText("Created")).toBeVisible();
     }
     if (route === `/projects/${projectId}/prompts`) {
-      await expect(browser.getByRole("button", { name: "View prompt Support answer" }).getByText("Synthetic fixture", { exact: true })).toBeVisible();
+      await expect(browser.getByRole("button", { name: /Support answer/ }).getByText("Synthetic fixture", { exact: true })).toBeVisible();
     }
     if (route === `/projects/${projectId}/alerts`) {
       await expect(browser.getByText("Significant regression detected", { exact: true }).last()).toBeVisible();

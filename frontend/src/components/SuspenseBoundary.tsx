@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 
 function Skeleton({ className }: { className?: string }) {
   return (
-    <div className={cn("animate-pulse bg-muted rounded", className)} />
+    <div className={cn("motion-safe:animate-pulse bg-muted rounded", className)} />
   );
 }
 
-function PageSkeleton() {
+export function PageSkeleton() {
   return (
     <div className="space-y-6 animate-in">
       <div className="flex items-center justify-between">

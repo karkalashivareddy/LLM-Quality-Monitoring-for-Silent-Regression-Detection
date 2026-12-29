@@ -7,7 +7,7 @@ import { AuthProvider } from "@/contexts/auth";
 import { useAuth } from "@/contexts/use-auth";
 import { ThemeProvider } from "@/contexts/theme";
 import { Layout } from "@/components/layout/Layout";
-import { SuspenseBoundary } from "@/components/SuspenseBoundary";
+import { PageSkeleton, SuspenseBoundary } from "@/components/SuspenseBoundary";
 
 const LoginPage = lazy(() => import("@/pages/login").then((module) => ({ default: module.LoginPage })));
 const ProjectsPage = lazy(() => import("@/pages/projects").then((module) => ({ default: module.ProjectsPage })));
@@ -31,7 +31,17 @@ const NotFoundPage = lazy(() => import("@/pages/not-found").then((module) => ({ 
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="flex h-screen items-center justify-center">Loading...</div>;
+  if (loading) return (
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10 text-foreground" role="status" aria-live="polite">
+      <div className="w-full max-w-2xl space-y-6">
+        <div className="border-b border-border pb-4">
+          <strong className="font-display text-2xl">LLMQ</strong>
+          <p className="mt-2 text-sm text-muted-foreground">Restoring your workspace…</p>
+        </div>
+        <PageSkeleton />
+      </div>
+    </main>
+  );
   return user ? <>{children}</> : <Navigate to="/login" replace />;
 }
 

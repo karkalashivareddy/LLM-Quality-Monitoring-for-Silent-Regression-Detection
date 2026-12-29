@@ -73,9 +73,13 @@ export function Layout() {
         : "LLMQ could not confirm this project. Check your connection and retry.";
 
   useEffect(() => {
-    setMobileMenuOpen(false);
-    setAccountOpen(false);
-  }, [location.pathname]);
+    const closeOnHistoryNavigation = () => {
+      setMobileMenuOpen(false);
+      setAccountOpen(false);
+    };
+    window.addEventListener("popstate", closeOnHistoryNavigation);
+    return () => window.removeEventListener("popstate", closeOnHistoryNavigation);
+  }, []);
 
   useEffect(() => {
     if (!accountOpen) return;
@@ -123,7 +127,15 @@ export function Layout() {
   }, [mobileMenuOpen]);
 
   return (
-    <div className="atlas-workspace min-h-screen bg-background text-foreground">
+    <div
+      className="atlas-workspace min-h-screen bg-background text-foreground"
+      onClickCapture={(event) => {
+        if (event.target instanceof Element && event.target.closest("a[href]")) {
+          setMobileMenuOpen(false);
+          setAccountOpen(false);
+        }
+      }}
+    >
       {mobileMenuOpen && (
         <button
           className="fixed inset-0 z-40 bg-[#102c20]/65 backdrop-blur-[2px] lg:hidden"

@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 
-const terminal = new Set(["COMPLETED", "FAILED", "CANCELLED"]);
 function date(value?: string) { return value && !Number.isNaN(Date.parse(value)) ? new Date(value).toLocaleString() : "Unavailable"; }
 function statusLabel(value: string) { return value === "COMPLETED" ? "Completed" : value === "RUNNING" ? "Running" : value === "QUEUED" ? "Queued" : value === "FAILED" ? "Failed" : value === "CANCELLED" ? "Cancelled" : value === "PENDING" ? "Pending" : value || "Unavailable"; }
 function Status({ value }: { value: string }) {
@@ -56,8 +55,15 @@ export function RunPage() {
   const previousEvidence = useRef<string | null>(null);
   const execute = useExecuteRun(projectId, runId);
   const cancel = useCancelRun(projectId, runId);
-  useEffect(() => { if (run && terminal.has(run.status)) setWatchPending(false); }, [run?.status]);
-  useEffect(() => { if (!run) return; const signature = `${run.status}:${run.completed_items}:${run.failed_items}`; if (previousEvidence.current !== null && previousEvidence.current !== signature) void items.refetch(); previousEvidence.current = signature; }, [run?.completed_items, run?.failed_items, run?.status]);
+  const evidenceSignature = run ? `${run.status}:${run.completed_items}:${run.failed_items}` : null;
+  const refetchItems = items.refetch;
+  useEffect(() => {
+    if (evidenceSignature === null) return;
+    if (previousEvidence.current !== null && previousEvidence.current !== evidenceSignature) {
+      void refetchItems();
+    }
+    previousEvidence.current = evidenceSignature;
+  }, [evidenceSignature, refetchItems]);
   const start = async () => { if (execute.isPending) return; setActionError(""); try { await execute.mutateAsync(); setWatchPending(true); void refetch(); } catch { setActionError("Execution could not start. Check the dataset version and provider configuration, then retry."); } };
   const stop = async () => { if (cancel.isPending) return; setActionError(""); try { await cancel.mutateAsync(); void refetch(); } catch { setActionError("Cancellation could not be confirmed. Refresh the run status before retrying."); } };
   if (isLoading) return <div className="atlas-eval-state" role="status"><Loader2 className="h-5 w-5 animate-spin"/> Loading evaluation…</div>;

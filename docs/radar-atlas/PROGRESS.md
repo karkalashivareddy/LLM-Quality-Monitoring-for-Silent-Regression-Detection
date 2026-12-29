@@ -600,5 +600,6 @@ This is the current hardening evidence register; earlier entries describe histor
 | Real local workflow | FIXED | Existing mock-provider stack used in real browser | Two completed 24-item runs and INCONCLUSIVE comparison; no alert claimed |
 | Windows visual snapshots | FIXED | Reviewed and updated ten Chromium Windows baselines after approved landing, login and workspace changes; adjusted two card selectors to match accessible names | Full Windows Chromium visual suite passed 4/4 after review |
 | Linux visual baselines | UNVERIFIED | No Linux snapshots generated | Matching official Playwright Docker image not available locally |
-| Firefox/WebKit and manual screen-reader review | UNVERIFIED | No assertion made | Not rerun on this candidate |
+| Full Firefox/WebKit workspace and manual screen-reader review | UNVERIFIED | Public accessibility checks only | Six focused Firefox/WebKit public-page axe tests passed; full workspace and assistive-technology review not rerun |
+| Documentation links | FIXED | Corrected seven relative release-evidence paths | Seven core documents checked; zero broken local Markdown links |
 | Production operations and historical key rotation | BLOCKED | Outside local frontend showcase | Cloud backend and credential provenance not verified |

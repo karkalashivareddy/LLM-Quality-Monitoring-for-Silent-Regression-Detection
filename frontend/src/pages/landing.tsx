@@ -26,10 +26,10 @@ const stageDetails = [
 ];
 
 const workflow = [
-  { label: "Select models", copy: "Select the same cases for baseline and candidate." },
-  { label: "Run paired evaluation", copy: "Score each case in both runs." },
-  { label: "Quantify change", copy: "Estimate paired change and its uncertainty." },
-  { label: "Quality gate", copy: "Apply the configured tolerance and decision policy." },
+  { label: "Select models" },
+  { label: "Run paired evaluation" },
+  { label: "Quantify change" },
+  { label: "Quality gate" },
 ];
 
 export function LandingPage() {
@@ -215,7 +215,7 @@ export function LandingPage() {
         <section id="method" className="mx-auto max-w-[96rem] scroll-mt-24 px-5 py-9 lg:pb-6 lg:pt-9" aria-labelledby="method-heading">
           <div className="atlas-method-intro"><h2 id="method-heading">How it works</h2><p>A clear, evidence driven workflow to compare models, measure change and apply a quality policy.</p><button type="button" className="atlas-method-replay" onClick={replayMethod}>Replay workflow</button></div>
           <ol className="atlas-method-stages" data-replay={methodReplay} aria-label="Four stages of paired quality review" style={{ "--workflow-scale": activeStage / 3 } as React.CSSProperties}>
-            {workflow.map(({ label, copy }, index) => (
+            {workflow.map(({ label }, index) => (
               <li key={label} className="atlas-method-stage" data-active={activeStage === index}>
                 <button type="button" className="atlas-method-stage__heading" aria-pressed={activeStage === index} onClick={() => selectMethodStage(index)}>
                   <span>{index + 1}</span><strong>{label}</strong>
@@ -226,7 +226,6 @@ export function LandingPage() {
                   {index === 2 && <div className="atlas-method-estimate" data-verdict={analysis.verdict}><p className="atlas-method-note">Candidate minus baseline</p><StatisticalInterval label="Fixed paired sample difference" estimate={analysis.meanDifference} lower={analysis.ciLower} upper={analysis.ciUpper} tolerance={analysis.tolerance} unit="score" decision={analysis.verdict} /><strong>{analysis.meanDifference.toFixed(3)} <span>[{analysis.ciLower.toFixed(3)}, {analysis.ciUpper.toFixed(3)}]</span></strong><small>95% seeded paired bootstrap interval</small><p className="atlas-method-axis-note">Zero = no change · tolerance ±{analysis.tolerance.toFixed(3)} score</p></div>}
                   {index === 3 && <div className="atlas-method-decision" data-verdict={analysis.verdict}>{verdictIcon}<strong>{analysis.verdict}</strong><p>{verdictCopy}</p><small>Tolerance ±{analysis.tolerance.toFixed(3)} · illustrative result</small></div>}
                 </div>
-                <p className="atlas-method-stage__copy">{copy}</p>
               </li>
             ))}
           </ol>

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync, copyFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const evidence = resolve(process.cwd(), "../docs/qa/model-phase-12");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/model-phase-12");
 const project = { id: "model-project", name: "Optical research synthetic", description: "Synthetic fixture", role: "ADMIN", created_at: "2026-01-20T10:00:00Z" };
 const first = { id: "model-1", name: "Long wavelength reference model", provider: "mock", model: "mock-model-with-a-very-long-identifier-for-layout-check", parameters: { temperature: 0.2, max_tokens: 512 }, createdAt: "2026-01-20T10:00:00Z" };
 test.beforeAll(() => mkdirSync(evidence, { recursive: true }));
@@ -42,7 +42,7 @@ test("Phase 12 optical model laboratory uses synthetic API fixtures", async ({ p
     return send({ content: [], number: 0, size: 20, totalElements: 0, totalPages: 1 });
   });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/login"); await page.getByLabel("Email address").fill("fixture@example.test"); await page.locator("#password").fill("synthetic-only"); await page.getByRole("button", { name: "Sign in" }).click();
+  await page.goto("/login"); await page.getByLabel("Email address").fill("fixture@example.test"); await page.locator("#password").fill("synthetic-only"); await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.goto(`/projects/${project.id}/models`);
   await expect(page.getByRole("heading", { name: "Models", exact: true })).toBeVisible();
   await expect(page.getByText("Connection not verified")).toBeVisible();
@@ -55,6 +55,7 @@ test("Phase 12 optical model laboratory uses synthetic API fixtures", async ({ p
   await dialog.getByRole("combobox", { name: "Provider" }).click(); await page.getByRole("option", { name: "Mock (Testing)" }).click();
   await dialog.getByLabel("Name *").fill("Second local model");
   await dialog.getByRole("combobox", { name: "Model" }).click(); await page.getByRole("option", { name: "mock-model" }).click();
+  await expect(dialog.getByLabel("API Key")).toHaveAttribute("placeholder", "Not required for local mock");
   failSave = true; await dialog.getByRole("button", { name: "Create" }).click();
   await expect(dialog.getByRole("alert").last()).toContainText("could not be saved");
   await expect(dialog.getByLabel("Name *")).toHaveValue("Second local model");

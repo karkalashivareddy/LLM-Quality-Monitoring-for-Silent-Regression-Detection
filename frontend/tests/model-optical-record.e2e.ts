@@ -17,7 +17,7 @@ test("Phase 12 optical art close-up synthetic recording", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email address").fill("fixture@example.test");
   await page.locator("#password").fill("synthetic-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.goto("/projects/art-project/models");
   await expect(page.getByRole("heading", { name: "Models", exact: true })).toBeVisible();
   await page.mouse.move(750, 150);

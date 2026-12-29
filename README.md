@@ -29,6 +29,17 @@ Current browser captures and the approved references are kept separate:
 
 Captures are evidence of the recorded viewport and fixture; they do not by themselves constitute design acceptance.
 
+### Populated product views
+
+These 1440 px desktop captures show the current dashboard and paired-comparison screens with **disposable synthetic review data**. They demonstrate the product's actual populated layouts; the values are fixtures, not customer or production results.
+
+<div align="center">
+  <img src="docs/qa/final-visual-review/atlas-dashboard-current-desktop.png" width="49%" alt="LLMQ dashboard populated with clearly labelled synthetic review data, including paired quality evidence and an illustrative alert" />
+  <img src="docs/qa/final-visual-review/atlas-comparison-current-desktop.png" width="49%" alt="LLMQ comparison page showing paired observations, confidence intervals, metric evidence and pagination using synthetic review data" />
+</div>
+
+<p align="center"><sub>Local Playwright review fixtures. Not production data, and not an approved visual baseline.</sub></p>
+
 ## Architecture
 
 ![LLMQ Radar Atlas component architecture](docs/assets/radar-atlas-architecture.svg)
@@ -137,6 +148,13 @@ A comparison is built from paired baseline/candidate observations. Metric direct
 ## Limitations
 
 Local tests and synthetic-container rehearsals do not validate production secret stores, customer data handling, production ingress/proxy configuration, backup systems, a real browser at native 200% zoom, or a human screen-reader audit. See the release ledger for each gate’s status and evidence.
+
+## Project documentation
+
+- [Developer setup](docs/DEV_SETUP.md) and [disposable local demo access](docs/LOCAL_DEMO.md)
+- [Architecture](docs/ARCHITECTURE.md), [database model](docs/DATABASE.md) and [API contract](docs/API_CONTRACT.md)
+- [Statistical methodology](docs/METHODOLOGY.md) and [security review](docs/SECURITY_REVIEW.md)
+- [Interview guide](docs/INTERVIEW_GUIDE.md) and [release-readiness evidence](docs/qa/RELEASE_READINESS.md)
 
 ## License and ownership
 

@@ -121,7 +121,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await browser.goto("/login");
   await browser.getByLabel("Email address").fill("review@example.test");
   await browser.locator("#password").fill("local-test-only");
-  await browser.getByRole("button", { name: "Sign in" }).click();
+  await browser.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(browser).toHaveURL(/\/projects$/);
   await expect(browser.getByRole("heading", { name: "Support AI synthetic" })).toBeVisible();
   await browser.getByRole("link", { name: /Support AI synthetic.*Open project/ }).click();
@@ -512,7 +512,7 @@ test("authenticates, renders dashboard evidence, and opens every project screen 
   await browser.getByRole("option", { name: "Mock (Testing)" }).click();
   await modelDialog.getByRole("combobox", { name: "Model" }).click();
   await browser.getByRole("option", { name: "mock-model" }).click();
-  await modelDialog.getByLabel("API Key *").fill("local-test-only");
+  await expect(modelDialog.getByLabel("API Key")).toHaveAttribute("placeholder", "Not required for local mock");
   const modelResponse = browser.waitForResponse((response) => new URL(response.url()).pathname === `/api/v1/projects/${projectId}/models` && response.request().method() === "POST");
   await modelDialog.getByRole("button", { name: "Create" }).click();
   expect((await modelResponse).status()).toBe(201);

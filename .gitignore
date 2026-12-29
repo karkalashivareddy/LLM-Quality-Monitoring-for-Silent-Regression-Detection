@@ -35,6 +35,7 @@ frontend/test-results/
 frontend/artifacts-*/
 frontend/.env
 frontend/.env.*
+frontend/public/local-demo.json
 
 # Python / misc
 __pycache__/

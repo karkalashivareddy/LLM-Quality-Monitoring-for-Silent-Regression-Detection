@@ -11,6 +11,8 @@ test("submits login by click or Enter through one form and presents a safe 401",
   let requestCount = 0;
   const requestBodies: unknown[] = [];
 
+  // Keep local-only demo credentials out of generic auth screenshots and tests.
+  await page.route("**/local-demo.json", (route) => route.fulfill({ status: 404, body: "" }));
   await page.route("**/api/v1/auth/refresh", (route) => route.fulfill({ status: 401, contentType: "application/problem+json", body: '{"detail":"Session expired"}' }));
   await page.route("**/api/v1/auth/login", async (route) => {
     requestCount += 1;
@@ -26,7 +28,7 @@ test("submits login by click or Enter through one form and presents a safe 401",
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/login");
   const form = page.getByRole("form", { name: "Sign in" });
-  const submit = form.getByRole("button", { name: "Sign in" });
+  const submit = form.getByRole("button", { name: "Sign in", exact: true });
   await expect(form).toBeVisible();
   await expect(form.getByLabel("Email address")).toHaveAttribute("autocomplete", "email");
   await expect(form.locator("#password")).toHaveAttribute("autocomplete", "current-password");
@@ -43,7 +45,9 @@ test("submits login by click or Enter through one form and presents a safe 401",
 
   await form.getByLabel("Email address").fill("member@example.com");
   await form.locator("#password").fill("not-a-real-password");
+  const loginRequest = page.waitForRequest("**/api/v1/auth/login");
   const firstClick = submit.click();
+  await loginRequest;
   await expect(submit).toBeDisabled();
   await page.keyboard.press("Enter");
   await firstClick;

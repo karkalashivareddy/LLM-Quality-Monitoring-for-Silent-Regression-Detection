@@ -26,7 +26,7 @@ test("evaluation wizard selects records beyond initial server pages", async ({ p
   await page.goto("/login");
   await page.getByLabel("Email address").fill("fixture@example.test");
   await page.locator("#password").fill("synthetic-only");
-  await page.getByRole("button", { name: /^Sign in/ }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.goto(`/projects/${projectId}/runs`);
   await page.getByRole("button", { name: "New Evaluation" }).click();
   const wizard = page.getByRole("dialog", { name: "New Evaluation" });

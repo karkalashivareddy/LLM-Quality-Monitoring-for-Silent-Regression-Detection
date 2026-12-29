@@ -19,7 +19,7 @@ test("keeps workspace routes project-free and prevents section names becoming pr
   await page.goto("/login");
   await page.getByLabel("Email address").fill("empty@example.test");
   await page.locator("#password").fill("local-test-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page.getByRole("heading", { name: "Begin an observatory" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Select project" })).toHaveValue("");
@@ -68,7 +68,7 @@ test("shows a bounded project access error and blocks child requests for an inva
   await page.goto("/login");
   await page.getByLabel("Email address").fill("review@example.test");
   await page.locator("#password").fill("local-test-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
 
   await page.evaluate(() => {
@@ -120,7 +120,7 @@ test("keeps the visible project context through rapid navigation and browser his
   await page.goto("/login");
   await page.getByLabel("Email address").fill("history@example.test");
   await page.locator("#password").fill("local-test-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await page.getByRole("link", { name: /Open project/ }).click();
   await expect(page).toHaveURL(`/projects/${project.id}`);
@@ -164,7 +164,7 @@ test("shows a bounded unavailable-project state when the backend rejects request
   await page.goto("/login");
   await page.getByLabel("Email address").fill("unavailable@example.test");
   await page.locator("#password").fill("local-test-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await page.getByRole("link", { name: /Open project/ }).click();
   await expect(page.getByRole("heading", { name: "Project could not be loaded" })).toBeVisible();
@@ -194,7 +194,7 @@ test("offers a sign-in recovery action after an authenticated project request ex
   await page.goto("/login");
   await page.getByLabel("Email address").fill("expired@example.test");
   await page.locator("#password").fill("local-test-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await page.getByRole("link", { name: /Open project/ }).click();
   await expect(page.getByRole("heading", { name: "Your session has expired" })).toBeVisible();

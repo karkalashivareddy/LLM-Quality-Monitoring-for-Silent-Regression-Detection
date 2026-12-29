@@ -32,7 +32,7 @@ test("comparison retains selected runs and policy across server pages", async ({
   await page.goto("/login");
   await page.getByLabel("Email address").fill("fixture@example.test");
   await page.locator("#password").fill("synthetic-only");
-  await page.getByRole("button", { name: /^Sign in/ }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.goto(`/projects/${projectId}/comparisons`);
   await page.getByRole("button", { name: "Create comparison" }).first().click();
   await page.locator("#comparison-baseline-run").selectOption("baseline");

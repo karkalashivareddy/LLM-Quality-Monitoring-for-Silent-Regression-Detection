@@ -105,7 +105,7 @@ test("Phase 15 quality-gate policy workflow with synthetic fixtures", async ({ p
   await browser.goto("/login");
   await browser.getByLabel("Email address").fill("review@example.test");
   await browser.locator("#password").fill("local-test-only");
-  await browser.getByRole("button",{name:"Sign in"}).click();
+  await browser.getByRole("button", { name: "Sign in", exact: true }).click();
   await browser.goto(`/projects/${projectId}/gates`);
   await expect(browser.getByRole("heading",{name:"Quality gates"})).toBeVisible();
   await browser.screenshot({path:resolve(evidenceDirectory,"phase15-policies-desktop-synthetic.png"),fullPage:true});

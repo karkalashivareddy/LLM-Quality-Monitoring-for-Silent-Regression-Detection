@@ -100,7 +100,7 @@ test("Phase 09 dashboard renders reported evidence and empty onboarding with syn
   await browser.goto("/login");
   await browser.getByLabel("Email address").fill("review@example.test");
   await browser.locator("#password").fill("local-test-only");
-  await browser.getByRole("button", { name: "Sign in" }).click();
+  await browser.getByRole("button", { name: "Sign in", exact: true }).click();
   await browser.getByRole("link", { name: /Support AI synthetic.*Open project/ }).click();
   await expect(browser).toHaveURL(`/projects/${projectId}`);
   await expect(browser.getByRole("heading", { name: "Quality observatory" })).toBeVisible();

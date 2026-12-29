@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { expectNoAccessibilityViolations } from "./a11y";
 
 const projectId = "phase16-project";
-const evidence = resolve(process.cwd(), "../docs/qa/alert-phase-16");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/alert-phase-16");
 const records = Array.from({ length: 23 }, (_, index) => ({
   id: `alert-${index + 1}`,
   gatePolicyId: "policy-1",
@@ -60,7 +60,7 @@ test("Phase 16 alert filters, pages, direct detail and acknowledgement use API s
   await page.goto("/login");
   await page.getByLabel("Email address").fill("fixture@example.test");
   await page.locator("#password").fill("synthetic-only");
-  await page.getByRole("button", { name: /^Sign in/ }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.goto(`/projects/${projectId}/alerts`);
   await expect(page.getByRole("heading", { name: "Alerts", exact: true })).toBeVisible();
   await expect(page.getByText("23 matching alerts").first()).toBeVisible();

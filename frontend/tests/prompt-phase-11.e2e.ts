@@ -55,7 +55,7 @@ test("Phase 11 prompt collection, editor, and record navigation use synthetic fi
   await page.goto("/login");
   await page.getByLabel("Email address").fill("fixture@example.test");
   await page.locator("#password").fill("local-test-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.goto(`/projects/${project.id}/prompts`);
   await expect(page.getByRole("heading", { name: "Prompts", exact: true })).toBeVisible();
   await page.screenshot({ path: resolve(evidence, "prompts-populated-1440.png") });

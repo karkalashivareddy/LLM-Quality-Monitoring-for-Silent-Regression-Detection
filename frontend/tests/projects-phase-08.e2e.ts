@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const evidence = resolve(process.cwd(), "../docs/qa/projects-phase-08");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/projects-phase-08");
 const first = { id: "research-one", name: "Support AI synthetic", description: "Synthetic fixture project for paired quality review.", role: "ADMIN", created_at: "2026-01-20T10:00:00Z" };
 const second = { id: "research-two", name: "A very long research notebook name that tests natural wrapping across several lines without hiding the opening action", description: "A second synthetic collection member with a longer description. The data is fixture-only and has no performance claims.", role: "EDITOR", created_at: "2026-02-02T10:00:00Z" };
 const third = { id: "research-three", name: "Language review", description: "", role: "VIEWER", created_at: "2026-02-12T10:00:00Z" };
@@ -43,7 +43,7 @@ test("Phase 08 Projects collection and creation use synthetic fixtures", async (
   await page.goto("/login");
   await page.getByLabel("Email address").fill("fixture@example.test");
   await page.locator("#password").fill("local-test-only");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/projects$/);
   const cards = page.getByRole("region", { name: "Project collection" }).getByRole("link");
   await expect(cards).toHaveCount(3);
@@ -98,7 +98,7 @@ test("Phase 08 Projects collection and creation use synthetic fixtures", async (
   await expect(page).toHaveURL("/projects/created-fixture");
   expect(createRequests).toBe(2);
   await page.goto("/projects");
-  await expect(page.getByRole("link", { name: /New synthetic notebook, Open project/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /New synthetic notebook.*Open project/ })).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.getByRole("button", { name: "New Project" }).click();
   await expect(page.getByRole("dialog", { name: "Create New Project" })).toBeVisible();
@@ -112,7 +112,7 @@ test("Phase 08 Projects collection and creation use synthetic fixtures", async (
   listUnavailable = false;
   delayList = true;
   await page.getByRole("button", { name: "Retry projects" }).click();
-  await expect(page.getByRole("link", { name: /New synthetic notebook, Open project/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /New synthetic notebook.*Open project/ })).toBeVisible();
   await page.close();
   if (page.video()) await page.video()!.saveAs(resolve(evidence, "projects-interaction-synthetic.webm"));
 });

@@ -116,7 +116,7 @@ test("Phase 14 comparison notebook uses only reported and matched evidence", asy
   await browser.goto("/login");
   await browser.getByLabel("Email address").fill("review@example.test");
   await browser.locator("#password").fill("local-test-only");
-  await browser.getByRole("button", { name: "Sign in" }).click();
+  await browser.getByRole("button", { name: "Sign in", exact: true }).click();
   await browser.goto(`/projects/${projectId}/comparisons`);
   await expect(browser.getByRole("heading", { name: "Comparisons" })).toBeVisible();
   await browser.screenshot({ path: resolve(evidenceDirectory, "phase14-collection-desktop-synthetic.png"), fullPage: true });

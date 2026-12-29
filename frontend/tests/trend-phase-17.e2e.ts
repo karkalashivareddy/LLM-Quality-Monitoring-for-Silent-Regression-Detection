@@ -51,7 +51,7 @@ test("Phase 17 catalog, metric/range selection and sparse evidence stay truthful
   await page.goto("/login");
   await page.getByLabel("Email address").fill("fixture@example.test");
   await page.locator("#password").fill("synthetic-only");
-  await page.getByRole("button", { name: /^Sign in/ }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.goto(`/projects/${projectId}/trends`);
   await expect(page.getByRole("link", { name: /quality/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /latency_ms/ })).toBeVisible();

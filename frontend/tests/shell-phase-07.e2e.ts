@@ -98,7 +98,7 @@ test("Phase 07 shell navigation and responsive evidence use synthetic fixtures",
   await browser.goto("/login");
   await browser.getByLabel("Email address").fill("review@example.test");
   await browser.locator("#password").fill("local-test-only");
-  await browser.getByRole("button", { name: "Sign in" }).click();
+  await browser.getByRole("button", { name: "Sign in", exact: true }).click();
   await browser.getByRole("link", { name: /Support AI synthetic.*Open project/ }).click();
   await expect(browser).toHaveURL(`/projects/${projectId}`);
   await expect(browser.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page");

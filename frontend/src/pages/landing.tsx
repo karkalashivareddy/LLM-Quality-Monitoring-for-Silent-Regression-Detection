@@ -155,7 +155,7 @@ export function LandingPage() {
 
   return (
     <Dialog open={sampleOpen} onOpenChange={setSampleOpen}>
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="atlas-public-landing min-h-screen bg-background text-foreground">
       <header className="atlas-public-header border-b border-border bg-background" data-scrolled={headerScrolled}>
         <span className="atlas-public-header__botanical" aria-hidden="true" />
         <nav className="mx-auto flex min-h-[4.25rem] max-w-[80rem] items-center gap-4 px-5 sm:px-7" aria-label="Main navigation">

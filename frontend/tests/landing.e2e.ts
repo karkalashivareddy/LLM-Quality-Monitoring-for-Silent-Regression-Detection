@@ -16,6 +16,20 @@ test("explains a deterministic paired sample through accessible method controls"
   const dialog = page.getByRole("dialog", { name: "Paired sample analysis" });
   await expect(dialog).toContainText("Synthetic, deterministic example");
   await expect(dialog).toContainText("n = 24");
+  await dialog.getByText("Explore score distributions and paired observations").click();
+  const cases = dialog.locator(".atlas-observatory-cases");
+  const caseOne = cases.getByRole("button").first();
+  await expect(caseOne).toHaveAttribute("aria-pressed", "true");
+  const headerCells = await cases.locator(".atlas-observatory-cases__head > *").all();
+  const rowCells = await caseOne.locator("> *").all();
+  for (let index = 0; index < headerCells.length; index += 1) {
+    const headerBox = await headerCells[index].boundingBox();
+    const rowBox = await rowCells[index].boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(rowBox).not.toBeNull();
+    expect(Math.abs(headerBox!.x - rowBox!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(headerBox!.width - rowBox!.width)).toBeLessThanOrEqual(1);
+  }
   const before = await dialog.innerText();
   await dialog.getByRole("button", { name: "Replay sample calculation" }).click();
   expect(await dialog.innerText()).toBe(before);
@@ -41,11 +55,24 @@ test("keeps public links and statistical disclosures truthful", async ({ page })
 });
 
 test("reflows without document overflow at desktop, tablet and mobile widths", async ({ page }) => {
-  for (const [width, height] of [[1920,1080],[1440,900],[1024,768],[768,1024],[390,844],[375,812],[320,720]]) {
+  for (const [width, height] of [[1920,1080],[1440,900],[1366,768],[1024,768],[768,1024],[390,844],[375,812],[320,720]]) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /Trace every shift in model quality/i })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), `${width}px overflow`).toBeLessThanOrEqual(width);
+    if ([1024, 1366, 1440].includes(width)) {
+      const hero = await page.locator(".atlas-landscape").boundingBox();
+      const evidence = await page.locator(".atlas-evidence").boundingBox();
+      expect(hero).not.toBeNull();
+      expect(evidence).not.toBeNull();
+      expect(evidence!.x).toBeGreaterThanOrEqual(hero!.x);
+      expect(evidence!.x + evidence!.width).toBeLessThanOrEqual(hero!.x + hero!.width);
+      expect(evidence!.y).toBeGreaterThanOrEqual(hero!.y);
+      expect(evidence!.y + evidence!.height).toBeLessThanOrEqual(hero!.y + hero!.height);
+      const copy = await page.locator(".atlas-landscape__content").boundingBox();
+      expect(copy).not.toBeNull();
+      expect(evidence!.x >= copy!.x + copy!.width || evidence!.x + evidence!.width <= copy!.x).toBe(true);
+    }
   }
   await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();

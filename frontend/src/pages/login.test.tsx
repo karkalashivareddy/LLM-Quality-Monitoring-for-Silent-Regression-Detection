@@ -32,9 +32,28 @@ async function fillCredentials(user: ReturnType<typeof userEvent.setup>) {
 afterEach(() => {
   cleanup();
   auth.login.mockReset();
+  vi.unstubAllGlobals();
 });
 
 describe("LoginPage", () => {
+  it("shows local demo access only when its credential file is valid and uses normal authentication", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => "application/json" },
+      json: async () => ({ email: "viewer@example.test", password: "disposable-viewer-password", projectName: "Synthetic review project" }),
+    }));
+    renderLogin();
+
+    expect(await screen.findByRole("heading", { name: "Explore the demo workspace" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy demo email" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy demo password" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Sign in to demo" }));
+
+    expect(auth.login).toHaveBeenCalledExactlyOnceWith("viewer@example.test", "disposable-viewer-password");
+    expect(await screen.findByRole("heading", { name: "Projects workspace" })).toBeTruthy();
+  });
+
   it("places the submit button inside the form and submits on click", async () => {
     const user = userEvent.setup();
     renderLogin();

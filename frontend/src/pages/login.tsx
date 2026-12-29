@@ -1,16 +1,26 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/use-auth";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { ArrowRight, Copy, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { AtlasIllustration } from "@/components/atlas-illustration";
 
 const repoUrl = "https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection";
+
+type LocalDemoAccess = { email: string; password: string; projectName: string };
+
+function validDemoAccess(value: unknown): value is LocalDemoAccess {
+  if (!value || typeof value !== "object") return false;
+  const access = value as Record<string, unknown>;
+  return typeof access.email === "string" && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(access.email)
+    && typeof access.password === "string" && access.password.length >= 16
+    && typeof access.projectName === "string" && access.projectName.length > 0;
+}
 
 function safeLoginMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -32,22 +42,50 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [demoAccess, setDemoAccess] = useState<LocalDemoAccess | null>(null);
+  const [copyMessage, setCopyMessage] = useState("");
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  useEffect(() => {
+    if (!/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) || typeof fetch !== "function") return;
+    const controller = new AbortController();
+    void fetch("/local-demo.json", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return;
+        const value: unknown = await response.json();
+        if (validDemoAccess(value)) setDemoAccess(value);
+      })
+      .catch(() => { /* Local demo provisioning is optional. */ });
+    return () => controller.abort();
+  }, []);
+
+  const signIn = async (address: string, secret: string) => {
     if (submitting.current) return;
 
     submitting.current = true;
     setError(null);
     setLoading(true);
     try {
-      await login(email, password);
+      await login(address, secret);
       navigate("/projects");
     } catch (reason: unknown) {
       setError(safeLoginMessage(reason));
     } finally {
       submitting.current = false;
       setLoading(false);
+    }
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void signIn(email, password);
+  };
+
+  const copyDemoValue = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyMessage(`${label} copied`);
+    } catch {
+      setCopyMessage(`Could not copy ${label.toLowerCase()}; select the displayed value instead.`);
     }
   };
 
@@ -114,6 +152,29 @@ export function LoginPage() {
               </Button>
             </div>
           </form>
+          <div className="mt-5 border-t border-border pt-4">
+            {demoAccess ? (
+              <section aria-labelledby="local-demo-heading" className="space-y-3">
+                <div>
+                  <h3 id="local-demo-heading" className="font-display text-xl font-semibold">Explore the demo workspace</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">Read-only access to {demoAccess.projectName}. The data comes from a deterministic local mock provider.</p>
+                </div>
+                <div className="grid gap-2 text-sm">
+                  {([ ["Email", demoAccess.email], ["Password", demoAccess.password] ] as const).map(([label, value]) => (
+                    <div key={label} className="flex min-w-0 items-center gap-2 border border-border bg-surface px-3 py-2">
+                      <span className="w-16 shrink-0 text-muted-foreground">{label}</span>
+                      <code className="min-w-0 flex-1 break-all font-mono text-xs text-foreground">{value}</code>
+                      <button type="button" className="grid size-9 shrink-0 place-items-center rounded-sm text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label={`Copy demo ${label.toLowerCase()}`} onClick={() => void copyDemoValue(value, label)}><Copy className="size-4" aria-hidden="true" /></button>
+                    </div>
+                  ))}
+                </div>
+                <p className="min-h-4 text-xs text-muted-foreground" role="status">{copyMessage}</p>
+                <Button type="button" variant="outline" className="w-full justify-center gap-2" disabled={loading} onClick={() => void signIn(demoAccess.email, demoAccess.password)}>Sign in to demo <ArrowRight className="size-4" aria-hidden="true" /></Button>
+              </section>
+            ) : (
+              <p className="text-sm text-muted-foreground">Want to inspect the method first? <Link to="/#evidence-field" className="font-semibold text-primary underline underline-offset-4">Explore the illustrative sample analysis</Link>.</p>
+            )}
+          </div>
           <p className="mt-5 flex items-center gap-2.5 text-sm font-medium text-muted-foreground"><ShieldCheck className="size-5 text-primary" aria-hidden="true" />Secure workspace access</p>
         </section>
         <div className="atlas-login__old-art" aria-hidden="true">

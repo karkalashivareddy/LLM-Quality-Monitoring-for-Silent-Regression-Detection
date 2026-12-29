@@ -40,7 +40,7 @@ async function fixture(page: Page, state: { runs: typeof baseRun[]; failCreate?:
     if (path.startsWith(`/projects/${project.id}/runs/`)) return send({ detail: "Missing" }, 404);
     return send(pageBody([]));
   });
-  await page.goto("/login"); await page.getByLabel("Email address").fill("fixture@example.test"); await page.locator("#password").fill("synthetic-only"); await page.getByRole("button", { name: "Sign in" }).click();
+  await page.goto("/login"); await page.getByLabel("Email address").fill("fixture@example.test"); await page.locator("#password").fill("synthetic-only"); await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
 test("Phase 13 wizard creates one run from synthetic selections", async ({ page }) => {

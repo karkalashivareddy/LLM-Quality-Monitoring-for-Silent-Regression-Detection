@@ -22,7 +22,7 @@ test("real login, HttpOnly refresh recovery, and logout", async ({ page, context
   await page.getByLabel("Email").fill(email!);
   await page.getByLabel("Password", { exact: true }).fill(password!);
   const loginResponsePromise = page.waitForResponse((response) => response.url().endsWith("/auth/login"));
-  await page.getByRole("button", { name: /sign in/i }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   const loginResponse = await loginResponsePromise;
   expect(loginResponse.status(), "real backend login status").toBe(200);
   await expect(page).toHaveURL(/\/projects$/);

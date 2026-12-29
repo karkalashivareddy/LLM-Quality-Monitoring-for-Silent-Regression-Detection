@@ -25,7 +25,7 @@ test("Phase 18 URL tabs, authorized saves and recoverable failures", async ({ pa
   await page.goto("/login");
   await page.getByLabel("Email address").fill("fixture@example.test");
   await page.locator("#password").fill("synthetic-only");
-  await page.getByRole("button", { name: /^Sign in/ }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.goto(`/projects/${projectId}/settings`);
   await page.getByRole("tab", { name: "Danger Zone" }).click();
   await expect(page).toHaveURL(/section=danger/);

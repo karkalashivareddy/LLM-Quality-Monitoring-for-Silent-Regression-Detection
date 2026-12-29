@@ -100,7 +100,7 @@ test("Phase 10 dataset archive, versions, and import preview use synthetic fixtu
   await browser.goto("/login");
   await browser.getByLabel("Email address").fill("review@example.test");
   await browser.locator("#password").fill("local-test-only");
-  await browser.getByRole("button", { name: "Sign in" }).click();
+  await browser.getByRole("button", { name: "Sign in", exact: true }).click();
   await browser.getByRole("link", { name: /Support AI synthetic.*Open project/ }).click();
   await browser.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Datasets" }).click();
   await expect(browser.getByRole("heading", { name: "Datasets", exact: true })).toBeVisible();

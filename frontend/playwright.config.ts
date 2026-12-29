@@ -13,6 +13,7 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4173",
     trace: "retain-on-failure",
+    video: process.env.PLAYWRIGHT_RECORD_VIDEO === "1" ? "on" : "off",
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

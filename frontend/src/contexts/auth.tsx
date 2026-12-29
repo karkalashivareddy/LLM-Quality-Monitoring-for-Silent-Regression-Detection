@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api, setAccessToken, getAccessToken, refreshAccessToken, clearSessionData } from "@/api/client";
 import { AuthContext, type User } from "@/contexts/auth-context";
+import { frontendShowcase } from "@/config/showcase";
 
 function normalizeUser(data: any): User {
   return {
@@ -15,7 +16,7 @@ function normalizeUser(data: any): User {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!frontendShowcase);
   const authEpochRef = useRef(0);
 
   const refreshUser = async () => {
@@ -29,6 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    if (frontendShowcase) return;
     const initialAuthEpoch = authEpochRef.current;
     let mounted = true;
     const isCurrent = () => mounted && authEpochRef.current === initialAuthEpoch;
@@ -55,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string) => {
+    if (frontendShowcase) throw new Error("Sign-in requires the local backend.");
     const loginEpoch = ++authEpochRef.current;
     try {
       const data = await api.post<any>("/auth/login", { email, password });

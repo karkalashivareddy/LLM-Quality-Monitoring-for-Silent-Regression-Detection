@@ -598,6 +598,7 @@ This is the current hardening evidence register; earlier entries describe histor
 | Public-page accessibility | FIXED | Interactive mobile SVG exposed as labelled group with focusable points | Built public routes `/`, `/login`, 404: axe zero serious/critical with reduced motion; three focused Playwright tests passed |
 | Authenticated mobile accessibility | FIXED | Darkened INCONCLUSIVE token and removed redundant card aria-labels that hid visible text | Real-backend 390px axe scan: project, datasets and prompts each went from one serious finding to zero; other seven collection routes had zero serious/critical findings |
 | Real local workflow | FIXED | Existing mock-provider stack used in real browser | Two completed 24-item runs and INCONCLUSIVE comparison; no alert claimed |
-| Visual snapshots and Linux baselines | UNVERIFIED | Existing Windows login baseline retained | About 3% mismatch; matching Linux image unavailable locally |
+| Windows visual snapshots | FIXED | Reviewed and updated ten Chromium Windows baselines after approved landing, login and workspace changes; adjusted two card selectors to match accessible names | Full Windows Chromium visual suite passed 4/4 after review |
+| Linux visual baselines | UNVERIFIED | No Linux snapshots generated | Matching official Playwright Docker image not available locally |
 | Firefox/WebKit and manual screen-reader review | UNVERIFIED | No assertion made | Not rerun on this candidate |
 | Production operations and historical key rotation | BLOCKED | Outside local frontend showcase | Cloud backend and credential provenance not verified |

@@ -147,7 +147,7 @@ export function AlertsPage() {
       await acknowledgeAlert.mutateAsync(id);
       setSelectedAlert(null);
       void refetch();
-    } catch (err) {
+    } catch {
       setAcknowledgeError("The alert could not be acknowledged. Its state has not changed.");
     }
   };
@@ -162,7 +162,7 @@ export function AlertsPage() {
         await acknowledgeAlert.mutateAsync(id);
         remaining.delete(id);
       }
-    } catch (err) {
+    } catch {
       setAcknowledgeError("Some alerts could not be acknowledged. Refresh the list before retrying.");
     } finally {
       setSelectedIds(remaining);

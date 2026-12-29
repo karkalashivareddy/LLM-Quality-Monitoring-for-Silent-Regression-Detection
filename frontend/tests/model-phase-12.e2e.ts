@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mkdirSync, copyFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/model-phase-12");

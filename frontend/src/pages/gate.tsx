@@ -174,7 +174,7 @@ export function GatesListPage() {
       setShowCreateDialog(false);
       resetForm();
       refetch();
-    } catch (err) {
+    } catch {
 
       setActionError("Could not save the policy. Check your access and try again.");
     }
@@ -185,7 +185,7 @@ export function GatesListPage() {
       setActionError("");
       await (enabled ? enableGate : disableGate).mutateAsync(gate.id);
       refetch();
-    } catch (err) {
+    } catch {
 
       setActionError("Could not update this policy. Check your access and try again.");
     }

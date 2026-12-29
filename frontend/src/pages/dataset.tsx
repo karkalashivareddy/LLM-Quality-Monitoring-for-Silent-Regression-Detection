@@ -90,7 +90,7 @@ export function DatasetPage() {
       setNewDatasetDescription("");
       setCreateDatasetError("");
       void refetchDatasets();
-    } catch (error: any) {
+    } catch {
       setCreateDatasetError("Dataset could not be created. Check the fields or connection and try again.");
     }
   };

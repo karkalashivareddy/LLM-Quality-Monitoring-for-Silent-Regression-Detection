@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { expectNoAccessibilityViolations } from "./a11y";
 
 const evidenceDirectory = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/gate-phase-15");
 const projectId = "project-qa-1";

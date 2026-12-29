@@ -149,7 +149,7 @@ export function RegressionObservatory({ analysis, revision }: { analysis: DemoAn
         <div>
           <h3 className="text-sm font-semibold">Paired observations</h3>
           <p className="mt-1 text-xs text-muted-foreground">Each dot is one case. Dots below the equality line have lower candidate scores.</p>
-          <svg viewBox="0 0 300 185" className="mx-auto mt-2 block h-auto w-full max-w-[320px]" role="img" aria-label={`Scatter plot of ${analysis.sampleSize} baseline and candidate paired quality scores`}>
+          <svg viewBox="0 0 300 185" className="mx-auto mt-2 block h-auto w-full max-w-[320px]" role="group" aria-label={`Scatter plot of ${analysis.sampleSize} baseline and candidate paired quality scores`}>
             <line x1="34" y1="150" x2="264" y2="38" stroke="#526158" strokeDasharray="4 4" />
             <line x1="34" y1="150" x2="264" y2="150" stroke="#a9ad99" />
             <line x1="34" y1="38" x2="34" y2="150" stroke="#a9ad99" />

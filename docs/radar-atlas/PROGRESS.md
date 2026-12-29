@@ -602,4 +602,5 @@ This is the current hardening evidence register; earlier entries describe histor
 | Linux visual baselines | UNVERIFIED | No Linux snapshots generated | Matching official Playwright Docker image not available locally |
 | Full Firefox/WebKit workspace and manual screen-reader review | UNVERIFIED | Public accessibility checks only | Six focused Firefox/WebKit public-page axe tests passed; full workspace and assistive-technology review not rerun |
 | Documentation links | FIXED | Corrected seven relative release-evidence paths | Seven core documents checked; zero broken local Markdown links |
+| Published candidate | FIXED | Fast-forward pushes to canonical main; repository description and topics updated | Remote main checked independently; Frontend CI and Docker Build passed on `501b7c4`, Backend CI on `2339e23`, Vercel on `8b720c8` |
 | Production operations and historical key rotation | BLOCKED | Outside local frontend showcase | Cloud backend and credential provenance not verified |

@@ -678,7 +678,7 @@
 .atlas-public-header { isolation:isolate; min-height:68px; background:#fcf5e8; border-bottom:1px solid #907b59; transition:background-color 300ms ease,box-shadow 300ms ease; }
 .atlas-public-header[data-scrolled="true"] { background:rgba(252,245,232,.92); box-shadow:0 5px 18px rgba(35,42,25,.10); backdrop-filter:blur(8px); }
 .atlas-public-header > nav { position:relative; z-index:2; min-height:68px; max-width:1600px; gap:clamp(15px,2vw,32px); padding-left:clamp(115px,10vw,165px); padding-right:clamp(20px,1.7vw,32px); }
-.atlas-public-header__botanical { pointer-events:none; position:absolute; z-index:3; left:-5px; top:-5px; width:134px; height:148px; background:url('/art/atlas-navbar-foliage.png') left top/210px auto no-repeat; mask-image:linear-gradient(to right,#000 68%,transparent 100%),linear-gradient(to bottom,#000 77%,transparent 100%); mask-composite:intersect; transform-origin:10px 10px; animation:atlas-header-leaf 7s ease-in-out infinite alternate; }
+.atlas-public-header__botanical { pointer-events:none; position:absolute; z-index:3; left:-5px; top:-5px; width:134px; height:148px; background-image:image-set(url('/art/atlas-navbar-foliage-1x.webp') 1x, url('/art/atlas-navbar-foliage-2x.webp') 2x); background-position:left top; background-size:210px auto; background-repeat:no-repeat; mask-image:linear-gradient(to right,#000 68%,transparent 100%),linear-gradient(to bottom,#000 77%,transparent 100%); mask-composite:intersect; transform-origin:10px 10px; animation:atlas-header-leaf 7s ease-in-out infinite alternate; }
 @keyframes atlas-header-leaf { to { transform:rotate(1.2deg) translateY(1px); } }
 .atlas-public-header nav > a:first-child::before { content:none; }
 .atlas-public-header__brand { color:#0e2d1e; white-space:nowrap; }

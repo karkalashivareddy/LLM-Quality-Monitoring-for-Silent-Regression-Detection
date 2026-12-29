@@ -151,7 +151,7 @@ Local tests and synthetic-container rehearsals do not validate production secret
 
 ## Project documentation
 
-- [Developer setup](docs/DEV_SETUP.md) and [disposable local demo access](docs/LOCAL_DEMO.md)
+- [Developer setup](DEV_SETUP.md) and [disposable local demo access](docs/LOCAL_DEMO.md)
 - [Architecture](docs/ARCHITECTURE.md), [database model](docs/DATABASE.md) and [API contract](docs/API_CONTRACT.md)
 - [Statistical methodology](docs/METHODOLOGY.md) and [security review](docs/SECURITY_REVIEW.md)
 - [Interview guide](docs/INTERVIEW_GUIDE.md) and [release-readiness evidence](docs/qa/RELEASE_READINESS.md)

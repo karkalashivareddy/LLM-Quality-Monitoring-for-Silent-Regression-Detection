@@ -13,6 +13,9 @@ spring:
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017/llmq?replicaSet=rs0}
   data:
+    web:
+      pageable:
+        max-page-size: 100
     mongodb:
       auto-index-creation: false
   jackson:

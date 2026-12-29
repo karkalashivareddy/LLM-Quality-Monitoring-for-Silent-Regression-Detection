@@ -59,6 +59,16 @@ class BolaMatrixIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void oversizedRunPageIsCapped() throws Exception {
+        String token = login("a@example.com");
+        MvcResult result = mvc.perform(get("/api/v1/projects/" + projectId + "/runs?size=1000")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk()).andReturn();
+        org.junit.jupiter.api.Assertions.assertEquals(100,
+                om.readTree(result.getResponse().getContentAsString()).get("size").asInt());
+    }
+
+    @Test
     void otherUserGets403() throws Exception {
         String tokenB = login("b@example.com");
         mvc.perform(get("/api/v1/projects/" + projectId).header("Authorization", "Bearer " + tokenB))

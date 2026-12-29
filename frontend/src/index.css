@@ -578,7 +578,7 @@
 .atlas-landscape__water-ripple::after { position:absolute; z-index:1; inset:-9px; border:1px solid #fff9edcc; border-radius:50%; content:''; animation:atlas-water-response 850ms ease-out 120ms both; }
 @keyframes atlas-water-response { 0% { opacity:.82; transform:translate(-50%,-50%) scale(.35) } 62% { opacity:.62 } 100% { opacity:0; transform:translate(-50%,-50%) scale(5) } }
 .atlas-landscape__botanical { position:absolute; z-index:3; right:-42px; bottom:-55px; width:clamp(230px,24vw,410px); height:auto; pointer-events:none; transform:translate3d(calc(var(--atlas-x,0px) * -1.4),calc(var(--atlas-y,0px) * -1.4),0); transition:transform 420ms ease-out; filter:drop-shadow(-9px -7px 10px #21341d33); }
-.atlas-lake-control { position:absolute; z-index:4; left:20%; bottom:5%; width:110px; height:36px; padding:0 8px 0 31px; border:1px solid #17452e; border-radius:18px; background:#fff9ede8; color:#17452e; cursor:pointer; text-align:left; white-space:nowrap; font:600 11px/1.1 system-ui,sans-serif; box-shadow:0 2px 9px #102d2026; }
+.atlas-lake-control { position:absolute; z-index:4; left:20%; bottom:5%; width:110px; height:36px; padding:0 8px 0 31px; border:1px solid #17452e; border-radius:18px; background:#fff9ede8; color:#17452e; cursor:pointer; text-align:left; white-space:nowrap; font:600 12px/1.1 system-ui,sans-serif; box-shadow:0 2px 9px #102d2026; }
 .atlas-lake-control span,.atlas-lake-control i { position:absolute; left:9px; top:9px; width:16px; height:16px; border:1px solid currentColor; border-radius:50%; }
 .atlas-lake-control strong { font:inherit; }
 .atlas-lake-control i { animation:atlas-lake-ripple 850ms ease-out both; }
@@ -982,7 +982,7 @@
 .atlas-landscape[data-observation="0"] { --focus-x:-4px; --focus-y:2px; }.atlas-landscape[data-observation="1"] { --focus-x:-1px; --focus-y:-3px; }.atlas-landscape[data-observation="2"] { --focus-x:3px; --focus-y:1px; }.atlas-landscape[data-observation="3"] { --focus-x:5px; --focus-y:-2px; }
 .atlas-landscape__reticle { translate:var(--focus-x,0px) var(--focus-y,0px); }
 .atlas-landscape__botanical { right:-28px; bottom:-42px; width:clamp(195px,19vw,310px); transform-origin:85% 90%; transform:translate3d(calc(var(--atlas-x,0px) * -.8),calc(var(--atlas-y,0px) * -.8),0); }
-.atlas-landscape__motion-control { position:absolute; right:18px; bottom:14px; z-index:5; padding:5px 8px; border:1px solid #7c764d88; border-radius:3px; background:#fbf3e8dd; color:#173c2a; font:11px/1.2 Georgia,serif; }
+.atlas-landscape__motion-control { position:absolute; right:18px; bottom:14px; z-index:5; padding:5px 8px; border:1px solid #7c764d88; border-radius:3px; background:#fbf3e8dd; color:#173c2a; font:12px/1.2 Georgia,serif; }
 .atlas-landscape__motion-control:hover { background:#fff9ed; }
 .atlas-landscape__motion-control:focus-visible,.atlas-landscape__point:focus-visible { outline:2px solid #a9873f; outline-offset:3px; }
 .atlas-landscape__trail { position:absolute; z-index:3; left:26%; bottom:18%; width:50%; height:90px; pointer-events:none; }

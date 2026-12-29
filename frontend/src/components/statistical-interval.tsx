@@ -31,7 +31,7 @@ export function StatisticalInterval({ label, estimate, lower, upper, tolerance, 
       <div className={`absolute top-1/2 h-1 -translate-y-1/2 ${decision === "REGRESSION" ? "bg-regression" : decision === "IMPROVEMENT" ? "bg-ok" : "bg-primary"}`} style={{ left: `${position(lower)}%`, width: `${Math.max(0, position(upper) - position(lower))}%` }} />
       <div className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-background bg-foreground" style={{ left: `${position(estimate)}%` }} />
     </div>
-    <div className="relative h-5 font-mono text-[0.68rem] text-muted-foreground" aria-hidden="true">
+    <div className="relative h-5 font-mono text-xs text-muted-foreground" aria-hidden="true">
       {ticks.map((tick, index) => <span key={index} className={`absolute top-0 whitespace-nowrap ${index === 0 ? "" : index === ticks.length - 1 ? "-translate-x-full" : "-translate-x-1/2"} ${index === 1 || index === 3 ? "hidden sm:block" : ""}`} style={{ left: `${position(tick)}%` }}>{tick.toFixed(2)}</span>)}
     </div>
     <figcaption className="sr-only">{label}: estimate {format(estimate, unit)}; interval {format(lower, unit)} to {format(upper, unit)}; zero indicates no change. Dashed marks show practical tolerance where configured.</figcaption>

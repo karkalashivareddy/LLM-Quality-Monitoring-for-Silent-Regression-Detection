@@ -144,7 +144,7 @@ export function RegressionObservatory({ analysis, revision }: { analysis: DemoAn
           <div className="mt-3 grid h-[86px] grid-cols-10 items-end gap-1 border-b border-border" aria-hidden="true">
             {baselineBins.map((count, index) => <div key={index} className="flex items-end gap-0.5"><span className="w-1/2 bg-[#526158]/70" style={{ height: `${(count / maxCount) * 74}px` }} /><span className="w-1/2 bg-[#286345]" style={{ height: `${(candidateBins[index] / maxCount) * 74}px` }} /></div>)}
           </div>
-          <div className="flex justify-between font-mono text-[11px] text-muted-foreground"><span>0.65</span><span>0.75</span><span>0.85</span><span>0.95</span><span>1.00</span></div>
+          <div className="flex justify-between font-mono text-xs text-muted-foreground"><span>0.65</span><span>0.75</span><span>0.85</span><span>0.95</span><span>1.00</span></div>
         </div>
         <div>
           <h3 className="text-sm font-semibold">Paired observations</h3>
@@ -154,9 +154,9 @@ export function RegressionObservatory({ analysis, revision }: { analysis: DemoAn
             <line x1="34" y1="150" x2="264" y2="150" stroke="#a9ad99" />
             <line x1="34" y1="38" x2="34" y2="150" stroke="#a9ad99" />
             {analysis.observations.map(({ id, baseline, candidate }, index) => <circle key={id} cx={34 + ((baseline - scoreMin) / (scoreMax - scoreMin)) * 230} cy={150 - ((candidate - scoreMin) / (scoreMax - scoreMin)) * 112} r={selectedIndex === index ? 6 : 4} fill="#286345" stroke={selectedIndex === index ? "#a47b36" : "#FCF8EF"} strokeWidth={selectedIndex === index ? 3 : 1} role="button" tabIndex={0} aria-label={`Select ${id}: baseline ${baseline.toFixed(3)}, candidate ${candidate.toFixed(3)}`} aria-pressed={selectedIndex === index} onClick={() => setSelectedIndex(index)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedIndex(index); } }} className="atlas-observation-dot"><title>{`${id}: baseline ${baseline.toFixed(3)}, candidate ${candidate.toFixed(3)}`}</title></circle>)}
-            <text x="34" y="164" fill="#526158" fontSize="10">0.65</text><text x="264" y="164" textAnchor="end" fill="#526158" fontSize="10">1.00</text>
-            <text x="149" y="182" textAnchor="middle" fill="#526158" fontSize="11">Baseline score</text>
-            <text x="11" y="95" textAnchor="middle" fill="#526158" fontSize="10" transform="rotate(-90 11 95)">Candidate</text>
+            <text x="34" y="164" fill="#526158" fontSize="12">0.65</text><text x="264" y="164" textAnchor="end" fill="#526158" fontSize="12">1.00</text>
+            <text x="149" y="182" textAnchor="middle" fill="#526158" fontSize="12">Baseline score</text>
+            <text x="11" y="95" textAnchor="middle" fill="#526158" fontSize="12" transform="rotate(-90 11 95)">Candidate</text>
           </svg>
         </div>
         <div className="border-t border-border pt-3">

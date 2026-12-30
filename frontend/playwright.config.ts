@@ -12,6 +12,7 @@ export default defineConfig({
   testMatch: "**/*.e2e.ts",
   testIgnore: "**/r7-auth.e2e.ts",
   fullyParallel: false,
+  workers: 2,
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:4173",

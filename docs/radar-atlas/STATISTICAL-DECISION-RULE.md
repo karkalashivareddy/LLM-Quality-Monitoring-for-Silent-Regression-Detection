@@ -20,7 +20,7 @@ Status: implemented local comparison rule; verify the final branch and API integ
 - `REGRESSION` requires an adjusted significant test, a point estimate beyond the practical tolerance in the adverse direction, and the simultaneous interval wholly beyond that adverse tolerance.
 - `IMPROVEMENT` applies the corresponding significant and practical conditions in the beneficial direction.
 - `PASS` requires adequate evidence and a simultaneous interval that establishes noninferiority: lower bound at least negative tolerance for higher-is-better, or upper bound at most positive tolerance for lower-is-better.
-- A one-pair sample cannot pass. A continuous sample with zero observed variance cannot pass from a degenerate bootstrap interval. Any interval that overlaps the adverse tolerance boundary is `INCONCLUSIVE` unless a regression or improvement is established.
+- A binary one-pair sample cannot pass. Continuous noninferiority needs at least 100 paired observations with nonzero observed difference variance; its sample estimate includes that floor. This floor does not prevent a regression or improvement finding. A continuous sample with zero observed variance cannot pass from a degenerate bootstrap interval. Any interval that overlaps the adverse tolerance boundary is `INCONCLUSIVE` unless a regression or improvement is established.
 - `samplesNeeded` is an estimate, not a guarantee. For binary data it projects the observed lost/gained rates and searches for the smallest total count whose Tango interval meets the noninferiority bound. Continuous planning uses the documented normal approximation to paired-t power. `Integer.MAX_VALUE` means the required sample count could not be estimated from the observed data.
 
 ## Power planning limits

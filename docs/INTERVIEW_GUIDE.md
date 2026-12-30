@@ -26,7 +26,7 @@ An item without valid scores on both sides cannot form a pair. Missing and inval
 
 ### What statistical methods are implemented?
 
-Binary paired outcomes use the exact conditional McNemar test and a Bonferroni-adjusted Tango paired score interval. Continuous paired differences use a seeded sign-flip permutation test and seeded paired bootstrap interval. Configured multiple metrics use Holm adjustment, and interval alpha is divided across the metric family. The Tango interval is asymptotic and showed small-sample undercoverage in seeded simulation; the continuous two-pair pass floor also needs a separate policy review. The details and limits are in `docs/METHODOLOGY.md`, `backend/src/main/java/com/klef/llmq/backend/stats/`, and `RegressionDetector.java`.
+Binary paired outcomes use the exact conditional McNemar test and a Bonferroni-adjusted Tango paired score interval. Continuous paired differences use a seeded sign-flip permutation test and seeded paired bootstrap interval. Configured multiple metrics use Holm adjustment, and interval alpha is divided across the metric family. The Tango interval is asymptotic and showed small-sample undercoverage in seeded simulation. Continuous `PASS` now needs at least 100 non-degenerate pairs; this is a conservative screening floor, not a universal coverage guarantee. The details and limits are in `docs/METHODOLOGY.md`, `backend/src/main/java/com/klef/llmq/backend/stats/`, and `RegressionDetector.java`.
 
 ### How is a quality gate different from statistical significance?
 

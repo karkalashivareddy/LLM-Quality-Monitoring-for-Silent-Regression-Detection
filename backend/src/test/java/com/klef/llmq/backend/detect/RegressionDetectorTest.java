@@ -1,10 +1,114 @@
 package com.klef.llmq.backend.detect;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import com.klef.llmq.backend.stats.TangoInterval;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RegressionDetectorTest {
+    @ParameterizedTest
+    @CsvSource({"100, 15", "100, 25", "500, 50", "1000, 50"})
+    void clearPairedBinaryLossesAreRegressions(int pairs, int lost) {
+        double[][] baseline = new double[pairs][1];
+        double[][] candidate = new double[pairs][1];
+        for (int i = 0; i < lost; i++) baseline[i][0] = 1;
+        var result = detect(baseline, candidate, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true)));
+        assertEquals(RegressionDetector.Verdict.REGRESSION, result.verdict(),
+                () -> "n=" + pairs + ", lost=" + lost + ", upper=" + result.metrics().get(0).ciUpper());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "100, 0, 15, IMPROVEMENT",
+            "100, 0, 0, INCONCLUSIVE",
+            "200, 0, 0, PASS",
+            "10, 2, 0, INCONCLUSIVE"
+    })
+    void pairedBinaryVerdictsUseScoreEvidence(int pairs, int lost, int gained,
+            RegressionDetector.Verdict expected) {
+        double[][] baseline = new double[pairs][1];
+        double[][] candidate = new double[pairs][1];
+        for (int i = 0; i < lost; i++) baseline[i][0] = 1;
+        for (int i = lost; i < lost + gained; i++) candidate[i][0] = 1;
+        var result = detect(baseline, candidate, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true)));
+        assertEquals(expected, result.verdict());
+    }
+
+    @Test
+    void additionalPairsEstimateReachesTheBinaryPassBoundary() {
+        double[][] unchanged = new double[100][1];
+        var result = detect(unchanged, unchanged, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true)));
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
+        int total = 100 + result.samplesNeeded();
+        assertTrue(total > 100 && total < Integer.MAX_VALUE);
+        double[][] enough = new double[total][1];
+        assertEquals(RegressionDetector.Verdict.PASS,
+                detect(enough, enough, new double[0][0], new double[0][0],
+                        List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true))).verdict());
+        double[][] justShort = new double[total - 1][1];
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE,
+                detect(justShort, justShort, new double[0][0], new double[0][0],
+                        List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true))).verdict());
+    }
+
+    @Test
+    void defaultPolicyCanPassBeforeTheFiveThousandPairLimit() {
+        int pairs = 200;
+        double[][] binary = new double[pairs][1];
+        double[][] baselineLatency = new double[pairs][1];
+        double[][] candidateLatency = new double[pairs][1];
+        for (int i = 0; i < pairs; i++) {
+            binary[i][0] = 1;
+            baselineLatency[i][0] = 100 + i % 7;
+            candidateLatency[i][0] = baselineLatency[i][0] + (i % 2 == 0 ? 1 : -1);
+        }
+        var result = detect(binary, binary, baselineLatency, candidateLatency,
+                List.of(new RegressionDetector.MetricConfig("exact_match", true, 0.05, true),
+                        new RegressionDetector.MetricConfig("latency_ms", false, 100.0, false)));
+        assertEquals(RegressionDetector.Verdict.PASS, result.verdict());
+        assertTrue(pairs < 5_000);
+    }
+
+    @Test
+    void continuousNonInferiorityNeedsOneHundredPairsEvenWithANarrowInterval() {
+        double[][] baseline = new double[100][1];
+        double[][] candidate = new double[100][1];
+        for (int i = 0; i < 100; i++) {
+            baseline[i][0] = 100 + i % 7;
+            candidate[i][0] = baseline[i][0] + (i % 2 == 0 ? 1 : -1);
+        }
+        double[][] shortBaseline = java.util.Arrays.copyOf(baseline, 99);
+        double[][] shortCandidate = java.util.Arrays.copyOf(candidate, 99);
+        var shortResult = detect(new double[0][0], new double[0][0], shortBaseline, shortCandidate,
+                List.of(new RegressionDetector.MetricConfig("latency_ms", false, 5.0, false)));
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, shortResult.verdict());
+        assertTrue(shortResult.metrics().get(0).ciUpper() < 5.0);
+        assertTrue(shortResult.samplesNeeded() >= 1);
+
+        var sufficient = detect(new double[0][0], new double[0][0], baseline, candidate,
+                List.of(new RegressionDetector.MetricConfig("latency_ms", false, 5.0, false)));
+        assertEquals(RegressionDetector.Verdict.PASS, sufficient.verdict());
+    }
+
+    @Test
+    void binarySampleEstimateUsesObservedNonzeroDiscordanceRate() {
+        double[][] baseline = new double[100][1];
+        double[][] candidate = new double[100][1];
+        baseline[0][0] = 1;
+        var result = detect(baseline, candidate, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.05, true)));
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
+        int total = 100 + result.samplesNeeded();
+        assertTrue(total > 100 && total < Integer.MAX_VALUE);
+        assertTrue(TangoInterval.intervalAtRates(.01, 0.0, total, .05)[0] >= -.05);
+        assertTrue(TangoInterval.intervalAtRates(.01, 0.0, total - 1, .05)[0] < -.05);
+    }
+
     @Test
     void identicalPairedResultsAreInconclusiveWhenEvidenceIsTooSmall() {
         double[][] binary = {{1}, {0}, {1}, {1}, {0}};
@@ -93,8 +197,9 @@ class RegressionDetectorTest {
         }
         var result = detect(new double[0][0], new double[0][0], baseline, candidate,
                 List.of(new RegressionDetector.MetricConfig("latency", false, 5.0, false)));
-        assertEquals(RegressionDetector.Verdict.PASS, result.verdict());
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
         assertTrue(result.metrics().get(0).ciUpper() <= 5.0);
+        assertTrue(result.samplesNeeded() >= 70);
     }
 
     @Test
@@ -138,7 +243,7 @@ class RegressionDetectorTest {
         var result = detect(new double[0][0], new double[0][0], new double[0][0], new double[0][0],
                 List.of(new RegressionDetector.MetricConfig("quality", false, 0.05, true)));
         assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
-        assertEquals(2, result.samplesNeeded());
+        assertEquals(100, result.samplesNeeded());
         assertTrue(result.metrics().get(0).details().startsWith("No paired observations"));
     }
 
@@ -170,7 +275,8 @@ class RegressionDetectorTest {
         var lowerIsBetter = detect(new double[0][0], new double[0][0],
                 new double[][]{{1}, {2}, {3}, {4}}, new double[][]{{0}, {2}, {1}, {3}},
                 List.of(new RegressionDetector.MetricConfig("latency", false, 0.05, false)));
-        assertEquals(RegressionDetector.Verdict.PASS, lowerIsBetter.verdict());
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, lowerIsBetter.verdict());
+        assertTrue(lowerIsBetter.samplesNeeded() >= 96);
     }
 
     private RegressionDetector.DetectionResult detect(double[][] baselineBinary, double[][] candidateBinary,

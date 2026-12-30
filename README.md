@@ -10,6 +10,8 @@ The public showcase includes illustrative sample analysis. Private projects and 
 
 **LLMQ — LLM Quality Monitoring for Silent Regression Detection** helps teams compare paired model evaluations, quantify uncertainty, and apply explicit release gates. The Radar Atlas interface presents statistical evidence alongside each decision. Project owner: **Karkala Shiva Reddy**.
 
+**Worked local example:** Two runs evaluated the same 24 synthetic cases with the built-in mock provider. After the candidate was degraded, the comparison API returned `REGRESSION` for exact match and created a `REGRESSION_DETECTED` alert. This is a controlled local demonstration, not a live-provider benchmark. See [local setup](#local-setup) and [verification](#verification).
+
 ## Project status
 
 The public Vercel deployment is a frontend showcase with illustrative data; authenticated workflows require the local backend and MongoDB. Local checks passed frontend lint, 56 unit tests, the production build and all 96 fixture-backed functional cases across Chromium, Firefox and WebKit. An isolated Compose stack completed a real 24-item degraded mock-provider evaluation, produced a REGRESSION comparison and persisted a REGRESSION_DETECTED alert. Earlier GitHub Frontend CI and Docker Build passed on `501b7c4`, Backend CI passed on `2339e23`, and Vercel deployed `e2f010b`. These results apply to their stated revisions. Linux visual baselines, the 90+ mobile performance target and cloud backend operations remain open; see [verification details](docs/VERIFICATION.md).
@@ -18,7 +20,7 @@ The public Vercel deployment is a frontend showcase with illustrative data; auth
 
 - Organizes projects, datasets and versions, prompts, model configurations, evaluation runs, comparisons, quality gates, alerts and trends.
 - Compares paired observations with metric direction, practical tolerance, confidence intervals, and statistical evidence.
-- Uses paired methods, Holm correction for multiple comparisons, exact McNemar tests for binary paired outcomes, and seeded paired bootstrap intervals where appropriate.
+- Uses paired methods, Holm correction for multiple comparisons, exact McNemar tests and Tango score intervals for binary paired outcomes, and seeded paired bootstrap intervals for continuous outcomes.
 - Keeps “not statistically detected” separate from evidence of equivalence; insufficient evidence remains inconclusive.
 - Protects project-scoped resources and encrypts provider credentials at rest. Provider credential inputs are write-only in the API.
 - Uses synthetic sample data in the public landing-page analysis. It is explicitly illustrative and makes no model-provider request.

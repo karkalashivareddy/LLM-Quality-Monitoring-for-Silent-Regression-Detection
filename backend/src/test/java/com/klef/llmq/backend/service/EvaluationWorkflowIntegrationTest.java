@@ -20,6 +20,7 @@ import com.klef.llmq.backend.repository.TrendPointRepository;
 import com.klef.llmq.backend.repository.UserRepository;
 import com.klef.llmq.backend.support.AbstractIntegrationTest;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -110,6 +111,49 @@ class EvaluationWorkflowIntegrationTest extends AbstractIntegrationTest {
             Thread.sleep(25);
         } while (System.nanoTime() < trendDeadline);
         assertThat(trendPoints).hasSize(4);
+    }
+
+    @Test
+    void twoRealMockRunsProduceRegressionComparisonAndAlertThroughApi() throws Exception {
+        Instant now = Instant.now();
+        String projectId = UUID.randomUUID().toString();
+        String email = "regression-" + projectId + "@example.com";
+        User user = users.save(new User(User.newId(), email, passwordEncoder.encode("password123"),
+                Role.ADMIN, UserStatus.ACTIVE, now));
+        projects.save(new Project(projectId, "Regression " + projectId, "regression-" + projectId,
+                "integration workflow", now));
+        members.save(new ProjectMember(ProjectMember.newId(), projectId, user.getId(), Role.ADMIN, now));
+        String accessToken = login(email);
+        var dataset = datasets.create(projectId, "cases", "paired regression cases");
+        List<DatasetItem> items = new ArrayList<>();
+        for (int i = 0; i < 24; i++) {
+            items.add(new DatasetItem(null, null, "case " + i, MOCK_OUTPUT, "match exactly", List.of(), now));
+        }
+        var version = datasets.createVersion("test-user", projectId, dataset.getId(), "v1", items);
+        var prompt = prompts.create(projectId, "baseline", "Answer this: {{input}}", "paired prompt");
+        var model = models.create(projectId, "mock model", "mock", "mock-model", Map.of(), null);
+        var gate = gates.create(projectId, "exact-match gate", "paired exact match", 0.05, 0.8,
+                List.of(new MetricConfigRequest("exact_match", true, 0.05, true)));
+
+        EvalRun baseline = executeRun(projectId, version.getId(), prompt.getId(), model.getId(), accessToken);
+        mockProvider.setDegraded(true);
+        EvalRun candidate = executeRun(projectId, version.getId(), prompt.getId(), model.getId(), accessToken);
+        MvcResult comparisonResponse = mvc.perform(post("/api/v1/projects/" + projectId + "/comparisons")
+                        .header("Authorization", "Bearer " + accessToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "baselineRunId", baseline.getId(), "candidateRunId", candidate.getId(),
+                                "datasetVersionId", version.getId(), "gatePolicyId", gate.getId()))))
+                .andExpect(status().isCreated()).andReturn();
+        var report = objectMapper.readTree(comparisonResponse.getResponse().getContentAsString());
+        assertThat(report.get("verdict").asText()).isEqualTo("REGRESSION");
+        assertThat(report.get("metrics").get(0).get("decision").asText()).isEqualTo("REGRESSION");
+        MvcResult alertsResponse = mvc.perform(get("/api/v1/projects/" + projectId + "/alerts")
+                        .header("Authorization", "Bearer " + accessToken))
+                .andExpect(status().isOk()).andReturn();
+        var alertPage = objectMapper.readTree(alertsResponse.getResponse().getContentAsString());
+        assertThat(alertPage.get("content").isEmpty()).isFalse();
+        assertThat(alertPage.get("content").get(0).get("type").asText()).isEqualTo("REGRESSION_DETECTED");
     }
 
     @Test

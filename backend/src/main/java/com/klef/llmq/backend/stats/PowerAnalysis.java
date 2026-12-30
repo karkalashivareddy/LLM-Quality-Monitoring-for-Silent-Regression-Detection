@@ -146,7 +146,7 @@ public final class PowerAnalysis {
         return 0.9189385332046727 + (z + 0.5) * Math.log(t) - t + Math.log(sum);
     }
 
-    private static double normalQuantile(double p) {
+    static double normalQuantile(double p) {
         if (!Double.isFinite(p) || p <= 0.0 || p >= 1.0) {
             throw new IllegalArgumentException("Probability must be finite and in (0, 1)");
         }

@@ -1,6 +1,6 @@
 # Statistical decision rule
 
-Status: Phase 1 implementation contract; verify every behavior against the tests and API integration before release.
+Status: implemented local comparison rule; verify the final branch and API integration before release.
 
 ## Paired inputs and estimates
 
@@ -12,7 +12,7 @@ Status: Phase 1 implementation contract; verify every behavior against the tests
 
 - Holm adjustment sorts p-values, applies step-down factors, takes the cumulative maximum in sorted order, clips to one and restores original metric order. Adjusted p-values at or below alpha reject.
 - Paired continuous intervals bootstrap paired differences with the recorded seed and the documented discrete order-statistic percentile convention.
-- Binary mean-difference intervals use the distribution-free Hoeffding bound for differences in [-1, 1].
+- Binary candidate-minus-baseline intervals use the Tango (1998) paired-proportion score construction. Bisection inverts its statistic over [-1, 1], using lost and gained pair counts; the method is asymptotic and can undercover in some small samples.
 - Intervals use Bonferroni family alpha (`policy alpha / metric count`), while p-values use Holm. This gives an explicit familywise interval target for the configured metric family. The bootstrap's finite-sample coverage assumptions and limitations remain relevant.
 
 ## Gate outcomes
@@ -20,8 +20,8 @@ Status: Phase 1 implementation contract; verify every behavior against the tests
 - `REGRESSION` requires an adjusted significant test, a point estimate beyond the practical tolerance in the adverse direction, and the simultaneous interval wholly beyond that adverse tolerance.
 - `IMPROVEMENT` applies the corresponding significant and practical conditions in the beneficial direction.
 - `PASS` requires adequate evidence and a simultaneous interval that establishes noninferiority: lower bound at least negative tolerance for higher-is-better, or upper bound at most positive tolerance for lower-is-better.
-- A one-pair sample cannot pass. A continuous sample with zero observed variance cannot pass from a degenerate bootstrap interval. Any interval that overlaps the adverse tolerance boundary is `INCONCLUSIVE` unless a regression or improvement is established.
-- `samplesNeeded` is an estimate, not a guarantee. For binary data it uses the Hoeffding interval width. Continuous planning uses the documented normal approximation to paired-t power. `Integer.MAX_VALUE` means the required sample count could not be estimated from the observed data.
+- A binary one-pair sample cannot pass. Continuous noninferiority needs at least 100 paired observations with nonzero observed difference variance; its sample estimate includes that floor. This floor does not prevent a regression or improvement finding. A continuous sample with zero observed variance cannot pass from a degenerate bootstrap interval. Any interval that overlaps the adverse tolerance boundary is `INCONCLUSIVE` unless a regression or improvement is established.
+- `samplesNeeded` is an estimate, not a guarantee. For binary data it projects the observed lost/gained rates and searches for the smallest total count whose Tango interval meets the noninferiority bound. Continuous planning uses the documented normal approximation to paired-t power. `Integer.MAX_VALUE` means the required sample count could not be estimated from the observed data.
 
 ## Power planning limits
 

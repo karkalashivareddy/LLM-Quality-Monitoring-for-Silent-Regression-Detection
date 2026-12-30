@@ -1,10 +1,26 @@
 package com.klef.llmq.backend.stats;
 
 import org.junit.jupiter.api.Test;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class PairedBootstrapTest {
+
+    @Test
+    void twoPairsHavePoorPercentileCoverageUnderASymmetricNull() {
+        Random random = new Random(20261230L);
+        int covered = 0;
+        for (int trial = 0; trial < 2_000; trial++) {
+            double[] baseline = {0.0, 0.0};
+            double[] candidate = {random.nextGaussian(), random.nextGaussian()};
+            double[] interval = PairedBootstrap.bootstrapCi(baseline, candidate, 1_000, trial, 0.05);
+            if (interval[0] <= 0.0 && interval[1] >= 0.0) covered++;
+        }
+        double coverage = covered / 2_000.0;
+        System.out.printf(java.util.Locale.ROOT, "two-pair bootstrap null coverage=%.4f%n", coverage);
+        assertTrue(coverage < 0.75, "A two-pair percentile interval must not be treated as nominal coverage");
+    }
 
     @Test
     void bootstrapCiIdenticalArrays() {

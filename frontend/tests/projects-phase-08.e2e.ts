@@ -68,6 +68,7 @@ test("Phase 08 Projects collection and creation use synthetic fixtures", async (
   await page.goForward();
   await expect(page).toHaveURL(`/projects/${first.id}`);
   await page.goto("/projects");
+  await expect(cards).toHaveCount(3);
 
   collection = [first];
   await page.reload();

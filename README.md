@@ -18,7 +18,7 @@ The public Vercel deployment is a frontend showcase with illustrative data; auth
 
 - Organizes projects, datasets and versions, prompts, model configurations, evaluation runs, comparisons, quality gates, alerts and trends.
 - Compares paired observations with metric direction, practical tolerance, confidence intervals, and statistical evidence.
-- Uses paired methods, Holm correction for multiple comparisons, exact McNemar tests for binary paired outcomes, and seeded paired bootstrap intervals where appropriate.
+- Uses paired methods, Holm correction for multiple comparisons, exact McNemar tests and Tango score intervals for binary paired outcomes, and seeded paired bootstrap intervals for continuous outcomes.
 - Keeps “not statistically detected” separate from evidence of equivalence; insufficient evidence remains inconclusive.
 - Protects project-scoped resources and encrypts provider credentials at rest. Provider credential inputs are write-only in the API.
 - Uses synthetic sample data in the public landing-page analysis. It is explicitly illustrative and makes no model-provider request.

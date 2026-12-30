@@ -2,11 +2,11 @@
 
 ![Radar Atlas engraved observatory](frontend/public/art/living-atlas-hero.webp)
 
-[Explore the public frontend showcase](https://llm-quality-monitoring-for-silent-r.vercel.app/) · [Local setup](#local-setup) · [Methodology](docs/METHODOLOGY.md)
+[Local setup](#local-setup) · [Methodology](docs/METHODOLOGY.md)
 
 [![Frontend CI](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/frontend.yml/badge.svg)](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/frontend.yml) [![Backend CI](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/backend.yml/badge.svg)](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/backend.yml) [![Docker Build](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/docker.yml/badge.svg)](https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection/actions/workflows/docker.yml)
 
-The public showcase includes illustrative sample analysis. Private projects and evaluation execution require the local backend and MongoDB.
+The public landing page contains a labelled illustrative statistical example. Projects and evaluations run locally with the Spring Boot API and MongoDB.
 
 **LLMQ — LLM Quality Monitoring for Silent Regression Detection** helps teams compare paired model evaluations, quantify uncertainty, and apply explicit release gates. The Radar Atlas interface presents statistical evidence alongside each decision. Project owner: **Karkala Shiva Reddy**.
 
@@ -14,7 +14,7 @@ The public showcase includes illustrative sample analysis. Private projects and 
 
 ## Project status
 
-The public Vercel deployment is a frontend showcase with illustrative data; authenticated workflows require the local backend and MongoDB. Local checks passed frontend lint, 56 unit tests, the production build and all 96 fixture-backed functional cases across Chromium, Firefox and WebKit. An isolated Compose stack completed a real 24-item degraded mock-provider evaluation, produced a REGRESSION comparison and persisted a REGRESSION_DETECTED alert. Earlier GitHub Frontend CI and Docker Build passed on `501b7c4`, Backend CI passed on `2339e23`, and Vercel deployed `e2f010b`. These results apply to their stated revisions. Linux visual baselines, the 90+ mobile performance target and cloud backend operations remain open; see [verification details](docs/VERIFICATION.md).
+The supported distribution is this GitHub repository and the local Docker Compose stack. Earlier test results are revision scoped in [verification](docs/VERIFICATION.md); final release checks are tracked in [the release checklist](RELEASE_CHECKLIST.md).
 
 ## What it does
 
@@ -23,7 +23,7 @@ The public Vercel deployment is a frontend showcase with illustrative data; auth
 - Uses paired methods, Holm correction for multiple comparisons, exact McNemar tests and Tango score intervals for binary paired outcomes, and seeded paired bootstrap intervals for continuous outcomes.
 - Keeps “not statistically detected” separate from evidence of equivalence; insufficient evidence remains inconclusive.
 - Protects project-scoped resources and encrypts provider credentials at rest. Provider credential inputs are write-only in the API.
-- Uses synthetic sample data in the public landing-page analysis. It is explicitly illustrative and makes no model-provider request.
+- Uses synthetic sample data in the local landing-page analysis. It is explicitly illustrative and makes no model-provider request.
 
 ## Screenshots
 
@@ -130,13 +130,13 @@ npm run build
 npm audit --audit-level=low
 
 # fixture-backed functional browser suite (starts a fresh local test server)
-npm run test:e2e:functional -- --project=chromium --workers=1
+npm run test:e2e:functional -- --workers=1
 
 # visual browser suite, reviewed separately against platform baselines
 npm run test:e2e:visual -- --project=chromium --workers=1
 ```
 
-Playwright covers Chromium, Firefox and WebKit. The exact final results, browser capture inventory, container digests and limitations belong in the release ledger, not inferred from these commands.
+Playwright covers Chromium, Firefox and WebKit. The current local candidate passed 323 backend tests, 55 frontend unit tests, 96 three-browser functional cases and four reviewed Windows Chromium visual cases. See [revision-scoped verification](docs/VERIFICATION.md) for container digests, security results, controlled performance measurements and limitations. Remote release CI remains pending.
 
 ## Security and operations
 
@@ -152,7 +152,7 @@ A comparison is built from paired baseline/candidate observations. Metric direct
 
 ## Limitations
 
-Local tests and synthetic-container rehearsals do not validate production secret stores, customer data handling, production ingress/proxy configuration, backup systems, a real browser at native 200% zoom, or a human screen-reader audit. See the release ledger for each gate’s status and evidence.
+Local tests and synthetic-container rehearsals do not validate production secret stores, customer data handling, production ingress/proxy configuration, or a human screen-reader audit. An isolated backup and restore check and a manual Chrome 200% zoom review were completed; user-managed backup operations remain environment specific. See the [release checklist](RELEASE_CHECKLIST.md) for each gate’s status and evidence.
 
 ## Project documentation
 

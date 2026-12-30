@@ -15,7 +15,7 @@ flowchart LR
     Runner --> Provider[Provider adapter]
     Provider --> Mock[Mock provider]
     Provider --> Compatible[OpenAI-compatible HTTP provider]
-    Runner --> Metrics[Metric registry and judge pipeline]
+    Runner --> Metrics[Registered deterministic metrics]
     Services --> Detector[Paired regression detector]
     Detector --> Stats[Pure Java statistics]
 ```
@@ -31,7 +31,7 @@ The deployed application shape is a Spring Boot backend, React/Vite frontend, an
 | `service` | Auth, project, dataset, prompt, model config, evaluation run, snapshot, comparison, gate, alert, and trend operations. |
 | `executor` | Asynchronous run execution, provider invocation, metric recording, cancellation/progress events and SSE attachment. |
 | `provider` | Explicit mock provider and OpenAI-compatible provider adapter. Live provider connectivity is not enabled by the model test endpoint. |
-| `metrics` and `judge` | Metric implementations/registry and judge implementations. Judge output is parsed as structured data; model output remains untrusted input. |
+| `metrics` and `judge` | Deterministic metric registry used by normal runs; separate judge implementations and calibration fixtures are present but not a supported normal-run judge pipeline. |
 | `stats` and `detect` | Statistical calculations and regression classification. These packages are pure Java and do not use Spring or persistence. |
 | `repository` and `domain` | Spring Data MongoDB repositories and persisted entities. Mongo documents include project identifiers used by project-scoped access paths. |
 | `observability` | Correlation identifiers, application logging and Actuator integration. |
@@ -57,13 +57,13 @@ The comparison path matches observations by dataset item. Binary metrics use pai
 
 The frontend uses React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Radix-based components, Motion and Recharts. `src/App.tsx` defines the routes; the shared layout provides project navigation and page framing; `src/api/client.ts` and `src/api/hooks.ts` integrate with the backend. Access tokens are held in application memory and refresh requests include credentials for the HttpOnly cookie.
 
-The current product visual direction is Radar Atlas: parchment, forest green, brass and engraved scientific artwork. Browser evidence is captured for selected routes and workflows, but it does not amount to complete visual acceptance, a full native-zoom check or human screen-reader verification; see the release readiness report.
+The current product visual direction is Radar Atlas: parchment, forest green, brass and engraved scientific artwork. Browser evidence covers selected routes and workflows, including the owner's manual Chrome 200% zoom review of landing, sign-in, dashboard and comparison report. Human screen-reader verification remains outside this evidence; see [verification](VERIFICATION.md).
 
 ## Security boundaries
 
 - Password hashing uses Spring Security Argon2 encoder; authenticated API access uses JWTs and rotating refresh cookies.
 - Project resources use project membership and role checks at controller/service boundaries. Auth/BOLA tests cover selected paths, not every route.
-- Model `apiKey` is write-only in model request/response DTOs and is encrypted before persistence. Existing persisted records have not been audited/migrated for plaintext credentials; key rotation is not implemented.
+- Model `apiKey` is write-only in model request/response DTOs and is encrypted before persistence. Provider credential rotation has a dedicated service and integration test; existing installations must still verify their stored data and keys.
 - Provider base URLs pass an SSRF guard; OpenAI-compatible HTTP redirects are disabled and a response timeout is configured. DNS rebinding and deployment proxy behavior remain unverified.
 - Case inputs, provider outputs, and judge evidence are untrusted. The judge is not granted tools.
 - No security penetration test or production secret-store integration has been completed.

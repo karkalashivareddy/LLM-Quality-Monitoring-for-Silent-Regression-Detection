@@ -37,3 +37,57 @@ jobs:
           tags: llmq-frontend:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  runtime-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure disposable local stack
+        run: |
+          echo "JWT_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+          echo "CRYPTO_MASTER_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          echo "BOOTSTRAP_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          echo "BOOTSTRAP_ADMIN_EMAIL=ci-admin@example.test" >> "$GITHUB_ENV"
+          echo "BOOTSTRAP_ADMIN_ENABLED=true" >> "$GITHUB_ENV"
+          echo "LLMQ_FRONTEND_PORT=18080" >> "$GITHUB_ENV"
+          echo "LLMQ_BACKEND_PORT=18081" >> "$GITHUB_ENV"
+          echo "LLMQ_MONGO_PORT=18017" >> "$GITHUB_ENV"
+      - name: Build and start stack
+        run: docker compose up --build -d --wait
+      - name: Verify authenticated runtime and persistence
+        run: |
+          node --input-type=module <<'NODE'
+          const base = 'http://127.0.0.1:18080';
+          const home = await fetch(base);
+          if (!home.ok) throw new Error(`Frontend HTTP ${home.status}`);
+          const denied = await fetch(`${base}/api/v1/projects`);
+          if (denied.status !== 401 && denied.status !== 403) throw new Error(`Protected route HTTP ${denied.status}`);
+          const login = await fetch(`${base}/api/v1/auth/login`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email: process.env.BOOTSTRAP_ADMIN_EMAIL, password: process.env.BOOTSTRAP_ADMIN_PASSWORD})
+          });
+          if (!login.ok) throw new Error(`Admin login HTTP ${login.status}`);
+          const body = await login.json();
+          const token = body.accessToken ?? body.access_token;
+          if (!token) throw new Error('Admin login returned no access token');
+          const me = await fetch(`${base}/api/v1/me`, {headers: {Authorization: `Bearer ${token}`}});
+          if (!me.ok) throw new Error(`Authenticated /me HTTP ${me.status}`);
+          console.log('Frontend, protected route, login and /me passed');
+          NODE
+          export BOOTSTRAP_ADMIN_ENABLED=false
+          docker compose up -d --force-recreate --wait backend
+          node --input-type=module <<'NODE'
+          const response = await fetch('http://127.0.0.1:18080/api/v1/auth/login', {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email: process.env.BOOTSTRAP_ADMIN_EMAIL, password: process.env.BOOTSTRAP_ADMIN_PASSWORD})
+          });
+          if (!response.ok) throw new Error(`Login after restart HTTP ${response.status}`);
+          console.log('MongoDB account persisted after backend restart');
+          NODE
+      - name: Capture failure logs
+        if: failure()
+        run: docker compose logs --no-color --tail=100
+      - name: Stop stack without removing data volume
+        if: always()
+        run: docker compose down

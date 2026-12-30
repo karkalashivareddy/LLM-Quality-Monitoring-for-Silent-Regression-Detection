@@ -59,8 +59,6 @@ jobs:
             sleep 2
           done
           
-          sleep 5
-          
           echo "Initializing replica set..."
           docker exec llmq-ci-mongo mongosh --quiet --eval "
             try {
@@ -76,13 +74,14 @@ jobs:
           "
           
           for i in {1..30}; do
-            if docker exec llmq-ci-mongo mongosh --quiet --eval "rs.status().ok" 2>/dev/null | grep -q 1; then
-              echo "Replica set is ready"
+            if docker exec llmq-ci-mongo mongosh --quiet --eval "db.hello().isWritablePrimary" 2>/dev/null | grep -q true; then
+              echo "Replica-set primary is ready"
               break
             fi
             echo "Waiting for replica set... ($i/30)"
             sleep 2
           done
+          docker exec llmq-ci-mongo mongosh --quiet --eval "if (!db.hello().isWritablePrimary) quit(1)"
 
       - name: Generate ephemeral test encryption key
         run: echo "CRYPTO_MASTER_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"

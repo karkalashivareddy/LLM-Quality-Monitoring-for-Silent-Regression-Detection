@@ -12,7 +12,6 @@ const client = vi.hoisted(() => ({
   clearSessionData: vi.fn(async () => {}),
 }));
 
-vi.mock("@/config/showcase", () => ({ frontendShowcase: false }));
 vi.mock("@/api/client", () => ({
   getAccessToken: client.getAccessToken,
   refreshAccessToken: client.refreshAccessToken,

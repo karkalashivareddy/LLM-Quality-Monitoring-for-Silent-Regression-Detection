@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Copy, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { AtlasIllustration } from "@/components/atlas-illustration";
-import { frontendShowcase } from "@/config/showcase";
 
 const repoUrl = "https://github.com/karkalashivareddy/LLM-Quality-Monitoring-for-Silent-Regression-Detection";
 
@@ -47,7 +46,6 @@ export function LoginPage() {
   const [copyMessage, setCopyMessage] = useState("");
 
   useEffect(() => {
-    if (frontendShowcase) return;
     if (!/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) || typeof fetch !== "function") return;
     const controller = new AbortController();
     void fetch("/local-demo.json", { cache: "no-store", signal: controller.signal })
@@ -103,12 +101,6 @@ export function LoginPage() {
         <section className="atlas-login__form" aria-labelledby="login-heading">
           <h2 id="login-heading" className="atlas-login__title">Sign in</h2>
           <p className="mt-3 max-w-[28rem] text-base leading-relaxed text-muted-foreground">Access your quality monitoring workspace. Accounts are created by an administrator.</p>
-          {frontendShowcase ? (
-            <div className="mt-5 space-y-3 text-base leading-relaxed text-muted-foreground">
-              <p>This public site shows illustrative sample analysis. Sign-in is available with the local backend and MongoDB stack.</p>
-              <p><Link to="/#evidence-field" className="font-semibold text-primary underline underline-offset-4">Explore the sample analysis</Link>.</p>
-            </div>
-          ) : (<>
           <form onSubmit={handleSubmit} className="mt-5" aria-label="Sign in" aria-busy={loading}>
             <div className="mt-1.5 space-y-1.5">
               <label htmlFor="email" className="text-sm font-semibold">Email address</label>
@@ -183,8 +175,7 @@ export function LoginPage() {
               <p className="text-sm text-muted-foreground">Want to inspect the method first? <Link to="/#evidence-field" className="font-semibold text-primary underline underline-offset-4">Explore the illustrative sample analysis</Link>.</p>
             )}
           </div>
-          </>)}
-          <p className="mt-5 flex items-center gap-2.5 text-sm font-medium text-muted-foreground"><ShieldCheck className="size-5 text-primary" aria-hidden="true" />{frontendShowcase ? "Illustrative public showcase" : "Secure workspace access"}</p>
+          <p className="mt-5 flex items-center gap-2.5 text-sm font-medium text-muted-foreground"><ShieldCheck className="size-5 text-primary" aria-hidden="true" />Secure workspace access</p>
         </section>
         <div className="atlas-login__old-art" aria-hidden="true">
           <div className="max-w-[38rem]">

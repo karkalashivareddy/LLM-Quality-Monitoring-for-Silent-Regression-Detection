@@ -65,3 +65,6 @@ tmp/
 /artifacts/
 backend/.jqwik-database
 docs/qa/**/*.spdx.json
+docs/qa/
+*.bak
+backend/test-output.txt

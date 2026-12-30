@@ -1,204 +1,40 @@
-# User Guide
+﻿# LLMQ user guide
 
-## Getting Started
+LLMQ runs as a local self-hosted stack. Follow [local setup](DEV_SETUP.md) to create the initial administrator and start MongoDB, the API and the frontend. Sign in at `/login`. Accounts are provisioned by an administrator; there is no public registration or invitation flow.
 
-### 1. Create Your First Project
+## Projects and access
 
-1. Sign in at `/login`
-2. Click **"New Project"**
-3. Enter name and description
-4. You're now the **Admin** of this project
+Administrators can create projects. Project membership controls access to datasets, prompts, model configurations, runs, comparisons, gates, alerts and trends. `ADMIN` and `EDITOR` members can create and execute evaluations; `VIEWER` members have read access. Server-side authorization is authoritative even if a control is hidden in the interface. The [API contract](docs/API_CONTRACT.md) describes mapped operations.
 
-### 2. Add Team Members
+## Prepare an evaluation
 
-1. Open your project
-2. Go to **Settings → Members**
-3. Click **"Add Member"**
-4. Enter email and assign role:
-   - **Admin**: Full access, manage members
-   - **Editor**: Create/edit datasets, prompts, models, runs
-   - **Viewer**: Read-only access
+1. Create a project and a dataset. Add a dataset version with case inputs and expected outputs. The dataset page can preview CSV import.
+2. Create a prompt template. `{{input}}` inserts the dataset item's input.
+3. Create a model configuration. Choose the deterministic `mock` provider for an offline, reproducible run. The optional OpenAI-compatible adapter requires an explicitly configured endpoint and credential; provider calls may incur cost.
+4. Create a run using a dataset version, prompt version and model configuration. Execute it and monitor the run detail and progress. Completed item scores are persisted with the run snapshot.
 
-## Datasets
+The executor has a bounded queue and supports cancellation. Failed or incomplete runs are not eligible as completed comparison inputs. Provider calls may happen at least once after restart recovery; use an isolated test provider when rehearsing.
 
-### Creating a Dataset
+## Compare paired runs
 
-1. In your project, click **"Datasets"** tab
-2. Click **"New Dataset"**
-3. Enter name and description
+Choose distinct completed baseline and candidate runs from the same project and dataset version. Both runs must contain the same scored dataset items. Select an enabled gate policy or use the project default. The report records per-metric direction, paired sample count, interval, p-value, Holm adjustment, practical tolerance and verdict.
 
-### Adding Versions
+- `REGRESSION` means the evidence supports degradation under the configured policy.
+- `IMPROVEMENT` means the evidence supports improvement.
+- `PASS` requires the policy's noninferiority evidence; absence of a significant regression alone is insufficient.
+- `INCONCLUSIVE` means the data do not support a release conclusion, including insufficient or degenerate evidence.
 
-1. Open a dataset
-2. Click **"New Version"**
-3. Add items (or import CSV/JSON):
-   - **Input**: The prompt sent to the model
-   - **Expected Output**: Ground truth answer
-   - **Rubric**: Evaluation criteria (optional)
-   - **Tags**: Filtering/grouping (optional)
+Binary metrics use exact McNemar testing and a Tango paired score interval. Continuous metrics use a seeded paired bootstrap and a 100 non-degenerate-pair minimum for PASS. These intervals have documented small-sample and distributional limits; read [the methodology](docs/METHODOLOGY.md) before using a verdict for a consequential decision.
 
-### Locking Versions
+## Gates, alerts and trends
 
-Once a version is used in evaluations, lock it to prevent changes:
-1. Open version details
-2. Click **"Lock Version"**
-
-## Prompts
-
-### Managing Prompts
-
-1. Click **"Prompts"** tab
-2. Create versioned prompt templates
-3. Use `{{input}}` placeholder for dataset items
-
-### Example
-```markdown
-You are a helpful assistant. Answer the question based on context.
-
-Context: {{input.context}}
-Question: {{input.question}}
-Answer:
-```
-
-## Models
-
-### Adding Model Configurations
-
-1. Click **"Models"** tab
-2. Click **"New Model"**
-3. Fill in:
-   - **Provider**: openai, anthropic, mock, custom
-   - **Model**: gpt-4, claude-3, etc.
-   - **Parameters**: temperature, max_tokens, etc.
-   - **API Key**: Encrypted at rest (write-only in UI)
-
-### Mock Provider
-Use the **Mock Provider** for testing:
-- Deterministic responses by seed
-- Switchable "degraded" mode for demos
-
-## Running Evaluations
-
-### Creating a Run
-
-1. Click **"Runs"** tab
-2. Click **"New Run"**
-3. Select:
-   - Dataset version
-   - Prompt version
-   - Model config
-
-### Executing
-
-1. Open the run
-2. Click **"Execute"** → starts async evaluation
-3. Watch real-time progress via SSE
-4. Results appear as items complete
-
-### Run Statuses
-- **PENDING**: Created, not started
-- **RUNNING**: Currently executing
-- **COMPLETED**: All items done
-- **FAILED**: Errors occurred
-
-## Comparisons
-
-### Creating a Comparison
-
-1. Click **"Comparisons"** tab
-2. Click **"New Comparison"**
-3. Select:
-   - **Baseline Run**: Reference run
-   - **Candidate Run**: New run to test
-   - **Dataset Version**: Must match both runs
-   - **Gate Policy**: Optional quality thresholds
-
-### Understanding Results
-
-The verdict is one of:
-- **PASS**: No significant regressions
-- **REGRESSION**: Statistically significant degradation
-- **IMPROVEMENT**: Statistically significant improvement
-- **INCONCLUSIVE**: Underpowered — need more samples
-
-Each metric shows:
-- Baseline vs candidate values
-- Difference with 95% CI
-- p-value (adjusted by Holm-Bonferroni)
-- Practical significance flag
-
-## Gates & Alerts
-
-### Creating Gate Policies
-
-1. Click **"Gates"** tab
-2. Click **"New Gate"**
-3. Define:
-   - **Alpha**: Significance level (default 0.05)
-   - **Target Power**: Statistical power (default 0.8)
-   - **Metrics**: Per-metric thresholds
-
-### Alerts
-
-When a gate fails:
-- Alert appears in **Alerts** tab
-- Severity: INFO / WARNING / CRITICAL
-- Click to acknowledge
-- Webhook notifications (configured per gate)
-
-## Trends
-
-View metric trends over time:
-1. Click **"Trends"** tab
-2. Select metric
-3. See timeline with EWMA smoothing
-
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl+K` | Command palette |
-| `Esc` | Close modal/dropdown |
-| `Tab` | Next focusable element |
-| `Shift+Tab` | Previous focusable element |
-| `Enter` | Activate button/link |
-| `Space` | Toggle checkbox |
-
-## Accessibility
-
-- WCAG AA compliant
-- Full keyboard navigation
-- Screen reader compatible
-- High contrast mode support
-- Reduced motion respected
-
-## Demo Mode
-
-Click **"Watch Live Demo"** on landing page to see:
-1. Healthy baseline run
-2. Silent degradation injection
-3. Regression detection
-4. Gate failure & alert
+Gate policies set alpha, target power, metric direction and tolerance. A regression comparison can create an in-app alert. Open Alerts to inspect and acknowledge it. Trends show persisted metric history after completed evaluations. Alert webhooks and a CI exit-code command are not implemented.
 
 ## Troubleshooting
 
-### Run Stuck in RUNNING
-- Check backend logs: `docker compose logs backend`
-- Ensure provider API keys are valid
-- Check SSE connection in browser DevTools
+- If sign-in fails, verify the local API and MongoDB health with `docker compose ps`, then check the backend logs. An existing account is not reset by administrator bootstrap.
+- If a run fails, inspect the run and item statuses, provider configuration and backend logs. A failed item is never silently excluded from a comparison.
+- If a comparison is inconclusive, inspect matched pair counts, confidence bounds, tolerance and sample guidance. Larger datasets may help, but no fixed size guarantees a conclusion.
+- If a page shows access denied, confirm both account role and project membership with the administrator.
 
-### Comparison Shows INCONCLUSIVE
-- Increase dataset size
-- Check power analysis for samples needed
-- Verify both runs used identical dataset version
-
-### Alert Not Firing
-- Verify gate policy is enabled
-- Check gate metrics match run metrics
-- Ensure webhook URL passes SSRF guard
-
-## Support
-
-- **Documentation**: This guide + [DEV_SETUP.md](DEV_SETUP.md)
-- **API Reference**: Swagger UI at `/swagger-ui.html`
-- **Issues**: GitHub Issues
+Production-profile API documentation is disabled. Local API details are in [the contract](docs/API_CONTRACT.md); release evidence and limits are in [verification](docs/VERIFICATION.md) and [known limitations](docs/KNOWN_LIMITATIONS.md).

@@ -1,12 +1,10 @@
-import { lazy, useLayoutEffect } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
-import { Toaster } from "@/components/ui/toaster";
 import { queryClient } from "@/api/client";
 import { AuthProvider } from "@/contexts/auth";
 import { useAuth } from "@/contexts/use-auth";
 import { ThemeProvider } from "@/contexts/theme";
-import { Layout } from "@/components/layout/Layout";
 import { PageSkeleton, SuspenseBoundary } from "@/components/SuspenseBoundary";
 
 const LoginPage = lazy(() => import("@/pages/login").then((module) => ({ default: module.LoginPage })));
@@ -28,6 +26,8 @@ const AlertPage = lazy(() => import("@/pages/alert").then((module) => ({ default
 const AlertsPage = lazy(() => import("@/pages/alert").then((module) => ({ default: module.AlertsPage })));
 const LandingPage = lazy(() => import("@/pages/landing").then((module) => ({ default: module.LandingPage })));
 const NotFoundPage = lazy(() => import("@/pages/not-found").then((module) => ({ default: module.NotFoundPage })));
+const Layout = lazy(() => import("@/components/layout/Layout").then((module) => ({ default: module.Layout })));
+const Toaster = lazy(() => import("@/components/ui/toaster").then((module) => ({ default: module.Toaster })));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -42,7 +42,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
       </div>
     </main>
   );
-  return user ? <>{children}</> : <Navigate to="/login" replace />;
+  return user ? <>{children}<Suspense fallback={null}><Toaster /></Suspense></> : <Navigate to="/login" replace />;
 }
 
 function RouteScrollReset() {
@@ -100,7 +100,6 @@ export default function App() {
           <BrowserRouter>
             <RouteScrollReset />
             <AppRoutes />
-            <Toaster />
           </BrowserRouter>
         </AuthProvider>
       </ThemeProvider>

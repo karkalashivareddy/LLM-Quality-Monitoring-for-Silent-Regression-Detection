@@ -15,7 +15,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@v4
@@ -47,13 +47,13 @@ jobs:
         working-directory: ./frontend
         run: npm run build
 
-      - name: Install Chromium
+      - name: Install browser engines
         working-directory: ./frontend
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Functional browser tests
         working-directory: ./frontend
-        run: npm run test:e2e:functional -- --project=chromium --workers=1
+        run: npm run test:e2e:functional -- --workers=1
 
       - name: Upload browser failure artifacts
         if: failure()

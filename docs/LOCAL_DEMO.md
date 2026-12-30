@@ -1,13 +1,13 @@
 # Disposable local demo workspace
 
-The public Vercel site is a frontend showcase. Its sample analysis is illustrative and does not have a hosted private-workspace backend. A full demo login is available only after provisioning the separate local Compose stack described here.
+The landing-page sample analysis is illustrative. This optional disposable local Compose workspace uses the normal authenticated backend.
 
 ## Scope and safeguards
 
 - The provisioning utility accepts only `mongodb://127.0.0.1:39017/llmq?directConnection=true` and checks the disposable bootstrap administrator, the single seeded project, and the project's name and description before writing.
 - The created account has account role `VIEWER` and project membership `VIEWER`. The normal authentication API verifies its password. The provisioner also checks that project creation and model-configuration writes return `403`.
 - The project uses deterministic mock-provider results. The viewer cannot execute evaluations, change provider credentials, acknowledge alerts, or delete the project through the project-scoped APIs.
-- The generated credential file is `frontend/public/local-demo.json`. It is ignored by Git and appears only in a locally rebuilt frontend. Do not include it in a source archive or deploy it to the public Vercel showcase.
+- The generated credential file is `frontend/public/local-demo.json`. It is ignored by Git and appears only in a locally rebuilt frontend. Do not include it in a source archive or distributed frontend image.
 - The repository Compose configuration binds the demo frontend, API and MongoDB ports to `127.0.0.1`; keep those loopback bindings when you create local overrides.
 
 ## Reproduce

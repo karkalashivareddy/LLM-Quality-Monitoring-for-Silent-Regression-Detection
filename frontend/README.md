@@ -1,32 +1,7 @@
-# React + TypeScript + Vite
+﻿# LLMQ frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React, TypeScript and Vite implement the Radar Atlas interface. Protected routes use the local Spring Boot API and refresh-cookie session recovery. The landing page contains a labelled illustrative statistical example.
 
-Currently, two official plugins are available:
+From this directory, run `npm ci`, then `npm run dev` for local Vite development. Set `VITE_DEV_API_TARGET` if the backend is not at `http://127.0.0.1:8080`. Run `npm run lint`, `npx tsc --noEmit`, `npm test`, and `npm run build` before release. The fixture-backed browser matrix is `npm run test:e2e:functional`; the visual suite has separate reviewed baselines.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`public/local-demo.json` contains disposable local credentials when the optional local review utility provisions them. It is Git ignored, and the production build rejects the file. Never include it in a distributed frontend image.

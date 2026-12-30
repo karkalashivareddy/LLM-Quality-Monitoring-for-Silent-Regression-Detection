@@ -44,7 +44,7 @@ npm run test:e2e -- --workers=2
 
 For a frontend-only preview, run `npm.cmd run dev -- --host 127.0.0.1 --port 4173` from `frontend/` and open `http://127.0.0.1:4173/`. The public landing and illustrative sample analysis work without the backend. Sign-in and private routes require the local API and MongoDB replica set. An optional disposable, restricted viewer account is documented in [local demo access](docs/LOCAL_DEMO.md).
 
-The hosted Vercel frontend builds with `npm run build:showcase` (Vite `showcase` mode). That mode makes no authentication requests and presents the sign-in page as guidance to the local stack. The ordinary `npm run build` and Docker build retain refresh-cookie session recovery. Every production build fails if `frontend/public/local-demo.json` exists, because Vite would otherwise copy that local credential file into `dist/`.
+The Vite development and Docker builds use the local API and retain refresh-cookie session recovery. Every production build fails if `frontend/public/local-demo.json` exists, because Vite would otherwise copy that local credential file into `dist/`.
 
 On Windows, use `npm.cmd` and `.\mvnw.cmd` if PowerShell script execution prevents invoking `npm` or `./mvnw`. Maven requires a writable local repository. Browser tests require the matching Playwright browsers and Docker-backed backend tests require a running Docker Engine. Record fresh verification results in the [release-readiness record](docs/VERIFICATION.md).
 

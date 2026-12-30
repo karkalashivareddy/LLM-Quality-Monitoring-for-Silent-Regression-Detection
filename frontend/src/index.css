@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 :root { --atlas-hero-image: url("/art/living-atlas-hero.webp"); }
-@media (max-width: 800px) { :root { --atlas-hero-image: url("/art/living-atlas-hero-mobile.webp"); } }
+:root { --atlas-botanical-image: url("/art/living-atlas-botanicals.webp"); }
+@media (max-width: 800px) { :root { --atlas-hero-image: url("/art/living-atlas-hero-mobile.webp"); --atlas-botanical-image: url("/art/living-atlas-botanicals-mobile.webp"); } }
 
 @theme {
   --color-background: hsl(var(--background));
@@ -613,7 +614,7 @@
 .atlas-evidence::before { position:absolute; inset:-45% -20% auto 38%; width:70%; height:125%; content:''; pointer-events:none; opacity:.25; background:radial-gradient(ellipse at center,#fff 0%,#fff9ed44 33%,transparent 65%); transform:translateX(var(--atlas-x,0px)); transition:transform 300ms; }
 .atlas-evidence > * { position:relative; }
 .atlas-evidence-field__measure { position:relative; isolation:isolate; }
-.atlas-evidence-field__measure::after { position:absolute; bottom:0; left:0; z-index:-1; width:100%; height:310px; content:''; background:url('/art/living-atlas-botanicals.webp') left bottom / contain no-repeat; opacity:.45; pointer-events:none; }
+.atlas-evidence-field__measure::after { position:absolute; bottom:0; left:0; z-index:-1; width:100%; height:310px; content:''; background:var(--atlas-botanical-image) left bottom / contain no-repeat; opacity:.45; pointer-events:none; }
 @keyframes atlas-instrument-arrive { from { opacity:.55; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
 @supports (animation-timeline:view()) { .atlas-evidence-field__heading img { animation:atlas-instrument-arrive linear both; animation-timeline:view(); animation-range:entry 0% entry 45%; } }
 @media(max-width:800px) { .atlas-landscape { overflow:visible; margin-bottom:136px; } .atlas-evidence { bottom:-122px; } .atlas-lake-control { left:8%; bottom:5%; } .atlas-evidence-field__heading { position:relative; } .atlas-evidence-field__heading img { position:absolute; right:0; bottom:0; width:115px; opacity:.22; pointer-events:none; } .atlas-evidence-field__heading > div { width:100%; } .atlas-evidence-field__measure::after { display:none; } }
@@ -644,11 +645,11 @@
 @media(max-width:700px) { .atlas-models-header { min-height:125px; padding:18px; background:url('/art/model-calibration.svg') right 14px top 15px / 90px auto no-repeat,#fff9ed; }.atlas-models-header p:not(.editorial-kicker) { max-width:230px; } }
 @media(max-width:550px) { .atlas-model-list__heading { align-items:flex-start; flex-direction:column; } }
 .atlas-sidebar > div:first-child { position:relative; isolation:isolate; overflow:hidden; }
-.atlas-sidebar > div:first-child::before { position:absolute; z-index:-1; right:-31px; top:-49px; width:140px; height:140px; content:''; background:url('/art/living-atlas-botanicals.webp') center / contain no-repeat; opacity:.38; transform:rotate(-70deg); pointer-events:none; }
+.atlas-sidebar > div:first-child::before { position:absolute; z-index:-1; right:-31px; top:-49px; width:140px; height:140px; content:''; background:var(--atlas-botanical-image) center / contain no-repeat; opacity:.38; transform:rotate(-70deg); pointer-events:none; }
 @media(max-width:700px) { .atlas-projects-header { min-height:190px; padding:20px; } .atlas-projects-header::before { background-size:auto 100%; opacity:.35; } .atlas-projects-header::after { background:#fff9edbb; } }
 
 #capabilities { position:relative; isolation:isolate; overflow:hidden; padding:26px 0; background:#f7efdf; border-color:#a48a5d; }
-#capabilities::before { position:absolute; z-index:-1; left:-80px; bottom:-90px; width:250px; height:250px; content:''; background:url('/art/living-atlas-botanicals.webp') center / contain no-repeat; opacity:.22; transform:scaleX(-1); pointer-events:none; }
+#capabilities::before { position:absolute; z-index:-1; left:-80px; bottom:-90px; width:250px; height:250px; content:''; background:var(--atlas-botanical-image) center / contain no-repeat; opacity:.22; transform:scaleX(-1); pointer-events:none; }
 #capabilities article { padding:18px 24px; border-color:#c7b797; }
 #capabilities article h3 { color:#102d20; font-style:italic; font-weight:500; }
 @media(max-width:800px) { .atlas-evidence-field__heading img { display:none; } }
@@ -813,7 +814,7 @@
 
 /* Entry panel proportions echo the framed paper in the approved sign-in. */
 .atlas-login__form { position:relative; isolation:isolate; width:min(100% - 48px,520px); min-height:520px; padding:42px 46px; background:#fff9edec; }
-.atlas-login__form::before { position:absolute; right:12px; top:8px; z-index:-1; width:110px; height:110px; content:''; background:url('/art/living-atlas-botanicals.webp') center/contain no-repeat; opacity:.38; transform:rotate(-36deg); pointer-events:none; }
+.atlas-login__form::before { position:absolute; right:12px; top:8px; z-index:-1; width:110px; height:110px; content:''; background:var(--atlas-botanical-image) center/contain no-repeat; opacity:.38; transform:rotate(-36deg); pointer-events:none; }
 .atlas-login__title { font-size:3.4rem; }
 .atlas-login__title::after { display:block; width:72px; height:2px; margin:17px 0 0; background:#826026; content:''; }
 .atlas-login__form .auth-input { height:56px; }
@@ -1167,7 +1168,7 @@
 .atlas-landing-footer :is(a):focus-visible{outline:2px solid #a47b36;outline-offset:4px;border-radius:2px}
 .atlas-landing-footer__end{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #b9a780;padding-top:12px;color:#5a6657;font: .78rem/1.4 Georgia,serif}
 .atlas-landing-footer__landscape{position:absolute;z-index:-1;left:12%;bottom:0;width:min(710px,64vw);height:148px;background:var(--atlas-hero-image) left 57%/780px auto no-repeat;opacity:.19;filter:saturate(.65);mask-image:linear-gradient(90deg,transparent,#000 12% 76%,transparent),linear-gradient(0deg,#000,transparent 95%);mask-composite:intersect;pointer-events:none}
-.atlas-landing-footer__leaves,.atlas-landing-footer__flowers{position:absolute;right:-18px;bottom:-34px;z-index:-1;width:185px;height:173px;background:url('/art/living-atlas-botanicals.webp') center/contain no-repeat;pointer-events:none;transform-origin:86% 88%;opacity:.76}
+.atlas-landing-footer__leaves,.atlas-landing-footer__flowers{position:absolute;right:-18px;bottom:-34px;z-index:-1;width:185px;height:173px;background:var(--atlas-botanical-image) center/contain no-repeat;pointer-events:none;transform-origin:86% 88%;opacity:.76}
 .atlas-landing-footer__leaves{mask-image:linear-gradient(90deg,#000 0 48%,transparent 72%)}
 .atlas-landing-footer__flowers{mask-image:linear-gradient(90deg,transparent 42%,#000 66%)}
 @keyframes atlas-footer-breeze{to{transform:rotate(1.25deg) translateX(2px)}}
@@ -1200,7 +1201,7 @@
 .atlas-login__door-light{position:absolute;z-index:1;left:65%;top:39%;width:26%;height:43%;border-radius:50%;background:radial-gradient(ellipse at 65% 48%,#f6d58672,transparent 65%);mix-blend-mode:screen;pointer-events:none}
 .atlas-login__telescope-light{position:absolute;z-index:1;left:59%;top:44%;width:22%;height:17%;transform:rotate(-21deg);background:linear-gradient(90deg,transparent,#fff2c64a 47%,transparent 75%);clip-path:polygon(10% 42%,88% 15%,100% 42%,18% 75%);pointer-events:none}
 .atlas-login__form{position:relative;z-index:2;align-self:center;isolation:isolate;overflow:hidden;width:min(calc(100% - 64px),440px);min-height:0;margin:34px auto;padding:38px 36px 34px;border:1px solid #ab9368;border-radius:3px;background:#fff8ed6b;box-shadow:none;backdrop-filter:none}
-.atlas-login__form::before,.atlas-login__form::after{position:absolute;z-index:-1;width:100px;height:100px;content:"";background:url('/art/living-atlas-botanicals.webp') center/contain no-repeat;pointer-events:none;opacity:.42}
+.atlas-login__form::before,.atlas-login__form::after{position:absolute;z-index:-1;width:100px;height:100px;content:"";background:var(--atlas-botanical-image) center/contain no-repeat;pointer-events:none;opacity:.42}
 .atlas-login__form::before{right:0;top:0;mask-image:linear-gradient(90deg,#000 0 45%,transparent 70%);transform-origin:85% 88%}
 .atlas-login__form::after{right:0;bottom:0;mask-image:linear-gradient(90deg,transparent 40%,#000 70%);transform-origin:20% 82%}
 .atlas-login__title{font-size:clamp(2.2rem,3vw,2.6rem)}
@@ -1266,7 +1267,7 @@
 @media(max-height:660px) and (min-width:1024px){.atlas-shell-brand{min-height:60px;padding-top:8px;padding-bottom:8px}.atlas-shell-project{padding-top:8px}.atlas-shell-nav{margin-top:8px}.atlas-shell-nav__link{min-height:32px;padding-top:4px;padding-bottom:4px}}
 @media(prefers-reduced-motion:reduce){.atlas-shell-brand__link svg,.atlas-sidebar .atlas-shell-nav__link,.atlas-sidebar .atlas-shell-nav__link svg,.atlas-shell-control,.atlas-shell-account{transition:none!important;transform:none!important}}
 
-.atlas-sidebar::after { content:''; position:absolute; left:-27px; bottom:70px; width:165px; height:165px; background:url('/art/living-atlas-botanicals.webp') center / contain no-repeat; opacity:.13; pointer-events:none; }
+.atlas-sidebar::after { content:''; position:absolute; left:-27px; bottom:70px; width:165px; height:165px; background:var(--atlas-botanical-image) center / contain no-repeat; opacity:.13; pointer-events:none; }
 .atlas-shell-footer,.atlas-shell-nav { position:relative; z-index:1; }
 
 /* Phase 08: research notebook collection. */
@@ -1279,7 +1280,7 @@
 .atlas-projects-header__art { position:relative; align-self:stretch; min-height:126px; overflow:hidden; pointer-events:none; }
 .atlas-projects-header__art img { position:absolute; right:-4%; top:50%; width:min(100%,440px); max-height:170px; object-fit:contain; transform:translateY(-50%); filter:drop-shadow(0 6px 8px #59431a24); animation:atlas-project-archive-enter 420ms ease-out both; }
 .atlas-projects-header__art::before { content:''; position:absolute; z-index:1; inset:0; background:radial-gradient(ellipse at var(--atlas-pointer-x,65%) 45%,#fff5c655,transparent 54%); mix-blend-mode:screen; transition:opacity 180ms; }
-.atlas-projects-header__art::after { content:''; position:absolute; z-index:2; right:0; bottom:-68px; width:110px; height:120px; background:url('/art/living-atlas-botanicals.webp') center/contain no-repeat; opacity:.22; animation:atlas-project-leaf 8s ease-in-out infinite alternate; }
+.atlas-projects-header__art::after { content:''; position:absolute; z-index:2; right:0; bottom:-68px; width:110px; height:120px; background:var(--atlas-botanical-image) center/contain no-repeat; opacity:.22; animation:atlas-project-leaf 8s ease-in-out infinite alternate; }
 @keyframes atlas-project-archive-enter { from { opacity:0; transform:translate(8px,-48%); } to { opacity:1; transform:translate(0,-50%); } }
 @keyframes atlas-project-leaf { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
 .atlas-workspace .atlas-project-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),360px)); align-items:stretch; justify-content:start; gap:14px; }
@@ -1317,7 +1318,7 @@
 
 /* Phase 09: compact living observatory and real-data project strip. */
 .atlas-dashboard-hero > div { position:relative; z-index:2; }
-.atlas-dashboard-hero__botanical { position:absolute; z-index:1; right:-25px; bottom:-35px; width:175px; height:155px; background:url('/art/living-atlas-botanicals.webp') center/contain no-repeat; opacity:.28; pointer-events:none; animation:atlas-observatory-leaf 9s ease-in-out infinite alternate; }
+.atlas-dashboard-hero__botanical { position:absolute; z-index:1; right:-25px; bottom:-35px; width:175px; height:155px; background:var(--atlas-botanical-image) center/contain no-repeat; opacity:.28; pointer-events:none; animation:atlas-observatory-leaf 9s ease-in-out infinite alternate; }
 .atlas-dashboard-hero__lens { position:absolute; z-index:1; right:22%; top:9%; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle at var(--atlas-observatory-light,50%) 45%,#fff4bd77,transparent 58%); mix-blend-mode:screen; pointer-events:none; }
 @keyframes atlas-observatory-leaf { from { transform:rotate(-2deg); } to { transform:rotate(3deg); } }
 .atlas-dashboard-metrics { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border:1px solid #c7b797; background:#c7b797; gap:1px; }
@@ -1373,7 +1374,7 @@
 .atlas-prompt-masthead p,.atlas-prompt-detail__masthead p { margin:8px 0 15px; color:#4d6251; }
 .atlas-prompt-masthead__art,.atlas-prompt-detail__art { position:relative; z-index:1; align-self:stretch; min-height:110px; background:url('/art/prompt-manuscript.svg') center/contain no-repeat; pointer-events:none; animation:atlas-manuscript-enter 370ms ease-out both; }
 .atlas-prompt-masthead__art::before,.atlas-prompt-detail__art::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at var(--atlas-manuscript-light,60%) 45%,#fff0b267,transparent 58%); mix-blend-mode:screen; }
-.atlas-prompt-masthead__art::after,.atlas-prompt-detail__art::after { content:''; position:absolute; right:0; bottom:-20px; width:85px; height:85px; background:url('/art/living-atlas-botanicals.webp') center/contain no-repeat; opacity:.18; animation:atlas-manuscript-leaf 8s ease-in-out infinite alternate; }
+.atlas-prompt-masthead__art::after,.atlas-prompt-detail__art::after { content:''; position:absolute; right:0; bottom:-20px; width:85px; height:85px; background:var(--atlas-botanical-image) center/contain no-repeat; opacity:.18; animation:atlas-manuscript-leaf 8s ease-in-out infinite alternate; }
 @keyframes atlas-manuscript-enter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 @keyframes atlas-manuscript-leaf { from { transform:rotate(-2deg); } to { transform:rotate(3deg); } }
 .atlas-prompt-collection,.atlas-prompt-editor,.atlas-prompt-preview,.atlas-prompt-records,.atlas-prompt-unavailable { border:1px solid #c7b797; background:#fff9ed; }

@@ -187,7 +187,10 @@ export function LandingPage() {
           <div className="atlas-landscape__instrument-shine" aria-hidden="true" />
           <div className="atlas-landscape__lens" aria-hidden="true"><span className="atlas-landscape__reticle" /></div>
           <span className="atlas-landscape__focus-knob" aria-hidden="true" />
-          <span className="atlas-landscape__botanical" aria-hidden="true"><img className="atlas-landscape__botanical-leaves" src="/art/living-atlas-botanicals.webp" width="1312" height="1199" alt="" /><img className="atlas-landscape__botanical-flowers" src="/art/living-atlas-botanicals.webp" width="1312" height="1199" alt="" /></span>
+          <span className="atlas-landscape__botanical" aria-hidden="true">
+            <img className="atlas-landscape__botanical-leaves" src="/art/living-atlas-botanicals.webp" srcSet="/art/living-atlas-botanicals-mobile.webp 640w, /art/living-atlas-botanicals.webp 1312w" sizes="(max-width: 800px) 300px, 410px" width="1312" height="1199" alt="" />
+            <img className="atlas-landscape__botanical-flowers" src="/art/living-atlas-botanicals.webp" srcSet="/art/living-atlas-botanicals-mobile.webp 640w, /art/living-atlas-botanicals.webp 1312w" sizes="(max-width: 800px) 300px, 410px" width="1312" height="1199" alt="" />
+          </span>
           <button type="button" className="atlas-landscape__motion-control" aria-pressed={motionPaused} onClick={() => setMotionPaused((value) => !value)}>{motionPaused ? "Resume scene motion" : "Pause scene motion"}</button>
           <div className="atlas-landscape__content">
             <h1 id="hero-heading">Trace every shift in<br /><em>model quality.</em></h1>

@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:showcase": "tsc -b && vite build --mode showcase",
     "lint": "oxlint",
     "test": "vitest run",
     "test:run": "vitest run",

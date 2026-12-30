@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+:root { --atlas-hero-image: url("/art/living-atlas-hero.webp"); }
+@media (max-width: 800px) { :root { --atlas-hero-image: url("/art/living-atlas-hero-mobile.webp"); } }
+
 @theme {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -446,7 +449,7 @@
 
 /* Approved Living Atlas landing composition. Artwork is independent of live controls. */
 .atlas-landscape { position: relative; isolation: isolate; min-height: clamp(610px, 44vw, 760px); overflow: hidden; border-bottom: 2px solid #8b6b35; background: #f7efdf; }
-.atlas-landscape__art { position: absolute; inset: 0; z-index: -1; background: url('/art/living-atlas-hero.webp') center top / cover no-repeat; }
+.atlas-landscape__art { position: absolute; inset: 0; z-index: -1; background: var(--atlas-hero-image) center top / cover no-repeat; }
 .atlas-landscape__content { width: min(58%, 790px); padding: clamp(36px, 4vw, 70px) 0 100px clamp(22px, 5vw, 84px); }
 .atlas-landscape h1 { max-width: 760px; margin: 0; color: #102d20; font: italic 500 clamp(3.3rem, 5.4vw, 6rem)/.98 Georgia, serif; letter-spacing: -.055em; }
 .atlas-landscape h1 em { color: #73551f; }
@@ -537,7 +540,7 @@
 @media(prefers-reduced-motion:reduce) { .atlas-landscape__art,.atlas-landscape__route path { transform:none !important; transition:none !important; animation:none !important; } .atlas-landscape__art::after { display:none; } }
 
 .atlas-comparison-hero { position:relative; isolation:isolate; min-height:136px; align-content:center; padding:18px 25px !important; border:1px solid #c7b797 !important; background:#fff9ed; overflow:hidden; }
-.atlas-comparison-hero::before { position:absolute; inset:0; z-index:-2; content:''; background:url('/art/living-atlas-hero.webp') right 49% / 47% auto no-repeat; }
+.atlas-comparison-hero::before { position:absolute; inset:0; z-index:-2; content:''; background:var(--atlas-hero-image) right 49% / 47% auto no-repeat; }
 .atlas-comparison-hero::after { position:absolute; inset:0; z-index:-1; content:''; background:linear-gradient(90deg,#fff9ed 0%,#fff9ed 58%,#fff9edaa 76%,transparent); }
 .atlas-comparison-hero h1 { max-width:900px; }
 @media(max-width:800px) { .atlas-comparison-hero::before { background-size:auto 100%; opacity:.28; } .atlas-comparison-hero::after { background:#fff9edaa; } }
@@ -570,7 +573,7 @@
 
 /* Independent terrain, water, botanical and instrument layers */
 .atlas-landscape__art { transform:none !important; }
-.atlas-landscape__far,.atlas-landscape__near { position:absolute; inset:0; z-index:-1; background:url('/art/living-atlas-hero.webp') center top / cover no-repeat; pointer-events:none; transition:transform 360ms ease-out; }
+.atlas-landscape__far,.atlas-landscape__near { position:absolute; inset:0; z-index:-1; background:var(--atlas-hero-image) center top / cover no-repeat; pointer-events:none; transition:transform 360ms ease-out; }
 .atlas-landscape__far { mask-image:linear-gradient(transparent 30%,#000 43%,#000 63%,transparent 72%); transform:translate3d(calc(var(--atlas-x,0px) * .38),calc(var(--atlas-y,0px) * .38),0); }
 .atlas-landscape__near { mask-image:linear-gradient(transparent 62%,#000 78%); transform:translate3d(calc(var(--atlas-x,0px) * 1.15),calc(var(--atlas-y,0px) * 1.15),0); }
 .atlas-landscape__water { position:absolute; left:0; bottom:0; z-index:1; width:49%; height:19%; pointer-events:none; opacity:.48; background:repeating-linear-gradient(0deg,transparent 0 8px,#fff9ed88 9px 10px,transparent 11px 19px); clip-path:polygon(0 45%,45% 25%,100% 48%,100% 100%,0 100%); mask-image:linear-gradient(90deg,#000 0 68%,#000d 84%,transparent 100%); }
@@ -758,7 +761,7 @@
 .atlas-landscape__lens::before { position:absolute; inset:13%; border:1px solid #fff9ed99; border-radius:50%; content:''; background:linear-gradient(112deg,transparent 34%,#fff9ed80 46%,#fff9ed22 54%,transparent 67%); }
 .atlas-landscape__lens::after { position:absolute; top:17%; left:18%; width:22%; height:45%; border-radius:100%; content:''; background:#fff9ed99; filter:blur(2px); transform:rotate(27deg); }
 .atlas-landscape__light { position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(112deg,transparent 43%,#fff9ed36 55%,transparent 67%); opacity:.34; mix-blend-mode:screen; }
-.atlas-landscape__water::before { position:absolute; left:0; right:0; bottom:0; height:100%; content:''; background:url('/art/living-atlas-hero.webp') left 63% / 210% auto no-repeat; transform:scaleY(-1); opacity:.23; mask-image:linear-gradient(transparent,#000); }
+.atlas-landscape__water::before { position:absolute; left:0; right:0; bottom:0; height:100%; content:''; background:var(--atlas-hero-image) left 63% / 210% auto no-repeat; transform:scaleY(-1); opacity:.23; mask-image:linear-gradient(transparent,#000); }
 .atlas-landscape__water::after { position:absolute; inset:0; content:''; background:repeating-linear-gradient(0deg,transparent 0 10px,#fff9ed88 11px 12px,transparent 13px 20px); opacity:.75; }
 .atlas-evidence { backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); box-shadow:0 8px 22px #3327152c,inset 0 1px #fffef8; }
 @media(prefers-reduced-motion:no-preference){.atlas-landscape__lens{animation:atlas-lens-breathe 6s ease-in-out infinite}.atlas-landscape__light{animation:atlas-light-shift 12s ease-in-out infinite}.atlas-landscape__water::after{animation:atlas-water-shimmer 7s ease-in-out infinite}.atlas-landscape__botanical{animation:atlas-botanical-sway 8s ease-in-out infinite alternate}.atlas-landscape__route path{animation:atlas-observation-route 14s linear infinite}.atlas-method-stage__plate{animation:atlas-method-reveal linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}
@@ -970,7 +973,7 @@
 .atlas-landscape__water-ripple::after { inset:-5px; border-color:#fff9ed99; animation:atlas-water-response 1400ms ease-out 140ms both; }
 .atlas-landscape__water-ripple::before { position:absolute; inset:-5px; border-radius:50%; content:''; background:linear-gradient(0deg,#fff9ed21,transparent 60%); backdrop-filter:blur(1.3px) brightness(1.04); }
 @keyframes atlas-water-response { 0% { opacity:.92; transform:translate(-50%,-50%) scale(.25) } 55% { opacity:.66 } 100% { opacity:0; transform:translate(-50%,-50%) scale(5.2) } }
-.atlas-landscape__lens { left:70.1%; top:16.1%; width:clamp(38px,4.6vw,62px); z-index:2; mix-blend-mode:normal; opacity:.9; background:radial-gradient(circle at 34% 27%,#fff9edcc 0 6%,transparent 24%),url('/art/living-atlas-hero.webp') 49% 56%/610% auto,radial-gradient(circle at 40% 34%,#acc9b4,#385646 70%); box-shadow:inset 0 0 0 2px #d9b76a,inset 4px 5px 8px #f4dfadbb,inset -5px -6px 11px #0c281fa8,0 1px 3px #102d2070; transform:translate3d(calc(var(--atlas-x,0px) * .22),calc(var(--atlas-y,0px) * .22),0); }
+.atlas-landscape__lens { left:70.1%; top:16.1%; width:clamp(38px,4.6vw,62px); z-index:2; mix-blend-mode:normal; opacity:.9; background:radial-gradient(circle at 34% 27%,#fff9edcc 0 6%,transparent 24%),var(--atlas-hero-image) 49% 56%/610% auto,radial-gradient(circle at 40% 34%,#acc9b4,#385646 70%); box-shadow:inset 0 0 0 2px #d9b76a,inset 4px 5px 8px #f4dfadbb,inset -5px -6px 11px #0c281fa8,0 1px 3px #102d2070; transform:translate3d(calc(var(--atlas-x,0px) * .22),calc(var(--atlas-y,0px) * .22),0); }
 .atlas-landscape__lens::before { inset:8%; border-color:#fff9ed8c; background:linear-gradient(115deg,transparent 28%,#fff9ed77 40%,transparent 53%); transform:translateX(calc(var(--atlas-x,0px) * .25)); }
 .atlas-landscape__lens::after { opacity:.46; }
 .atlas-landscape__reticle { position:absolute; inset:36%; border:1px solid #e8d9adad; border-radius:50%; opacity:.75; transform:translate(calc(var(--atlas-x,0px) * .25),calc(var(--atlas-y,0px) * .25)); transition:transform 380ms ease; }
@@ -1008,7 +1011,7 @@
 @media(max-width:800px){.atlas-landscape__motion-control{top:420px;bottom:auto}}
 @media(max-width:800px){.atlas-landscape__instrument-shine{display:none}}
 @media(max-width:800px){.atlas-landscape__water-hit{bottom:5%;height:13%;width:48%}}
-@media(max-width:800px){.atlas-landscape__lake-plate{position:absolute;z-index:0;display:block;left:0;bottom:0;width:63%;height:178px;pointer-events:none;background:url('/art/living-atlas-hero.webp') left bottom/auto 350px no-repeat;mask-image:linear-gradient(90deg,#000 0 55%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 28%);mask-composite:intersect}}
+@media(max-width:800px){.atlas-landscape__lake-plate{position:absolute;z-index:0;display:block;left:0;bottom:0;width:63%;height:178px;pointer-events:none;background:var(--atlas-hero-image) left bottom/auto 350px no-repeat;mask-image:linear-gradient(90deg,#000 0 55%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 28%);mask-composite:intersect}}
 .atlas-landscape__botanical{display:block;aspect-ratio:1312/1199;height:auto;animation:none!important;filter:none}
 .atlas-landscape__botanical img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(-4px -3px 5px #21341d24)}
 .atlas-landscape__botanical-leaves{mask-image:linear-gradient(90deg,#000 0 43%,transparent 65%);transform-origin:12% 91%}
@@ -1163,7 +1166,7 @@
 .atlas-landing-footer__links a:active{transform:translateY(1px)}
 .atlas-landing-footer :is(a):focus-visible{outline:2px solid #a47b36;outline-offset:4px;border-radius:2px}
 .atlas-landing-footer__end{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #b9a780;padding-top:12px;color:#5a6657;font: .78rem/1.4 Georgia,serif}
-.atlas-landing-footer__landscape{position:absolute;z-index:-1;left:12%;bottom:0;width:min(710px,64vw);height:148px;background:url('/art/living-atlas-hero.webp') left 57%/780px auto no-repeat;opacity:.19;filter:saturate(.65);mask-image:linear-gradient(90deg,transparent,#000 12% 76%,transparent),linear-gradient(0deg,#000,transparent 95%);mask-composite:intersect;pointer-events:none}
+.atlas-landing-footer__landscape{position:absolute;z-index:-1;left:12%;bottom:0;width:min(710px,64vw);height:148px;background:var(--atlas-hero-image) left 57%/780px auto no-repeat;opacity:.19;filter:saturate(.65);mask-image:linear-gradient(90deg,transparent,#000 12% 76%,transparent),linear-gradient(0deg,#000,transparent 95%);mask-composite:intersect;pointer-events:none}
 .atlas-landing-footer__leaves,.atlas-landing-footer__flowers{position:absolute;right:-18px;bottom:-34px;z-index:-1;width:185px;height:173px;background:url('/art/living-atlas-botanicals.webp') center/contain no-repeat;pointer-events:none;transform-origin:86% 88%;opacity:.76}
 .atlas-landing-footer__leaves{mask-image:linear-gradient(90deg,#000 0 48%,transparent 72%)}
 .atlas-landing-footer__flowers{mask-image:linear-gradient(90deg,transparent 42%,#000 66%)}

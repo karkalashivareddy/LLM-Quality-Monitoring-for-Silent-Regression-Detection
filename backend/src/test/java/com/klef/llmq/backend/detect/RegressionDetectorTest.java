@@ -3,6 +3,7 @@ package com.klef.llmq.backend.detect;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import com.klef.llmq.backend.stats.TangoInterval;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -71,6 +72,20 @@ class RegressionDetectorTest {
                         new RegressionDetector.MetricConfig("latency_ms", false, 100.0, false)));
         assertEquals(RegressionDetector.Verdict.PASS, result.verdict());
         assertTrue(pairs < 5_000);
+    }
+
+    @Test
+    void binarySampleEstimateUsesObservedNonzeroDiscordanceRate() {
+        double[][] baseline = new double[100][1];
+        double[][] candidate = new double[100][1];
+        baseline[0][0] = 1;
+        var result = detect(baseline, candidate, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.05, true)));
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
+        int total = 100 + result.samplesNeeded();
+        assertTrue(total > 100 && total < Integer.MAX_VALUE);
+        assertTrue(TangoInterval.intervalAtRates(.01, 0.0, total, .05)[0] >= -.05);
+        assertTrue(TangoInterval.intervalAtRates(.01, 0.0, total - 1, .05)[0] < -.05);
     }
 
     @Test

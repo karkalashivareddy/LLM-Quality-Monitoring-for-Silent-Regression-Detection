@@ -56,6 +56,24 @@ class RegressionDetectorTest {
     }
 
     @Test
+    void defaultPolicyCanPassBeforeTheFiveThousandPairLimit() {
+        int pairs = 200;
+        double[][] binary = new double[pairs][1];
+        double[][] baselineLatency = new double[pairs][1];
+        double[][] candidateLatency = new double[pairs][1];
+        for (int i = 0; i < pairs; i++) {
+            binary[i][0] = 1;
+            baselineLatency[i][0] = 100 + i % 7;
+            candidateLatency[i][0] = baselineLatency[i][0] + (i % 2 == 0 ? 1 : -1);
+        }
+        var result = detect(binary, binary, baselineLatency, candidateLatency,
+                List.of(new RegressionDetector.MetricConfig("exact_match", true, 0.05, true),
+                        new RegressionDetector.MetricConfig("latency_ms", false, 100.0, false)));
+        assertEquals(RegressionDetector.Verdict.PASS, result.verdict());
+        assertTrue(pairs < 5_000);
+    }
+
+    @Test
     void identicalPairedResultsAreInconclusiveWhenEvidenceIsTooSmall() {
         double[][] binary = {{1}, {0}, {1}, {1}, {0}};
         double[][] continuous = {{0.8}, {0.7}, {0.9}, {0.8}, {0.75}};

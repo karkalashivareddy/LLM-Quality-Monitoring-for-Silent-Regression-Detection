@@ -17,6 +17,7 @@ public final class RegressionDetector {
     private static final int PERMUTATIONS = 20_000;
     private static final long SEED = 12_345L;
     private static final int MINIMUM_PAIRS_FOR_PASS = 2;
+    private static final int MINIMUM_CONTINUOUS_PAIRS_FOR_PASS = 100;
     private static final int MAX_METRICS = 64;
 
     private RegressionDetector() {}
@@ -58,10 +59,11 @@ public final class RegressionDetector {
             if (baseline.length == 0) {
                 rawResults.add(emptyResult(metric, "No paired observations"));
                 pValues.add(1.0);
-                sampleEstimates.add(2);
+                sampleEstimates.add(metric.isBinary() ? MINIMUM_PAIRS_FOR_PASS : MINIMUM_CONTINUOUS_PAIRS_FOR_PASS);
                 adequateForPass.add(false);
                 hasInconclusive = true;
-                maximumSamplesNeeded = Math.max(maximumSamplesNeeded, 2);
+                maximumSamplesNeeded = Math.max(maximumSamplesNeeded,
+                        metric.isBinary() ? MINIMUM_PAIRS_FOR_PASS : MINIMUM_CONTINUOUS_PAIRS_FOR_PASS);
                 continue;
             }
 
@@ -246,7 +248,8 @@ public final class RegressionDetector {
     private static boolean hasAdequatePassEvidence(MetricConfig metric, double[] differences) {
         if (differences.length < MINIMUM_PAIRS_FOR_PASS) return false;
         if (metric.isBinary()) return true;
-        return sampleStandardDeviation(differences) > 0.0;
+        return differences.length >= MINIMUM_CONTINUOUS_PAIRS_FOR_PASS
+                && sampleStandardDeviation(differences) > 0.0;
     }
 
     private static double pairedPermutationP(double[] differences) {
@@ -300,7 +303,7 @@ public final class RegressionDetector {
             double effectSize = remainingMargin / standardDeviation;
             int required = PowerAnalysis.pairedTTestRequiredN(effectSize, intervalAlpha, policy.targetPower());
             if (required == Integer.MAX_VALUE) return Integer.MAX_VALUE;
-            requiredTotal = required;
+            requiredTotal = Math.max(required, MINIMUM_CONTINUOUS_PAIRS_FOR_PASS);
         }
         if (!Double.isFinite(requiredTotal) || requiredTotal >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
         return Math.max(0, (int) Math.ceil(requiredTotal) - differences.length);

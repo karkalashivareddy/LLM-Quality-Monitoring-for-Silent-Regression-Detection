@@ -1,10 +1,60 @@
 package com.klef.llmq.backend.detect;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RegressionDetectorTest {
+    @ParameterizedTest
+    @CsvSource({"100, 15", "100, 25", "500, 50", "1000, 50"})
+    void clearPairedBinaryLossesAreRegressions(int pairs, int lost) {
+        double[][] baseline = new double[pairs][1];
+        double[][] candidate = new double[pairs][1];
+        for (int i = 0; i < lost; i++) baseline[i][0] = 1;
+        var result = detect(baseline, candidate, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true)));
+        assertEquals(RegressionDetector.Verdict.REGRESSION, result.verdict(),
+                () -> "n=" + pairs + ", lost=" + lost + ", upper=" + result.metrics().get(0).ciUpper());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "100, 0, 15, IMPROVEMENT",
+            "100, 0, 0, INCONCLUSIVE",
+            "200, 0, 0, PASS",
+            "10, 2, 0, INCONCLUSIVE"
+    })
+    void pairedBinaryVerdictsUseScoreEvidence(int pairs, int lost, int gained,
+            RegressionDetector.Verdict expected) {
+        double[][] baseline = new double[pairs][1];
+        double[][] candidate = new double[pairs][1];
+        for (int i = 0; i < lost; i++) baseline[i][0] = 1;
+        for (int i = lost; i < lost + gained; i++) candidate[i][0] = 1;
+        var result = detect(baseline, candidate, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true)));
+        assertEquals(expected, result.verdict());
+    }
+
+    @Test
+    void additionalPairsEstimateReachesTheBinaryPassBoundary() {
+        double[][] unchanged = new double[100][1];
+        var result = detect(unchanged, unchanged, new double[0][0], new double[0][0],
+                List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true)));
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE, result.verdict());
+        int total = 100 + result.samplesNeeded();
+        assertTrue(total > 100 && total < Integer.MAX_VALUE);
+        double[][] enough = new double[total][1];
+        assertEquals(RegressionDetector.Verdict.PASS,
+                detect(enough, enough, new double[0][0], new double[0][0],
+                        List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true))).verdict());
+        double[][] justShort = new double[total - 1][1];
+        assertEquals(RegressionDetector.Verdict.INCONCLUSIVE,
+                detect(justShort, justShort, new double[0][0], new double[0][0],
+                        List.of(new RegressionDetector.MetricConfig("accuracy", true, 0.02, true))).verdict());
+    }
+
     @Test
     void identicalPairedResultsAreInconclusiveWhenEvidenceIsTooSmall() {
         double[][] binary = {{1}, {0}, {1}, {1}, {0}};

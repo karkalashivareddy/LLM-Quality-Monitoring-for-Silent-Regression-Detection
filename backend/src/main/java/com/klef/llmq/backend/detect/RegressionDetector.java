@@ -4,6 +4,7 @@ import com.klef.llmq.backend.stats.HolmBonferroni;
 import com.klef.llmq.backend.stats.McNemarTest;
 import com.klef.llmq.backend.stats.PairedBootstrap;
 import com.klef.llmq.backend.stats.PowerAnalysis;
+import com.klef.llmq.backend.stats.TangoInterval;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -85,11 +86,11 @@ public final class RegressionDetector {
                     ? McNemarTest.exact(discordantBaseWins, discordantCandidateWins)
                     : pairedPermutationP(differences);
             double[] ci = metric.isBinary()
-                    ? binaryHoeffdingInterval(differences, intervalAlpha)
+                    ? TangoInterval.confidenceInterval(discordantBaseWins, discordantCandidateWins, base.length, intervalAlpha)
                     : PairedBootstrap.bootstrapCi(base, cand, BOOTSTRAP_RESAMPLES, SEED + column, intervalAlpha);
             boolean practical = Math.abs(diff) > metric.tolerance();
             String details = metric.isBinary()
-                    ? String.format("n=%d, paired discordance b=%d c=%d, Bonferroni simultaneous Hoeffding CI at %.1f%% family confidence",
+                    ? String.format("n=%d, paired discordance b=%d c=%d, Bonferroni-adjusted Tango score CI at %.1f%% family confidence",
                             base.length, discordantBaseWins, discordantCandidateWins, (1.0 - policy.alpha()) * 100.0)
                     : String.format("n=%d, paired mean difference=%.6f, seeded percentile bootstrap CI with Bonferroni family alpha %.6f",
                             base.length, diff, intervalAlpha);
@@ -97,7 +98,7 @@ public final class RegressionDetector {
                     ? "Exact two-sided McNemar"
                     : "Seeded paired sign-flip permutation (20,000 draws; plus-one correction)";
             String intervalMethod = metric.isBinary()
-                    ? "Bonferroni simultaneous Hoeffding interval"
+                    ? "Bonferroni-adjusted Tango paired score interval"
                     : "Bonferroni-adjusted seeded paired percentile bootstrap";
             rawResults.add(new MetricResult(metric.name(), metric.isBinary(), baselineMean, candidateMean,
                     diff, pValue, ci[0], ci[1], 1.0, false, practical, base.length, metric.tolerance(),
@@ -236,13 +237,6 @@ public final class RegressionDetector {
         return mean;
     }
 
-    private static double[] binaryHoeffdingInterval(double[] differences, double alpha) {
-        if (differences.length == 0) return new double[]{-1.0, 1.0};
-        double estimate = mean(differences);
-        double radius = Math.sqrt(2.0 * Math.log(2.0 / alpha) / differences.length);
-        return new double[]{Math.max(-1.0, estimate - radius), Math.min(1.0, estimate + radius)};
-    }
-
     private static boolean passesNonInferiority(MetricConfig metric, MetricResult result) {
         return metric.higherIsBetter()
                 ? result.ciLower() >= -metric.tolerance()
@@ -276,7 +270,30 @@ public final class RegressionDetector {
 
         double requiredTotal;
         if (metric.isBinary()) {
-            requiredTotal = 2.0 * Math.log(2.0 / intervalAlpha) / (remainingMargin * remainingMargin);
+            int observed = differences.length;
+            int lost = 0;
+            int gained = 0;
+            for (double difference : differences) {
+                if (difference < 0.0) lost++;
+                else if (difference > 0.0) gained++;
+            }
+            double lostRate = (double) lost / observed;
+            double gainedRate = (double) gained / observed;
+            if (!binaryPassAtRates(metric, lostRate, gainedRate, observed, intervalAlpha)) {
+                int high = Math.max(observed + 1, MINIMUM_PAIRS_FOR_PASS);
+                while (!binaryPassAtRates(metric, lostRate, gainedRate, high, intervalAlpha)) {
+                    if (high >= Integer.MAX_VALUE / 2) return Integer.MAX_VALUE;
+                    high *= 2;
+                }
+                int low = observed;
+                while (low + 1 < high) {
+                    int middle = low + (high - low) / 2;
+                    if (binaryPassAtRates(metric, lostRate, gainedRate, middle, intervalAlpha)) high = middle;
+                    else low = middle;
+                }
+                return high - observed;
+            }
+            return 0;
         } else {
             double standardDeviation = sampleStandardDeviation(differences);
             if (standardDeviation == 0.0) return Integer.MAX_VALUE;
@@ -287,6 +304,14 @@ public final class RegressionDetector {
         }
         if (!Double.isFinite(requiredTotal) || requiredTotal >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
         return Math.max(0, (int) Math.ceil(requiredTotal) - differences.length);
+    }
+
+    private static boolean binaryPassAtRates(MetricConfig metric, double lostRate, double gainedRate,
+            int pairs, double alpha) {
+        if (pairs < MINIMUM_PAIRS_FOR_PASS) return false;
+        double[] interval = TangoInterval.intervalAtRates(lostRate, gainedRate, pairs, alpha);
+        return metric.higherIsBetter() ? interval[0] >= -metric.tolerance()
+                : interval[1] <= metric.tolerance();
     }
 
     private static double sampleStandardDeviation(double[] values) {

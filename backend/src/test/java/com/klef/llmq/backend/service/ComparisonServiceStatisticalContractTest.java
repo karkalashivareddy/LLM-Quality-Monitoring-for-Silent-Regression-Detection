@@ -83,11 +83,11 @@ class ComparisonServiceStatisticalContractTest {
         assertEquals(0.05, binary.getTolerance());
         assertTrue(binary.getHigherIsBetter());
         assertEquals("Exact two-sided McNemar", binary.getTestMethod());
-        assertEquals("Bonferroni simultaneous Hoeffding interval", binary.getIntervalMethod());
+        assertEquals("Bonferroni-adjusted Tango paired score interval", binary.getIntervalMethod());
         assertEquals("Holm-Bonferroni", binary.getCorrectionMethod());
         assertEquals("INCONCLUSIVE", binary.getDecision());
         assertTrue(binary.getDetails().contains("n=2"));
-        assertTrue(binary.getDetails().contains("Hoeffding"));
+        assertTrue(binary.getDetails().contains("Tango score CI"));
         verify(alerts).generateFromComparison(report);
     }
 

@@ -7,7 +7,7 @@ const baseUrl = process.env.LLMQ_SMOKE_URL;
 const email = process.env.LLMQ_SMOKE_EMAIL;
 const password = process.env.LLMQ_SMOKE_PASSWORD;
 if (!baseUrl || !email || !password) throw new Error("Set LLMQ_SMOKE_URL, LLMQ_SMOKE_EMAIL and the one-time synthetic LLMQ_SMOKE_PASSWORD.");
-const evidence = resolve(process.cwd(), "../docs/qa/final-visual-review");
+const evidence = resolve(process.cwd(), "artifacts/evidence/final-visual-review");
 mkdirSync(evidence, { recursive: true });
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

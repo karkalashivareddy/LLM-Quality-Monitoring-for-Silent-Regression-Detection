@@ -23,4 +23,4 @@ For a higher-is-better metric, an adverse change has a negative candidate-minus-
 
 ## Source and verification
 
-Primary implementation: `backend/src/main/java/com/klef/llmq/backend/detect/RegressionDetector.java`, `backend/src/main/java/com/klef/llmq/backend/stats/`, and `backend/src/main/java/com/klef/llmq/backend/service/ComparisonService.java`. Known-answer and edge-case tests are in the corresponding `backend/src/test/java/.../stats`, `detect`, and `service` packages. Test counts and the exact verified revision are recorded in [`qa/RELEASE_READINESS.md`](qa/RELEASE_READINESS.md).
+Primary implementation: `backend/src/main/java/com/klef/llmq/backend/detect/RegressionDetector.java`, `backend/src/main/java/com/klef/llmq/backend/stats/`, and `backend/src/main/java/com/klef/llmq/backend/service/ComparisonService.java`. Known-answer and edge-case tests are in the corresponding `backend/src/test/java/.../stats`, `detect`, and `service` packages. Test counts and the exact verified revision are recorded in [verification](VERIFICATION.md).

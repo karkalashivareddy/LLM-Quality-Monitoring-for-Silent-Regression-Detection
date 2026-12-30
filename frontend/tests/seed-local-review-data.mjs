@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { resolve } from "node:path";
 
-const evidenceDirectory = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/final-visual-review");
+const evidenceDirectory = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "artifacts/evidence/final-visual-review");
 const baseUrl = process.env.LLMQ_SMOKE_URL ?? "http://127.0.0.1:5180";
 const email = process.env.LLMQ_SMOKE_EMAIL;
 const password = process.env.LLMQ_SMOKE_PASSWORD;

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { expectNoAccessibilityViolations } from "./a11y";
 
 const projectId = "phase16-project";
-const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/alert-phase-16");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "artifacts/evidence/alert-phase-16");
 const records = Array.from({ length: 23 }, (_, index) => ({
   id: `alert-${index + 1}`,
   gatePolicyId: "policy-1",

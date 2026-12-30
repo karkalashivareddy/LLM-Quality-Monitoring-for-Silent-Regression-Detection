@@ -1,6 +1,6 @@
 # LLMQ Architecture
 
-**Status:** As-built overview reconciled against the current source on 2026-12-29. It describes the local implementation, not production certification. See `docs/qa/RELEASE_READINESS.md` for revision-specific evidence and open gates.
+**Status:** As-built overview reconciled against the current source on 2026-12-29. It describes the local implementation, not production certification. See `docs/VERIFICATION.md` for revision-specific evidence and open gates.
 
 ## System context
 
@@ -51,7 +51,7 @@ Snapshots capture run configuration references, prompt template, dataset hash, m
 
 ## Statistical design
 
-The comparison path matches observations by dataset item. Binary metrics use paired McNemar inference; continuous metrics use paired bootstrap inference. Confidence intervals, metric direction, practical tolerance, Holm adjustment and power/sample-size handling feed a classification that can be inconclusive when evidence is insufficient. Statistics and detector are kept framework-free. Details and known scientific verification limits are in `docs/adr/ADR-0003-statistics.md` and `docs/qa/IMPLEMENTATION_STATUS.md`.
+The comparison path matches observations by dataset item. Binary metrics use paired McNemar inference; continuous metrics use paired bootstrap inference. Confidence intervals, metric direction, practical tolerance, Holm adjustment and power/sample-size handling feed a classification that can be inconclusive when evidence is insufficient. Statistics and detector are kept framework-free. Details and known scientific verification limits are in `docs/adr/ADR-0003-statistics.md` and `docs/VERIFICATION.md`.
 
 ## Frontend
 

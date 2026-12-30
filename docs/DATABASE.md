@@ -1,6 +1,6 @@
 # Database model
 
-LLMQ uses MongoDB 7. MongoDB is part of the accepted local architecture; see [`adr/0005-mongodb.md`](adr/0005-mongodb.md). Persistent document types and their collection names are declared with Spring Data `@Document` in `backend/src/main/java/com/klef/llmq/backend/domain/`. Internal versioned migrations are under `backend/src/main/java/com/klef/llmq/backend/config/`.
+LLMQ uses MongoDB 7. MongoDB is part of the accepted local architecture; see [ADR-0005](adr/ADR-0005-mongodb.md). Persistent document types and their collection names are declared with Spring Data `@Document` in `backend/src/main/java/com/klef/llmq/backend/domain/`. Internal versioned migrations are under `backend/src/main/java/com/klef/llmq/backend/config/`.
 
 ## Collections
 

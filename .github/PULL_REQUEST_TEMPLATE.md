@@ -11,7 +11,7 @@
 
 - [ ] Commands run (paste real output summary):
 - [ ] Tests added/updated
-- [ ] `docs/PROGRESS.md` updated (if phase gate)
+- [ ] `docs/VERIFICATION.md` updated (if phase gate)
 
 ## Security / Privacy Impact
 

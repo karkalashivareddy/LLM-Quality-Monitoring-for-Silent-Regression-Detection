@@ -48,11 +48,11 @@ The run records execution state and error handling through the executor/service 
 
 ### How does authentication and project authorization work?
 
-The application uses password-based login, short-lived access tokens and an HttpOnly refresh cookie with refresh handling. Project routes check project membership and role; selected BOLA tests exercise cross-project denial. Do not claim every endpoint has had a complete external security audit. See `backend/src/main/java/com/klef/llmq/backend/security/`, API controllers, `docs/API_CONTRACT.md`, and `docs/qa/SECURITY_AUDIT.md`.
+The application uses password-based login, short-lived access tokens and an HttpOnly refresh cookie with refresh handling. Project routes check project membership and role; selected BOLA tests exercise cross-project denial. Do not claim every endpoint has had a complete external security audit. See `backend/src/main/java/com/klef/llmq/backend/security/`, API controllers, `docs/API_CONTRACT.md`, and `docs/THREAT_MODEL.md`.
 
 ### How are provider credentials protected?
 
-Model configuration accepts a write-only credential and encrypts it before persistence. API response records omit the secret. Do not put secrets into free-form model parameters or snapshots. Key rotation and audit/migration of any legacy persisted credential are documented limitations. See `backend/src/main/java/com/klef/llmq/backend/service/ModelConfigService.java`, crypto configuration and `docs/SECURITY_REVIEW.md`.
+Model configuration accepts a write-only credential and encrypts it before persistence. API response records omit the secret. Do not put secrets into free-form model parameters or snapshots. Key rotation and audit/migration of any legacy persisted credential are documented limitations. See `backend/src/main/java/com/klef/llmq/backend/service/ModelConfigService.java`, crypto configuration and `docs/THREAT_MODEL.md`.
 
 ### How does pagination work, and what are its limits?
 
@@ -62,7 +62,7 @@ Collections and selectors use server paging where implemented; paired evidence i
 
 ### How was correctness verified?
 
-Use the revision-specific results in `docs/qa/RELEASE_READINESS.md`. The latest local backend verification completed with 298 tests, zero failures/errors/skips, and JaCoCo checks met. Frontend unit tests, lint/build, focused Playwright checks and a deterministic local API-backed evaluation workflow have separate evidence. Do not describe fixture-backed checks as backend integration or external-provider measurements. The full browser suite and Java 21 host-runtime check remain distinct gates until their recorded outcome is available.
+Use the revision-specific results in `docs/VERIFICATION.md`. The latest local Java 21 backend verification completed with 299 tests, zero failures/errors/skips, and JaCoCo checks met. Frontend unit tests, lint/build, fixture-backed Playwright checks and a deterministic local API-backed evaluation workflow have separate evidence. Do not describe fixture-backed checks as backend integration or external-provider measurements. Full Firefox/WebKit workspace coverage and Linux visual baselines remain separate open gates.
 
 ### What are the main scaling limitations?
 
@@ -74,7 +74,7 @@ First complete the final clean-checkout and browser matrix, then profile compari
 
 ### Why the Radar Atlas interface?
 
-The interface uses an observatory and evidence-notebook visual language to make baseline/candidate comparison, uncertainty and monitoring feel connected. The design is intended to explain the workflow, while actual values and statuses come from application data. See `docs/radar-atlas/DESIGN-SPEC.md` and current capture limits in `docs/qa/RELEASE_READINESS.md`.
+The interface uses an observatory and evidence-notebook visual language to make baseline/candidate comparison, uncertainty and monitoring feel connected. The design is intended to explain the workflow, while actual values and statuses come from application data. See `docs/radar-atlas/DESIGN-SPEC.md` and current capture limits in `docs/VERIFICATION.md`.
 
 ## Source map
 
@@ -82,5 +82,5 @@ The interface uses an observatory and evidence-notebook visual language to make 
 - Architecture and execution flow: `docs/ARCHITECTURE.md`
 - Database: `docs/DATABASE.md`
 - Statistical methods: `docs/METHODOLOGY.md`
-- Security evidence: `docs/qa/SECURITY_AUDIT.md` and `docs/SECURITY_REVIEW.md`
-- Current release evidence and limitations: `docs/qa/RELEASE_READINESS.md`
+- Security evidence: `docs/THREAT_MODEL.md` and `docs/THREAT_MODEL.md`
+- Current release evidence and limitations: `docs/VERIFICATION.md`

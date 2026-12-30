@@ -62,5 +62,6 @@ tmp/
 /.opencode-app.log
 
 # Generated local verification data
+/artifacts/
 backend/.jqwik-database
 docs/qa/**/*.spdx.json

@@ -46,6 +46,6 @@ For a frontend-only preview, run `npm.cmd run dev -- --host 127.0.0.1 --port 417
 
 The hosted Vercel frontend builds with `npm run build:showcase` (Vite `showcase` mode). That mode makes no authentication requests and presents the sign-in page as guidance to the local stack. The ordinary `npm run build` and Docker build retain refresh-cookie session recovery. Every production build fails if `frontend/public/local-demo.json` exists, because Vite would otherwise copy that local credential file into `dist/`.
 
-On Windows, use `npm.cmd` and `.\mvnw.cmd` if PowerShell script execution prevents invoking `npm` or `./mvnw`. Maven requires a writable local repository. Browser tests require the matching Playwright browsers and Docker-backed backend tests require a running Docker Engine. Record fresh verification results in the [release-readiness record](docs/qa/RELEASE_READINESS.md).
+On Windows, use `npm.cmd` and `.\mvnw.cmd` if PowerShell script execution prevents invoking `npm` or `./mvnw`. Maven requires a writable local repository. Browser tests require the matching Playwright browsers and Docker-backed backend tests require a running Docker Engine. Record fresh verification results in the [release-readiness record](docs/VERIFICATION.md).
 
 Browser automation uses deterministic synthetic fixtures and does not call live LLM providers. Production credentials and customer data are never required for these commands.

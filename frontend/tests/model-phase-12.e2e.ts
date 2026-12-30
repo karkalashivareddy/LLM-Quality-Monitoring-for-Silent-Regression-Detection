@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/model-phase-12");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "artifacts/evidence/model-phase-12");
 const project = { id: "model-project", name: "Optical research synthetic", description: "Synthetic fixture", role: "ADMIN", created_at: "2026-01-20T10:00:00Z" };
 const first = { id: "model-1", name: "Long wavelength reference model", provider: "mock", model: "mock-model-with-a-very-long-identifier-for-layout-check", parameters: { temperature: 0.2, max_tokens: 512 }, createdAt: "2026-01-20T10:00:00Z" };
 test.beforeAll(() => mkdirSync(evidence, { recursive: true }));

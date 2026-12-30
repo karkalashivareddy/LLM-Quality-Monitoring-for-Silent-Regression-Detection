@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expectNoAccessibilityViolations } from "./a11y";
 
-const evidenceDirectory = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/final-visual-review");
+const evidenceDirectory = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "artifacts/evidence/final-visual-review");
 
 test.beforeAll(() => mkdirSync(evidenceDirectory, { recursive: true }));
 

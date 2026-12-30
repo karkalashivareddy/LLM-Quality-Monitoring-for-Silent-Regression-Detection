@@ -12,7 +12,7 @@ The public showcase includes illustrative sample analysis. Private projects and 
 
 ## Project status
 
-The public Vercel deployment is a frontend showcase with illustrative data; authenticated workflows require the local backend and MongoDB. On the local hardening candidate, frontend lint has zero warnings, 56 unit tests, 29 fixture-backed Chromium functional tests and 299 Java 21 backend tests passed with the existing coverage gates. Three additional focused Chromium accessibility checks, a built-site public axe scan, and the four-test reviewed Windows Chromium visual suite passed. An isolated Compose stack built and passed health checks; a separate real-backend browser run completed two 24-item mock-provider evaluations and produced an INCONCLUSIVE comparison. GitHub Frontend CI and Docker Build passed on commit `501b7c4`; Backend CI passed on `2339e23`; the Vercel showcase deployed successfully from `8b720c8`. Linux visual baselines, full workspace tests in other browser engines, alert generation and production operations remain open; see the [release-readiness record](docs/qa/RELEASE_READINESS.md).
+The public Vercel deployment is a frontend showcase with illustrative data; authenticated workflows require the local backend and MongoDB. On the local hardening candidate, frontend lint has zero warnings, 56 unit tests, 29 fixture-backed Chromium functional tests and 299 Java 21 backend tests passed with the existing coverage gates. Three additional focused Chromium accessibility checks, a built-site public axe scan, and the four-test reviewed Windows Chromium visual suite passed. An isolated Compose stack built and passed health checks; a separate real-backend browser run completed two 24-item mock-provider evaluations and produced an INCONCLUSIVE comparison. GitHub Frontend CI and Docker Build passed on commit `501b7c4`; Backend CI passed on `2339e23`; the Vercel showcase deployed successfully from `8b720c8`. Linux visual baselines, full workspace tests in other browser engines, alert generation and production operations remain open; see the [release-readiness record](docs/VERIFICATION.md).
 
 ## What it does
 
@@ -25,11 +25,7 @@ The public Vercel deployment is a frontend showcase with illustrative data; auth
 
 ## Screenshots
 
-Current browser captures and the approved references are kept separate:
-
-- Current desktop/mobile review: [`docs/qa/final-visual-review/`](docs/qa/final-visual-review/)
-- Approved Radar Atlas references: [`docs/radar-atlas/screens/`](docs/radar-atlas/screens/)
-- Visual comparison and release limitations: [`docs/qa/RELEASE_READINESS.md`](docs/qa/RELEASE_READINESS.md)
+The [curated screenshots](docs/screenshots/) include current desktop/mobile product captures and four approved design references. Current captures use disposable synthetic review data; design references are illustrative artwork.
 
 Captures are evidence of the recorded viewport and fixture; they do not by themselves constitute design acceptance.
 
@@ -38,8 +34,8 @@ Captures are evidence of the recorded viewport and fixture; they do not by thems
 These 1440 px desktop captures show the current dashboard and paired-comparison screens with **disposable synthetic review data**. They demonstrate the product's actual populated layouts; the values are fixtures, not customer or production results.
 
 <div align="center">
-  <img src="docs/qa/final-visual-review/atlas-dashboard-current-desktop.png" width="49%" alt="LLMQ dashboard populated with clearly labelled synthetic review data, including paired quality evidence and an illustrative alert" />
-  <img src="docs/qa/final-visual-review/atlas-comparison-current-desktop.png" width="49%" alt="LLMQ comparison page showing paired observations, confidence intervals, metric evidence and pagination using synthetic review data" />
+  <img src="docs/screenshots/dashboard-desktop.png" width="49%" alt="LLMQ dashboard populated with clearly labelled synthetic review data, including paired quality evidence and an illustrative alert" />
+  <img src="docs/screenshots/comparison-desktop.png" width="49%" alt="LLMQ comparison page showing paired observations, confidence intervals, metric evidence and pagination using synthetic review data" />
 </div>
 
 <p align="center"><sub>Local Playwright review fixtures. Not production data, and not an approved visual baseline.</sub></p>
@@ -145,7 +141,7 @@ Playwright covers Chromium, Firefox and WebKit. The exact final results, browser
 - Never commit `.env`, signing keys, provider keys, customer data or generated credentials.
 - Authentication, authorization, SSRF and rate-limit behavior are tested with synthetic fixtures. Production proxy trust, vault/KMS policies, provider egress and multi-instance ingress require environment-specific verification.
 - The bootstrap administrator feature is opt-in and intended for controlled initial local provisioning. Leave it disabled after provisioning.
-- Production profile API documentation is disabled; Actuator exposure is restricted. Review `docs/qa/MANUAL-RELEASE-CHECKLIST.md` before staging.
+- Production profile API documentation is disabled; Actuator exposure is restricted. Review [verification and open gates](docs/VERIFICATION.md) before staging.
 - Container scans are tied to image digests. A prior scan does not validate a subsequently rebuilt image.
 
 ## Statistical interpretation
@@ -160,8 +156,8 @@ Local tests and synthetic-container rehearsals do not validate production secret
 
 - [Developer setup](DEV_SETUP.md) and [disposable local demo access](docs/LOCAL_DEMO.md)
 - [Architecture](docs/ARCHITECTURE.md), [database model](docs/DATABASE.md) and [API contract](docs/API_CONTRACT.md)
-- [Statistical methodology](docs/METHODOLOGY.md) and [security review](docs/SECURITY_REVIEW.md)
-- [Interview guide](docs/INTERVIEW_GUIDE.md) and [release-readiness evidence](docs/qa/RELEASE_READINESS.md)
+- [Statistical methodology](docs/METHODOLOGY.md) and [threat model](docs/THREAT_MODEL.md)
+- [Interview guide](docs/INTERVIEW_GUIDE.md), [verification](docs/VERIFICATION.md) and [contributing](CONTRIBUTING.md)
 
 ## License and ownership
 

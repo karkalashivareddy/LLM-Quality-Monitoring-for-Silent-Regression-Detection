@@ -1,10 +1,10 @@
 ﻿# Known limitations
 
-This file describes the current hardening candidate. Exact run evidence and historical findings are in [release readiness](qa/RELEASE_READINESS.md) and [Radar Atlas progress](radar-atlas/PROGRESS.md).
+This file describes the current hardening candidate. Commands, results and open gates are in [verification](VERIFICATION.md).
 
 - **Public and local deployments differ.** Vercel builds the frontend-only showcase, with illustrative sample analysis and no authentication API calls. Authenticated evaluation requires the local Spring Boot API and MongoDB replica set. The ordinary Vite development mode expects that API and logs a failed refresh request when it is absent.
 - **Visual review is incomplete.** Ten changed Windows Chromium snapshots were inspected and accepted; the four-test visual suite passed afterward. Linux-specific baselines and a full manual keyboard and screen-reader review are still pending.
-- **Browser test scope differs.** The 29 passing Chromium functional tests use synthetic API fixtures. A separate real-backend browser workflow completed two mock-provider runs and a comparison; it did not produce an alert. Firefox/WebKit suites have not been rerun on this candidate.
+- **Browser test scope differs.** The 29 passing Chromium functional tests use synthetic API fixtures. A separate real-backend browser workflow completed two mock-provider runs and a comparison; it did not produce an alert. Six focused public-page axe tests passed in Firefox/WebKit, while their full authenticated workspace suites remain open.
 - **Production operations are outside the local project.** Cloud backend deployment, production secrets, TLS ingress, shared rate limiting, backups and restore drills have not been verified. The in-process job runner and rate limiter assume a controlled local or single-instance deployment.
 - **External providers are opt-in.** Tests use mock providers and local stubs. No live provider credentials or model calls were used in the reported runs. Network egress and DNS behavior require deployment-specific review.
 - **Container and supply-chain results are revision-specific.** Historical scan reports cannot certify the images built from this candidate. Fresh image scans and signed attestations remain unverified.

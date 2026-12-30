@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "../docs/qa/projects-phase-08");
+const evidence = resolve(process.cwd(), process.env.LLMQ_EVIDENCE_DIR ?? "artifacts/evidence/projects-phase-08");
 const first = { id: "research-one", name: "Support AI synthetic", description: "Synthetic fixture project for paired quality review.", role: "ADMIN", created_at: "2026-01-20T10:00:00Z" };
 const second = { id: "research-two", name: "A very long research notebook name that tests natural wrapping across several lines without hiding the opening action", description: "A second synthetic collection member with a longer description. The data is fixture-only and has no performance claims.", role: "EDITOR", created_at: "2026-02-02T10:00:00Z" };
 const third = { id: "research-three", name: "Language review", description: "", role: "VIEWER", created_at: "2026-02-12T10:00:00Z" };
